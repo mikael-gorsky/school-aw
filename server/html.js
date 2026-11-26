@@ -3,6 +3,7 @@
 import { displayName } from './auth.js';
 import { hasExam } from './content.js';
 import { spendAlerts } from './spend.js';
+import { asset } from './assets.js';
 
 export const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const pad = n => String(n).padStart(2, '0');
@@ -150,8 +151,8 @@ function tabbar(ctx) {
 // The button sits above the "Made with Podway" badge in the corner.
 function helper(ctx) {
   if (ctx.role !== 'student' && ctx.role !== 'demo') return '';
-  return `<button type="button" class="helper-fab" data-helper-open aria-label="Ask the Teaching Assistant" aria-expanded="false" aria-controls="helper"><span class="helper-tag">Teaching Assistant</span><img src="/static/assistant.svg" alt=""></button>
-<section class="helper" id="helper" hidden aria-label="Teaching Assistant"><header class="helper-h"><img src="/static/assistant.svg" alt=""><div><b>Teaching Assistant</b><span>Answers about the site and your course</span></div><button type="button" class="helper-x" data-helper-close aria-label="Close">${I.x}</button></header>
+  return `<button type="button" class="helper-fab" data-helper-open aria-label="Ask the Teaching Assistant" aria-expanded="false" aria-controls="helper"><span class="helper-tag">Teaching Assistant</span><img src="${asset('/static/assistant.svg')}" alt=""></button>
+<section class="helper" id="helper" hidden aria-label="Teaching Assistant"><header class="helper-h"><img src="${asset('/static/assistant.svg')}" alt=""><div><b>Teaching Assistant</b><span>Answers about the site and your course</span></div><button type="button" class="helper-x" data-helper-close aria-label="Close">${I.x}</button></header>
 <div class="helper-log" data-helper-log aria-live="polite"><div class="hm a">How can I help? Ask me about the site, your course, the textbook or your projects, in any language.</div></div>
 <form class="helper-f" data-helper-form><textarea class="inp" name="q" rows="2" maxlength="3000" placeholder="Write your question" aria-label="Your question" required></textarea><button class="btn pri" type="submit">Send</button></form>
 <p class="helper-n" data-helper-note>Your name and address are not sent with your questions. 20 questions a day.</p></section>`;
@@ -167,9 +168,9 @@ export function layout(ctx, title, body, flash) {
 <title>${esc(title)} · School of Agentic Work</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@400;500;600;700;800&display=swap">
-<link rel="icon" href="/static/assistant.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/static/app.css">
-<script type="module" src="/static/app.js"></script>
+<link rel="icon" href="${asset('/static/assistant.svg')}" type="image/svg+xml">
+<link rel="stylesheet" href="${asset('/static/app.css')}">
+<script type="module" src="${asset('/static/app.js')}"></script>
 </head>
 <body>
 <div class="app">${header(ctx)}${note}<main class="main" id="main">${body}</main>${footer(ctx)}${tabbar(ctx)}</div>${helper(ctx)}

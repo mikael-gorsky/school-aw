@@ -1,8 +1,5 @@
 // The request handler: sessions, the routes and the security rules that apply
 // to every request. server/main.js starts it; the tests start it on a free port.
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { config, secureCookies } from './config.js';
 import { all, get, run, now, log, setting, setSetting, lastInitial } from './db.js';
 import { COOKIE, createSession, sessionUser, endSession, admit, demoLogin, googleStart, googleFinish, applyProfile, normEmail, claimListed } from './auth.js';
@@ -21,18 +18,8 @@ import { askHelper, cleanTurns, HELPER_DAILY } from './helper.js';
 import { scheduleContext, lessonPhase } from './schedule.js';
 import { overBudget, allowMore, stopAi, dismissAlerts } from './spend.js';
 import { markNoticeSent, cancelNotice } from './retention.js';
+import { serveAsset } from './assets.js';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const STATIC = {
-  '/static/app.css': [path.join(ROOT, 'public/app.css'), 'text/css; charset=utf-8'],
-  '/static/app.js': [path.join(ROOT, 'public/app.js'), 'text/javascript; charset=utf-8'],
-  // The Teaching Assistant icon, also the site's favicon (decision of 31 October 2026).
-  '/static/assistant.svg': [path.join(ROOT, 'public/assistant.svg'), 'image/svg+xml'],
-  '/favicon.ico': [path.join(ROOT, 'public/assistant.svg'), 'image/svg+xml'],
-  // The CSV reader runs in the browser, so that a Moodle export never leaves the
-  // teacher's computer with its other columns (decision of 27 October 2026).
-  '/static/csv.js': [path.join(ROOT, 'server/csv.js'), 'text/javascript; charset=utf-8'],
-};
 const STU = ['student', 'demo'];
 const TEACHER = ['teacher'];
 
@@ -557,9 +544,9 @@ export async function handle(req, res) {
   try { url = new URL(req.url, 'http://local'); } catch { return send(res, 400, 'Bad request'); }
   const p = url.pathname;
 
-  if (req.method === 'GET' && STATIC[p]) {
-    const [file, type] = STATIC[p];
-    return fs.readFile(file, (err, data) => (err ? send(res, 404, 'Not found') : send(res, 200, data, { 'content-type': type, 'cache-control': 'no-cache' })));
+  if (req.method === 'GET' || req.method === 'HEAD') {
+    const a = serveAsset(p, url.search, req.headers['if-none-match']);
+    if (a) return send(res, a.status, req.method === 'HEAD' ? '' : a.body, a.headers);
   }
 
   const route = routes.find(r => r.method === req.method && r.re.test(p));
