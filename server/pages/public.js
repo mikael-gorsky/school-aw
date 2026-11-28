@@ -65,10 +65,10 @@ export function home(ctx) {
    <div class="cols" style="--b:220px">${activeAgents().map(a => `<a class="card" href="/agents" style="text-decoration:none;color:inherit;padding:16px 18px"><span class="agent">@${a.id}</span><p style="margin:8px 0 2px;font-weight:800">${a.role}</p><p class="small">${a.where}</p></a>`).join('')}</div></div></section>
    <section class="band"><div class="wrap in" style="display:flex;flex-wrap:wrap;gap:36px;align-items:center">
    <div class="photo" role="img" aria-label="Photo placeholder" style="flex:0 0 220px;height:260px;max-width:100%">photo</div>
-   <div style="flex:999 1 420px;min-width:0"><p class="eyebrow"><span class="p">$</span> teacher</p><h2 class="h2" style="font-size:34px">Mikael Gorsky</h2>
-   <p class="fg2" style="margin:0 0 10px;font-size:17px;max-width:62ch">Mikael Gorsky teaches every program on this site. He is a senior researcher at the School of Computer Science, Holon Institute of Technology.</p>
-   <p class="fg2" style="margin:0 0 10px;font-size:17px;max-width:62ch">He wrote the textbook on agentic software engineering that the course follows, forthcoming from Springer.</p>
-   <p class="fg2" style="margin:0;font-size:17px;max-width:62ch">He builds software with AI agents himself, after 30 years leading consulting, software implementation and book publishing organizations.</p></div>
+   <div style="flex:999 1 420px;min-width:0"><p class="eyebrow"><span class="p">$</span> instructor</p><h2 class="h2" style="font-size:34px">Mikael Alemu Gorsky</h2>
+   <p class="fg2" style="margin:0 0 10px;font-size:17px;max-width:62ch">Mikael is an author and instructor of this course. He wrote the textbook on agentic software engineering that the course follows, forthcoming from a major academic publisher.</p>
+   <p class="fg2" style="margin:0 0 10px;font-size:17px;max-width:62ch">Mikael builds software with AI agents himself, after 30 years leading consulting, software implementation and book publishing organizations.</p>
+   <p class="fg2" style="margin:0;font-size:17px;max-width:62ch">Students are invited to connect with Mikael on LinkedIn at <a href="https://www.linkedin.com/in/mgorsky" target="_blank" rel="noopener">www.linkedin.com/in/mgorsky</a>, subscribe to his newsletter The AI Pravda and join the LinkedIn group Agentic Software Engineering.</p></div>
    </div></section>
    <section class="band deep"><div class="wrap in" style="display:flex;flex-wrap:wrap;gap:20px 40px;align-items:center;justify-content:space-between">
    <div style="flex:1 1 420px;min-width:0"><p class="eyebrow"><span class="p">$</span> contact</p><h2 class="h2">Contact us</h2><p class="fg2" style="margin:0;font-size:17px">Questions about registration, signing in or your program? Write to us, and your teacher answers by email.</p></div>
