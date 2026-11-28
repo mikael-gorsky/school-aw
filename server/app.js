@@ -20,6 +20,7 @@ import { overBudget, allowMore, stopAi, dismissAlerts } from './spend.js';
 import { markNoticeSent, cancelNotice } from './retention.js';
 import { serveAsset } from './assets.js';
 
+export const MOVED_FROM = ['school.mgorsky.net', 'www.theagentic.work'];
 const STU = ['student', 'demo'];
 const TEACHER = ['teacher'];
 
@@ -543,6 +544,15 @@ export async function handle(req, res) {
   let url;
   try { url = new URL(req.url, 'http://local'); } catch { return send(res, 400, 'Bad request'); }
   const p = url.pathname;
+
+  // The site moved to theagentic.work on 28 November 2026. Its former address
+  // and the www form send every visit to the same page there, so old links
+  // and bookmarks keep working.
+  const asked = String(req.headers['x-forwarded-host'] || req.headers.host || '').toLowerCase().split(':')[0];
+  if (MOVED_FROM.includes(asked)) {
+    res.writeHead(301, { location: config.baseUrl + p + url.search, 'cache-control': 'max-age=86400' });
+    return res.end();
+  }
 
   if (req.method === 'GET' || req.method === 'HEAD') {
     const a = serveAsset(p, url.search, req.headers['if-none-match']);

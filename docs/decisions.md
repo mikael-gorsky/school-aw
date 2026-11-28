@@ -125,3 +125,7 @@ A group's data is kept until 4 months after its course ends, the day of its last
 ## 26 November 2026
 
 The owner found that moving from page to page took 5 to 10 seconds. The site's stylesheet, script and icon are now linked with a version taken from their content, and the browser keeps each version for a year, so a click fetches only the page itself instead of 4 files. A deploy changes the version of a changed file, so no browser keeps an old copy. Most of the delay was not the site: the server answers in a few milliseconds, but Podway's proxy in front of the pod held each page for 2 to 28 seconds. That was reported to Podway the same day.
+
+## 28 November 2026
+
+The site moved from school.mgorsky.net to theagentic.work, a domain the owner bought for the project. A name of its own reads better for students and clients. The former address and www.theagentic.work send every visit to the same page on theagentic.work, so old links keep working. The school's email stays school@mgorsky.net, because it already receives and sends, and a mailbox on the new domain would need the domain added to the owner's Google Workspace. The new domain carries records saying it sends no email, so nobody can send mail in its name.
