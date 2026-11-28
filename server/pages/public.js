@@ -86,7 +86,7 @@ export function agents() {
 
 export function privacy() {
   const card = (t, x) => `<div class="card"><h2 class="h3">${t}</h2><p class="fg2" style="margin:0">${x}</p></div>`;
-  return `<div class="wrap page" style="max-width:820px">${head('cat privacy.txt', 'Privacy notice', 'This summary tells you what the school keeps about you and why.')}<div class="stack">
+  return `<div class="wrap page" style="max-width:820px">${head('cat privacy.txt', 'Privacy notice', 'This summary tells you what The Agentic Work keeps about you and why.')}<div class="stack">
    ${card('Who is responsible', 'Mikael Gorsky runs this site and is responsible for the data it keeps. You can ask him to show, correct or delete your data at any time through the <a href="/contact">Contact us</a> page.')}
    ${card('What the site keeps', 'The email address you register with, and the institution, group and program that your teacher wrote beside it on the list of permitted addresses. The site also keeps your answers to exercises, your project links and the results of their checks, and the messages you send through the Contact us page. When you sign in with Google, it also keeps your first and last name and your profile photo from your Google account, and the comment you write on My account. Only you and the teacher see them. You can correct your name on My account. The site never asks for an ID number.')}
    ${card('Ratings and surveys', 'Lesson ratings and survey answers are anonymous to the teacher. He sees them only as totals from groups of 5 or more students, and they never affect any grade.')}
