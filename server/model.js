@@ -436,7 +436,7 @@ export function myData(user) {
   }).filter(Boolean) : [];
   return {
     downloaded: now(),
-    site: 'School of Agentic Work',
+    site: 'The Agentic Work',
     you: { email: user.email, first_name: user.first_name, last_name: user.last_name, comment: user.comment, registered: user.registered_at, last_seen: user.last_seen },
     group: g && { institution: g.institution, group: g.code, program: g.programme },
     lesson_answers: all(`SELECT l.number AS lesson, i.label, i.question, a.choice AS your_answer, i.correct, a.at

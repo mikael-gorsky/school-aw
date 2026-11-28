@@ -8,8 +8,8 @@ import { hasExam } from '../content.js';
 // (decision of 31 October 2026).
 export const activeAgents = () => AGENTS.filter(a => a.id !== 'examiner' || hasExam('ase'));
 export const AGENTS = [
-  { id: 'steward', role: 'Coordinator', where: 'Behind every part of the school',
-    does: 'Assigns work to the other agents, checks that each task is finished, passes messages from Contact SAW to the teacher and prepares the teacher’s daily brief.',
+  { id: 'steward', role: 'Coordinator', where: 'Behind every part of the site',
+    does: 'Assigns work to the other agents, checks that each task is finished, passes messages from the Contact us page to the teacher and prepares the teacher’s daily brief.',
     never: 'It never changes a grade, a rule or a group list on its own.' },
   { id: 'registrar', role: 'Access', where: 'Registration and sign-in',
     does: 'Checks each registration against the list of permitted addresses that the teacher keeps, and places each student in the right institution and group.',
@@ -47,11 +47,11 @@ export function home(ctx) {
       : '<a class="btn pri" href="/signin">Sign in</a><a class="btn sec" href="/register">Register to use the service</a>';
   return `<section class="hero"><div class="wrap in"><div class="txt">
    <p class="eyebrow"><span class="p">$</span> whoami</p>
-   <h1 class="display">School of Agentic Work</h1>
+   <h1 class="display">The Agentic Work</h1>
    <p class="lede">This is where you work on your course, during lessons and between them. Your teacher teaches every lesson and sets every grade. A team of named agents runs the exercises, checks your projects, answers your questions and shows you your progress.</p>
    <div class="row" style="margin-top:28px">${cta}</div>
    ${ctx.role === 'visitor' ? '<p class="small" style="margin-top:14px">First time here? Register with the email address you gave your course organizer. <a href="/class">See how a lesson runs</a>.</p>' : ''}
-   </div><div class="term"><div class="top"><i></i><i></i><i></i><span style="margin-left:6px">school.log</span><span class="sample" style="margin-left:auto">example</span></div><div class="body log">${logLines(log)}</div></div>
+   </div><div class="term"><div class="top"><i></i><i></i><i></i><span style="margin-left:6px">site.log</span><span class="sample" style="margin-left:auto">example</span></div><div class="body log">${logLines(log)}</div></div>
    </div></section>
    <section class="band deep"><div class="wrap in"><div class="sechead"><h2 class="h2">What you do here</h2><p class="small">${comp.length} sections, each run by one agent under your teacher</p></div>
    <div class="cols" style="--b:240px">${comp.map(c => `<a class="card" href="/${c[0]}" style="display:flex;flex-direction:column;gap:10px;text-decoration:none;color:inherit"><span style="color:var(--accent)">${I[c[1]].replace('width="18" height="18"', 'width="26" height="26"')}</span><h3 class="h3" style="margin:0">${c[2]}</h3><p class="fg2" style="margin:0;font-size:15px">${c[3]}</p><span class="row" style="margin-top:auto;justify-content:space-between">${agS(c[4])}<span class="mono small" style="color:var(--accent)">how it works</span></span></a>`).join('')}</div></div></section>
@@ -71,24 +71,24 @@ export function home(ctx) {
    <p class="fg2" style="margin:0;font-size:17px;max-width:62ch">He builds software with AI agents himself, after 30 years leading consulting, software implementation and book publishing organizations.</p></div>
    </div></section>
    <section class="band deep"><div class="wrap in" style="display:flex;flex-wrap:wrap;gap:20px 40px;align-items:center;justify-content:space-between">
-   <div style="flex:1 1 420px;min-width:0"><p class="eyebrow"><span class="p">$</span> contact</p><h2 class="h2">Contact SAW</h2><p class="fg2" style="margin:0;font-size:17px">Questions about registration, signing in or your program? Write to us, and your teacher answers by email.</p></div>
-   <a class="btn pri" href="/contact">Write to SAW</a></div></section>`;
+   <div style="flex:1 1 420px;min-width:0"><p class="eyebrow"><span class="p">$</span> contact</p><h2 class="h2">Contact us</h2><p class="fg2" style="margin:0;font-size:17px">Questions about registration, signing in or your program? Write to us, and your teacher answers by email.</p></div>
+   <a class="btn pri" href="/contact">Write to us</a></div></section>`;
 }
 
 export function agents() {
-  return `<div class="wrap page">${head('ls agents/', 'The agents', 'Your teacher works with a team of 7 named agents. Each agent has one role and works in one part of the school. Each agent also has limits, and this page lists them.', '<span class="chip">7 agents</span><span class="chip">1 teacher</span>')}
+  return `<div class="wrap page">${head('ls agents/', 'The agents', 'Your teacher works with a team of 7 named agents. Each agent has one role and works in one part of the site. Each agent also has limits, and this page lists them.', '<span class="chip">7 agents</span><span class="chip">1 teacher</span>')}
    <div class="card warnb" style="margin-bottom:20px;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:flex-start"><div style="flex:1 1 220px"><span class="human">teacher</span><p style="margin:8px 0 0;font-weight:800;font-size:19px">Mikael Gorsky</p></div><p class="fg2" style="flex:999 1 420px;margin:0;font-size:15.5px">Teaches the lessons, writes the exercises and the rules, keeps the list of addresses permitted to register and sets every grade. Each agent reports to him, and every decision about a person waits for his approval.</p></div>
    <div class="cols" style="--b:340px">${activeAgents().map(a => `<article class="card" style="display:flex;flex-direction:column;gap:12px"><div class="row" style="justify-content:space-between"><span class="agent" style="font-size:15px">@${a.id}</span><span class="chip">${a.role}</span></div><dl class="kv" style="margin:0"><dt>works in</dt><dd>${a.where}</dd><dt>does</dt><dd>${a.does}</dd><dt>never</dt><dd>${a.never}</dd></dl></article>`).join('')}</div>
    <div class="section"><div class="sechead"><h2 class="h2">A lesson day in the log</h2><span class="sample">example</span></div><div class="card log">
-   ${logLines([['steward', 'asked @proctor to prepare the lesson from the teacher’s plan'], ['proctor', 'opened the warm-up quiz, 33 of 34 students answered'], ['teacher', 'started the lecture on Zoom', true], ['proctor', 'released the exercise after block 1 on the teacher’s signal'], ['tutor', 'answered 7 questions about the module after the lesson'], ['reviewer', 'checked 4 repositories pushed after the lesson'], ['analyst', 'closed the lesson rating with 28 answers'], ['steward', 'put 2 messages from Contact SAW in the teacher’s brief']])}
+   ${logLines([['steward', 'asked @proctor to prepare the lesson from the teacher’s plan'], ['proctor', 'opened the warm-up quiz, 33 of 34 students answered'], ['teacher', 'started the lecture on Zoom', true], ['proctor', 'released the exercise after block 1 on the teacher’s signal'], ['tutor', 'answered 7 questions about the module after the lesson'], ['reviewer', 'checked 4 repositories pushed after the lesson'], ['analyst', 'closed the lesson rating with 28 answers'], ['steward', 'put 2 messages from the Contact us page in the teacher’s brief']])}
    </div></div></div>`;
 }
 
 export function privacy() {
   const card = (t, x) => `<div class="card"><h2 class="h3">${t}</h2><p class="fg2" style="margin:0">${x}</p></div>`;
   return `<div class="wrap page" style="max-width:820px">${head('cat privacy.txt', 'Privacy notice', 'This summary tells you what the school keeps about you and why.')}<div class="stack">
-   ${card('Who is responsible', 'Mikael Gorsky runs this site and is responsible for the data it keeps. You can ask him to show, correct or delete your data at any time through <a href="/contact">Contact SAW</a>.')}
-   ${card('What the site keeps', 'The email address you register with, and the institution, group and program that your teacher wrote beside it on the list of permitted addresses. The site also keeps your answers to exercises, your project links and the results of their checks, and the messages you send through Contact SAW. When you sign in with Google, it also keeps your first and last name and your profile photo from your Google account, and the comment you write on My account. Only you and the teacher see them. You can correct your name on My account. The site never asks for an ID number.')}
+   ${card('Who is responsible', 'Mikael Gorsky runs this site and is responsible for the data it keeps. You can ask him to show, correct or delete your data at any time through the <a href="/contact">Contact us</a> page.')}
+   ${card('What the site keeps', 'The email address you register with, and the institution, group and program that your teacher wrote beside it on the list of permitted addresses. The site also keeps your answers to exercises, your project links and the results of their checks, and the messages you send through the Contact us page. When you sign in with Google, it also keeps your first and last name and your profile photo from your Google account, and the comment you write on My account. Only you and the teacher see them. You can correct your name on My account. The site never asks for an ID number.')}
    ${card('Ratings and surveys', 'Lesson ratings and survey answers are anonymous to the teacher. He sees them only as totals from groups of 5 or more students, and they never affect any grade.')}
    ${card('Services that process the data', 'The site runs in a Podway pod in [region]. Questions to @tutor go to an AI service without your name or email address. Do not write personal matters in those questions.')}
    ${card('How long it is kept', 'Course data is deleted [period] after the end of the course, once the time for grade appeals has passed.')}
@@ -102,7 +102,7 @@ export function contact(ctx) {
   const mail = ctx.role === 'student' ? esc(ctx.user.email) : '';
   return `<div class="wrap page"><div class="cols" style="align-items:flex-start;gap:32px;max-width:1080px;margin-inline:auto">
    <form method="post" action="/contact" style="--b:480px;flex:999 1 480px;display:flex;flex-direction:column;gap:18px">
-   <div><p class="eyebrow"><span class="p">$</span> contact</p><h1 class="h1">Contact SAW</h1><p class="lede">Write to us about registration, signing in or your program. Your teacher answers by email.</p></div>
+   <div><p class="eyebrow"><span class="p">$</span> contact</p><h1 class="h1">Contact us</h1><p class="lede">Write to us about registration, signing in or your program. Your teacher answers by email.</p></div>
    ${ctx.query.e ? '<p class="alert">Write your email address and a message, so that the teacher can answer.</p>' : ''}
    <div class="cols" style="--b:220px;gap:16px"><div><label class="f" for="cn">name</label><input class="inp" id="cn" name="name" maxlength="120" placeholder="Your name"></div><div><label class="f" for="ce">email</label><input class="inp" id="ce" name="email" type="email" required maxlength="200" placeholder="Your email address" value="${mail}"></div></div>
    <div><label class="f" for="ct">about</label><select class="inp" id="ct" name="topic"><option>Registration and signing in</option><option>My program</option><option>Something else</option></select></div>
@@ -125,15 +125,15 @@ function devForm(intent) {
   if (!config.devLogin) return '';
   return `<form method="post" action="/auth/dev" class="card dash" style="margin-top:16px;padding:16px"><p class="ch" style="color:var(--warn)">development sign-in</p><input type="hidden" name="intent" value="${intent}"><div class="row" style="flex-wrap:nowrap"><label class="sr" for="dev">address</label><input class="inp" id="dev" name="email" type="email" placeholder="any address"><button class="btn sec" type="submit">Enter</button></div><p class="small" style="margin-top:6px;font-size:13px">Shown only because DEV_LOGIN is set. Never set it in the pod.</p></form>`;
 }
-const refusedMsg = '<p class="alert">The site did not accept this address, because it is not on your group’s list. Check that it is the address you gave your course organizer. If it is, write to us through <a href="/contact">Contact SAW</a> and say which program and group you are in.</p>';
+const refusedMsg = '<p class="alert">The site did not accept this address, because it is not on your group’s list. Check that it is the address you gave your course organizer. If it is, write to us through the <a href="/contact">Contact us</a> page and say which program and group you are in.</p>';
 // After a refused Google sign-in, the student may name the address that is on
 // the list. The site then moves that place on the list to the Google address,
 // at once (decision of 17 November 2026). The token in the link ties the
 // answer to the sign-in that was just refused.
 const CLAIM_MSG = {
   unknown: 'This address is not on any group’s list either. Check it and try again.',
-  taken: 'Someone has already registered with this address. If it is yours, sign in with it. If not, write to us through <a href="/contact">Contact SAW</a>.',
-  limit: 'You have tried several addresses in the last hour. Please wait, or write to us through <a href="/contact">Contact SAW</a>.',
+  taken: 'Someone has already registered with this address. If it is yours, sign in with it. If not, write to us through the <a href="/contact">Contact us</a> page.',
+  limit: 'You have tried several addresses in the last hour. Please wait, or write to us through the <a href="/contact">Contact us</a> page.',
 };
 function refusedClaim(ctx) {
   const token = String(ctx.query.r || '');
@@ -143,7 +143,7 @@ function refusedClaim(ctx) {
    <p class="fg2" style="margin:0 0 14px">The site did not find the Google address you used on your group’s list. Perhaps your course organizer has another address of yours. Write the address that is on the list, and the site will let you in with this Google account from now on.</p>
    <form method="post" action="/auth/claim"><input type="hidden" name="r" value="${esc(token)}"><label class="f" for="cl">the address on the list</label>
    <div class="row" style="flex-wrap:nowrap"><input class="inp" id="cl" name="email" type="email" required autocomplete="email" placeholder="name@example.com"><button class="btn pri" type="submit">Continue</button></div></form>
-   <p class="small" style="margin-top:12px;font-size:13px">If you do not know which address is on the list, write to us through <a href="/contact">Contact SAW</a>.</p></div>`;
+   <p class="small" style="margin-top:12px;font-size:13px">If you do not know which address is on the list, write to us through the <a href="/contact">Contact us</a> page.</p></div>`;
 }
 const errorFor = ctx => ctx.query.e === 'refused' ? refusedClaim(ctx) : null;
 
@@ -154,7 +154,7 @@ export function signin(ctx) {
    <div class="card flat"><p class="ch">not registered yet?</p><p class="fg2" style="margin:0 0 14px;font-size:15px">Register once, with the email address you gave your course organizer.</p><a class="btn sec" href="/register">Register to use the service</a></div></div>
    <div class="stack" style="--b:380px">${err}
    <div class="card" style="padding:26px">${googleButton('signin', 'Sign in with Google')}
-   <p class="small" style="margin-top:14px;font-size:13px">If your address is not a Google address, or the site does not let you in, write to us through <a href="/contact">Contact SAW</a>.</p>${devForm('signin')}</div>
+   <p class="small" style="margin-top:14px;font-size:13px">If your address is not a Google address, or the site does not let you in, write to us through the <a href="/contact">Contact us</a> page.</p>${devForm('signin')}</div>
    ${config.demoPassword ? `<form method="post" action="/auth/demo" class="card dash" style="padding:22px"><p class="ch">demo login</p><p class="fg2" style="margin:0 0 14px;font-size:15px">For people who have received a demo login. It opens the site as a sample student.</p>
    <div class="cols" style="--b:160px;gap:12px"><div><label class="f" for="dl">login</label><input class="inp" id="dl" name="login" autocomplete="username" placeholder="demo"></div><div><label class="f" for="dp">password</label><input class="inp" id="dp" name="password" type="password" autocomplete="current-password" placeholder="password"></div></div>
    <button type="submit" class="btn out" style="margin-top:14px">sign in to the demo</button></form>` : ''}
@@ -172,7 +172,7 @@ export function register(ctx) {
    <div style="--b:360px"><p class="eyebrow"><span class="p">$</span> register</p><h1 class="h1">Register to use the service</h1><p class="lede" style="margin-bottom:22px">You register once. After that, you sign in with the same address.</p>
    <div class="card warnb"><p class="ch" style="color:var(--warn)">use the right address</p><p class="fg2" style="margin:0 0 10px">Register with the email address you gave your course organizer. If it is a Gmail address, register with Google.</p><p class="fg2" style="margin:0">The site accepts only addresses that your teacher has put on a group list. It reads your institution and group from that list, so you do not enter them yourself.</p></div></div>
    <div class="stack" style="--b:380px">${err}<div class="card" style="padding:26px">${googleButton('register', 'Register with Google')}
-   <div style="margin-top:22px;border-top:1px solid var(--line);padding-top:18px"><p class="ch">if your address is not a Google address</p><p class="fg2" style="margin:0;font-size:15px">Registration by an email link is not available yet. Write to us through <a href="/contact">Contact SAW</a>, and say which program and group you are in.</p></div>${devForm('register')}</div>
+   <div style="margin-top:22px;border-top:1px solid var(--line);padding-top:18px"><p class="ch">if your address is not a Google address</p><p class="fg2" style="margin:0;font-size:15px">Registration by an email link is not available yet. Write to us through the <a href="/contact">Contact us</a> page, and say which program and group you are in.</p></div>${devForm('register')}</div>
    <div class="card flat"><p class="ch">what the site keeps</p><p class="fg2" style="margin:0 0 6px;font-size:15px">Your email address, your first name and the first letter of your last name, the institution and group on your teacher’s list, your answers to exercises and your project links. It does not keep your photo or your full last name.</p><p class="fg2" style="margin:0 0 6px;font-size:15px">Your lesson ratings are anonymous and never affect grades.</p><a href="/privacy" style="min-height:44px;display:inline-flex;align-items:center">Read the privacy notice</a><p class="small" style="font-size:13px">By registering, you confirm that you have read the privacy notice.</p></div>
    </div></div></div>`;
 }

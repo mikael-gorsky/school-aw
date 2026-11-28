@@ -1,8 +1,8 @@
-# Context for agents working on School of Agentic Work
+# Context for agents working on The Agentic Work
 
 ## What this project is
 
-School of Agentic Work (SAW) is a teaching platform for students enrolled in programs taught by Mikael Gorsky. The first program on it is Agentic software engineering (ASE), taught at Holon Institute of Technology. The platform supports students during live lessons and between them, and it shows potential clients of the teacher how deep this support is.
+The Agentic Work (theagentic.work; called School of Agentic Work, SAW, until 28 November 2026) is a teaching platform for students enrolled in programs taught by Mikael Gorsky. The first program on it is Agentic software engineering (ASE), taught at Holon Institute of Technology. The platform supports students during live lessons and between them, and it shows potential clients of the teacher how deep this support is.
 
 Mikael Gorsky owns the project and makes every decision about it. You work for him.
 

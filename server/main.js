@@ -23,6 +23,6 @@ if (config.devLogin) console.warn('DEV_LOGIN is set. Anyone can sign in as any a
 
 const server = http.createServer(handle);
 server.listen(config.port, config.host, () => {
-  console.log(`School of Agentic Work is listening on ${config.host}:${config.port} (${config.baseUrl})`);
+  console.log(`The Agentic Work is listening on ${config.host}:${config.port} (${config.baseUrl})`);
 });
 for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => server.close(() => process.exit(0)));

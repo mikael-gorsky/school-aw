@@ -7,7 +7,7 @@ import { programme, lessonItems, moduleContent, modulesWithContent } from './con
 import { DIMENSIONS } from './model.js';
 import { israelDay, israelToIso } from './schedule.js';
 
-const DEMO = { institution: 'SAW demo', code: 'demo', programme: 'ase' };
+const DEMO = { institution: 'Demo', code: 'demo', programme: 'ase' };
 const SAMPLES = 33;
 const DEMO_LESSONS = [[1], [2, 3], [4, 6], [5, 7], [8, 9], [10], [11], [12, 13], [14, 15], [16, 17], [18, 19]].map((modules, i) => ({ n: i + 1, modules }));
 const HELPED = ['Live exercises', 'Examples', 'Slides', 'Pace', 'Questions and answers'];
@@ -220,6 +220,9 @@ export function resetDemo() {
 
 export function ensureDemo() {
   if (!demoGroup()) resetDemo();
+  // The site was renamed The Agentic Work on 28 November 2026; the demo group
+  // kept its old institution name until then.
+  run('UPDATE groups SET institution = ? WHERE is_demo = 1 AND institution != ?', DEMO.institution, DEMO.institution);
 }
 
 // Israel date and hour, for the nightly reset at 03:00.

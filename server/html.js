@@ -121,21 +121,21 @@ function header(ctx) {
     sub = `<div class="subnav"><div class="wrap in">${T.map(a => `<a href="${a[0]}${ctx.groupQuery || ''}"${p === a[0] ? ' aria-current="page"' : ''}>${a[1].toLowerCase()}</a>`).join('')}</div></div>`;
     drawer += '<p class="lbl">reports and admin</p>' + T.map(a => `<a href="${a[0]}"${cur(a[0])}>${a[1]}</a>`).join('');
   }
-  drawer += `<p class="lbl">school</p><a href="/"${cur('/')}>Home</a><a href="/agents"${cur('/agents')}>The agents</a><a href="/contact"${cur('/contact')}>Contact SAW</a><a href="/privacy"${cur('/privacy')}>Privacy notice</a>`;
+  drawer += `<p class="lbl">site</p><a href="/"${cur('/')}>Home</a><a href="/agents"${cur('/agents')}>The agents</a><a href="/contact"${cur('/contact')}>Contact us</a><a href="/privacy"${cur('/privacy')}>Privacy notice</a>`;
   const demo = r === 'demo'
-    ? `<div class="demo-bar"><div class="wrap in"><span class="tag">demo</span><span>You are signed in as <b style="color:var(--fg)">demo</b>, a sample student of the SAW demo group. Everything you enter here is deleted every night.</span><form method="post" action="/auth/signout" class="inline"><button class="linkbtn warnlink">Sign out</button></form></div></div>`
+    ? `<div class="demo-bar"><div class="wrap in"><span class="tag">demo</span><span>You are signed in as <b style="color:var(--fg)">demo</b>, a sample student of the demo group. Everything you enter here is deleted every night.</span><form method="post" action="/auth/signout" class="inline"><button class="linkbtn warnlink">Sign out</button></form></div></div>`
     : '';
   // Spending alerts stay on every teacher page until the teacher marks them seen.
   const alerts = r === 'teacher' ? spendAlerts() : [];
   const spend = alerts.length
     ? `<div class="demo-bar"><div class="wrap in"><span class="tag">AI</span><span>${alerts.map(x => esc(x.text)).join(' ')}</span><a href="/teacher/agents">Open Agents</a><form method="post" action="/teacher/ai/seen" class="inline"><button class="linkbtn warnlink">Mark as seen</button></form></div></div>`
     : '';
-  return `<header class="hdr"><div class="wrap bar"><a class="brand" href="${HOME[r]}"><span class="p">~/</span><span class="long">school-of-agentic-work</span><span class="short">saw</span></a><nav class="nav" aria-label="Main">${nav}</nav><div class="acct">${acct}</div><button type="button" class="menu-btn" data-menu aria-expanded="false" aria-label="Open menu">${I.menu}</button></div>${sub}<div class="drawer" id="drawer"><div class="wrap">${drawer}</div></div></header>${demo}${spend}`;
+  return `<header class="hdr"><div class="wrap bar"><a class="brand" href="${HOME[r]}"><span class="p">~/</span><span class="long">the-agentic-work</span><span class="short">agentic-work</span></a><nav class="nav" aria-label="Main">${nav}</nav><div class="acct">${acct}</div><button type="button" class="menu-btn" data-menu aria-expanded="false" aria-label="Open menu">${I.menu}</button></div>${sub}<div class="drawer" id="drawer"><div class="wrap">${drawer}</div></div></header>${demo}${spend}`;
 }
 
 function footer(ctx) {
   const out = ctx.role !== 'visitor' ? '<form method="post" action="/auth/signout" class="inline"><button class="linkbtn">sign out</button></form>' : '';
-  return `<footer class="foot"><div class="wrap in"><span>~/school-of-agentic-work</span><span class="row" style="gap:18px"><a href="/agents">the agents</a><a href="/contact">contact SAW</a><a href="/privacy">privacy notice</a>${out}<span>© 2026</span></span></div></footer>`;
+  return `<footer class="foot"><div class="wrap in"><span>~/the-agentic-work</span><span class="row" style="gap:18px"><a href="/agents">the agents</a><a href="/contact">contact us</a><a href="/privacy">privacy notice</a>${out}<span>© 2026</span></span></div></footer>`;
 }
 
 function tabbar(ctx) {
@@ -165,7 +165,7 @@ export function layout(ctx, title, body, flash) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>${esc(title)} · School of Agentic Work</title>
+<title>${esc(title)} · The Agentic Work</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@400;500;600;700;800&display=swap">
 <link rel="icon" href="${asset('/static/assistant.svg')}" type="image/svg+xml">

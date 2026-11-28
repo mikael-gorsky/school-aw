@@ -10,7 +10,7 @@ export function parseRepo(url) {
 }
 
 async function gh(path) {
-  const headers = { accept: 'application/vnd.github+json', 'user-agent': 'school-of-agentic-work' };
+  const headers = { accept: 'application/vnd.github+json', 'user-agent': 'the-agentic-work' };
   if (config.githubToken) headers.authorization = `Bearer ${config.githubToken}`;
   const r = await fetch(`https://api.github.com${path}`, { headers });
   let body = null;

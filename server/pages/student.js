@@ -56,7 +56,7 @@ function surveyMarkup(s) {
 
 export function tutorMarkup(d) {
   const sample = d.sample ? `<div class="bubble-me">Does my repository have to be public?</div><div class="bubble-ag"><p class="agent" style="margin:0 0 6px">@tutor</p><div class="b">Yes. Only code in a public GitHub repository is graded, and until the code is public the grade is a fail. You may open a separate GitHub account for the course. <span class="chip" style="margin-top:8px">source: Projects</span></div></div>` : '';
-  const off = !d.sample && !aiAvailable() ? '<p class="note" style="margin:0">The tutor is not connected yet. Questions about the rules can go to your teacher through Contact SAW.</p>' : '';
+  const off = !d.sample && !aiAvailable() ? '<p class="note" style="margin:0">The tutor is not connected yet. Questions about the rules can go to your teacher through the Contact us page.</p>' : '';
   return `<div class="card" style="display:flex;flex-direction:column;gap:14px"><p class="ch" style="margin:0">ask the tutor <span class="r" data-tutor-left>questions left today: ${d.left} of 20</span></p>
    <div style="display:flex;flex-direction:column;gap:14px" data-tutor-log>${sample}</div>${off}
    <form data-tutor style="display:flex;gap:8px;align-items:flex-end"><label class="sr" for="${d.id}">Your question</label><input class="inp" id="${d.id}" name="question" maxlength="1500" placeholder="Ask about the rules, the lessons or the site"${!d.sample && !aiAvailable() ? ' disabled' : ''}><button class="btn pri" type="submit"${!d.sample && !aiAvailable() ? ' disabled' : ''}>Ask</button></form>
@@ -159,7 +159,7 @@ function programmeBody(prog, info, lessons, interactive, ctx) {
    ${interactive ? scheduleCard(prog, lessons, phase) : ''}
    <h2 class="h2 section">Curriculum</h2>${parts}${after}
    <div class="cols section"><div class="card" style="--b:320px"><p class="ch">documents</p>${docs}</div>
-   <div class="card" style="--b:320px"><p class="ch">teacher</p><p style="margin:0 0 6px;font-weight:800;font-size:18px">Mikael Gorsky</p><p class="fg2" style="margin:0 0 14px;font-size:15px">Questions about the program go to your teacher through Contact SAW. Questions about the rules can also go to ${agS('tutor')}.</p><a class="btn sec" href="/contact">Contact SAW</a></div></div>`;
+   <div class="card" style="--b:320px"><p class="ch">teacher</p><p style="margin:0 0 6px;font-weight:800;font-size:18px">Mikael Gorsky</p><p class="fg2" style="margin:0 0 14px;font-size:15px">Questions about the program go to your teacher through the Contact us page. Questions about the rules can also go to ${agS('tutor')}.</p><a class="btn sec" href="/contact">Contact us</a></div></div>`;
 }
 
 // The meetings of the student's own group, from the semester schedule.

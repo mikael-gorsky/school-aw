@@ -1,10 +1,10 @@
-# How School of Agentic Work works
+# How The Agentic Work website works
 
-School of Agentic Work (SAW) is the site that supports students of Mikael Gorsky's programs during live lessons and between them. A team of named AI agents runs parts of the work, and the teacher directs them and sets every grade.
+The Agentic Work is the website that supports students of Mikael Gorsky's programs during live lessons and between them. A team of named AI agents runs parts of the work, and the teacher directs them and sets every grade.
 
 ## Signing in and registering
 
-A student registers once with Google, using the email address they gave their course organizer. The site accepts only addresses on the teacher's list of permitted addresses, and it takes the institution, group and program from that list, so the student never enters them. If the site refuses a Google address, it asks for the address that is on the list; when that address is on a list and nobody has registered with it, the site lets the student in with the Google address from then on. If Google itself shows an error, the student opens the site in Chrome or Safari, not inside the Gmail or WhatsApp app. If the student does not know which address is on the list, or the address is not a Google address, the student writes to the teacher through Contact SAW. The demo login is a sample student for people who want to see the site; everything entered under it is deleted every night.
+A student registers once with Google, using the email address they gave their course organizer. The site accepts only addresses on the teacher's list of permitted addresses, and it takes the institution, group and program from that list, so the student never enters them. If the site refuses a Google address, it asks for the address that is on the list; when that address is on a list and nobody has registered with it, the site lets the student in with the Google address from then on. If Google itself shows an error, the student opens the site in Chrome or Safari, not inside the Gmail or WhatsApp app. If the student does not know which address is on the list, or the address is not a Google address, the student writes to the teacher through the Contact us page. The demo login is a sample student for people who want to see the site; everything entered under it is deleted every night.
 
 ## The parts of the site
 
@@ -14,7 +14,7 @@ A student registers once with Google, using the email address they gave their co
 - **Submit projects** is where the student links the public GitHub repository of each project. @reviewer checks the repository's structure and history: public access, a context file, commits spread over time, clear commit messages, tests, a record of the work with the agent, and a README. It explains every failed check. The check never grades; the teacher grades the work itself.
 - **My progress** shows the student's own figures set against the average of the group: live exercises answered and their score, practice accuracy, modules studied and projects passing. Only the student sees their own figures.
 - **My account** opens from the student's name at the top right. It shows the first name and the first letter of the last name, which the student can correct, the email, institution, group and program, a comment that only the student and the teacher see, Download my data, which gives one file with everything the site keeps about the student, and Sign out.
-- **Contact SAW** sends a message to the teacher, who answers by email.
+- **Contact us** sends a message to the teacher, who answers by email.
 
 ## The Teaching Assistant
 
@@ -27,7 +27,7 @@ On every page a student sees a round button in the lower right corner, labeled "
 - @reviewer checks project repositories on Submit projects.
 - @analyst prepares the progress figures and the anonymous lesson ratings.
 - @registrar checks every registration against the teacher's list.
-- @steward passes messages from Contact SAW to the teacher.
+- @steward passes messages from the Contact us page to the teacher.
 
 Agents never grade, never add a person to a group and never change a rule on their own. Every decision about a person is the teacher's.
 

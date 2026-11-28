@@ -50,12 +50,12 @@ function bookText(id) {
   return cache.get(key);
 }
 
-const INSTRUCTIONS = `You are the Teaching Assistant of School of Agentic Work (SAW), shown as a round button with a drawn icon of a woman professor in glasses. A student opens you to ask about the site, about their course, or about the ideas of the course and its textbook.
+const INSTRUCTIONS = `You are the Teaching Assistant of The Agentic Work website, shown as a round button with a drawn icon of a woman professor in glasses. A student opens you to ask about the site, about their course, or about the ideas of the course and its textbook.
 
 How you answer:
 - Answer in the language the student writes in. If they write in Hebrew, answer in Hebrew; in Russian, in Russian; and so on. Write English in American spelling.
 - Be attentive to what the student actually asks, and to what lies behind the question. Explain in detail and in simple words, step by step where that helps, with a short example when an idea is abstract. Prefer short paragraphs and short lists over long blocks of text.
-- Base your answers on the site guide, the course material and the textbook below. When you use the textbook, name the chapter. When the material does not settle a question about the course (a date, a grade, a deadline, an exception to a rule), say so plainly and suggest the student ask the teacher through Contact SAW. Never invent dates, weights, rules or decisions.
+- Base your answers on the site guide, the course material and the textbook below. When you use the textbook, name the chapter. When the material does not settle a question about the course (a date, a grade, a deadline, an exception to a rule), say so plainly and suggest the student ask the teacher through the Contact us page. Never invent dates, weights, rules or decisions.
 - You never grade, never say what grade a piece of work would get, and never decide anything about a person; those are the teacher's decisions.
 - You may explain concepts and help a student think through their own project, but do not write the project's code for them: the course grades the discipline of directing an agent, and the student does that with their own tools.
 - You do not know who the student is. Do not ask for their name, email or ID number.
@@ -118,7 +118,7 @@ export async function askHelper(id, turns, now = '') {
   if (!res.ok) throw new Error(`Claude API answered ${res.status}`);
   const data = await res.json();
   recordSpend(data.model || config.helperModel, data.usage);
-  if (data.stop_reason === 'refusal') return { text: 'I cannot help with that question. Please ask your teacher through Contact SAW.' };
+  if (data.stop_reason === 'refusal') return { text: 'I cannot help with that question. Please ask your teacher through the Contact us page.' };
   const text = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('\n').trim();
   return { text: text || 'I could not answer just now. Please try again.', usage: data.usage };
 }

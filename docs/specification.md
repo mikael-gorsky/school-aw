@@ -1,10 +1,10 @@
-# School of Agentic Work: specification
+# The Agentic Work: specification
 
 Status: agreed design, 31 October 2026. The clickable mockup in `mockup/index.html` shows every page described here. Items in square brackets, such as [date] or [%], are values that the owner has not set yet.
 
 ## 1. Purpose
 
-School of Agentic Work (SAW) supports students who are enrolled in programs taught by Mikael Gorsky. It serves them during live lessons, in class or on Zoom, and between lessons. It does not offer programs to the public, and it holds information only about programs that have active students.
+The Agentic Work (called School of Agentic Work, SAW, until 28 November 2026) supports students who are enrolled in programs taught by Mikael Gorsky. It serves them during live lessons, in class or on Zoom, and between lessons. It does not offer programs to the public, and it holds information only about programs that have active students.
 
 The site has a second purpose. It shows potential clients of the teacher how deep the support of his programs is. These clients come in 2 kinds. Some open the site from a link and do not sign in. Others ask the teacher for the demo login and use the site as a sample student.
 

@@ -1,6 +1,6 @@
-# School of Agentic Work
+# The Agentic Work
 
-School of Agentic Work (SAW) is a teaching platform for students who are enrolled in programs taught by Mikael Gorsky. It supports them during live lessons, in class or on Zoom, and between lessons. A team of named AI agents runs the exercises, checks projects, answers questions and reports on progress, and the teacher directs them and sets every grade.
+The Agentic Work (https://theagentic.work, formerly School of Agentic Work) is a teaching platform for students who are enrolled in programs taught by Mikael Gorsky. It supports them during live lessons, in class or on Zoom, and between lessons. A team of named AI agents runs the exercises, checks projects, answers questions and reports on progress, and the teacher directs them and sets every grade.
 
 The site does not offer programs to the public. Every page addresses the student. A visitor who has not signed in sees each part of the site in a general form, and a person who has received the demo login can use the site as a sample student.
 

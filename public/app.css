@@ -1,4 +1,4 @@
-/* School of Agentic Work. Design: the "Console" direction of mockup/index.html.
+/* The Agentic Work. Design: the "Console" direction of mockup/index.html.
    Container queries on .app switch desktop (>1024), tablet (641-1024) and phone (<=640). */
 :root{
   --outer:#05070A; --bg:#0D1117; --deep:#0A0D12; --surface:#161B22; --surface2:#1C232C;

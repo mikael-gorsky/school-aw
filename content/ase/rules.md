@@ -60,4 +60,4 @@ The main text is the course textbook on agentic software engineering by Mikael G
 
 ## Contact
 
-Questions about registration, signing in or the site go to the teacher through the Contact SAW page. Questions about the course go to the lecturer by email.
+Questions about registration, signing in or the site go to the teacher through the Contact us page. Questions about the course go to the lecturer by email.

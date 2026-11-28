@@ -97,7 +97,7 @@ function on(method, pattern, opts, fn) {
 on('GET', '/', { title: 'Home' }, ctx => P.home(ctx));
 on('GET', '/agents', { title: 'The agents' }, () => P.agents());
 on('GET', '/privacy', { title: 'Privacy notice' }, () => P.privacy());
-on('GET', '/contact', { title: 'Contact SAW' }, ctx => P.contact(ctx));
+on('GET', '/contact', { title: 'Contact us' }, ctx => P.contact(ctx));
 on('POST', '/contact', {}, ctx => {
   const email = normEmail(str(ctx.form.email, 200));
   const body = str(ctx.form.body, 4000);
@@ -106,7 +106,7 @@ on('POST', '/contact', {}, ctx => {
   const topics = ['Registration and signing in', 'My program', 'Something else'];
   const topic = topics.includes(str(ctx.form.topic)) ? str(ctx.form.topic) : 'Something else';
   run('INSERT INTO messages(name, email, topic, body, at) VALUES(?, ?, ?, ?, ?)', str(ctx.form.name, 120) || null, email, topic, body, now());
-  log('steward', 'passed a message from Contact SAW to the teacher');
+  log('steward', 'passed a message from the Contact us page to the teacher');
   return { redirect: '/contact?sent=1' };
 });
 on('GET', '/signin', { title: 'Sign in' }, ctx => (ctx.role === 'visitor' ? P.signin(ctx) : { redirect: HOME[ctx.role] }));
@@ -244,8 +244,8 @@ on('POST', /^\/study\/(\d{1,2})\/rate$/, { roles: STU }, (ctx, n) => {
 on('POST', '/api/tutor', { roles: STU }, async ctx => {
   const q = str(ctx.form.question, 1500);
   if (!q) return { status: 400, json: { error: 'Write a question first.' } };
-  if (!aiAvailable()) return { status: 503, json: { error: 'The tutor is not connected yet. Ask your teacher through Contact SAW.' } };
-  if (overBudget()) return { status: 503, json: { error: 'The tutor is paused for now. Ask your teacher through Contact SAW.' } };
+  if (!aiAvailable()) return { status: 503, json: { error: 'The tutor is not connected yet. Ask your teacher through the Contact us page.' } };
+  if (overBudget()) return { status: 503, json: { error: 'The tutor is paused for now. Ask your teacher through the Contact us page.' } };
   const day = new Date().toISOString().slice(0, 10);
   const used = (get('SELECT count FROM tutor_usage WHERE user_id = ? AND day = ?', ctx.user.id, day) || { count: 0 }).count;
   if (used >= 20) return { status: 429, json: { error: 'You have asked 20 questions today. You can ask again tomorrow.', left: 0 } };
@@ -271,8 +271,8 @@ on('POST', '/api/tutor', { roles: STU }, async ctx => {
 on('POST', '/api/helper', { roles: STU }, async ctx => {
   const turns = cleanTurns(ctx.form.turns);
   if (!turns.length) return { status: 400, json: { error: 'Write a question first.' } };
-  if (!aiAvailable()) return { status: 503, json: { error: 'The Teaching Assistant is not connected yet. Ask your teacher through Contact SAW.' } };
-  if (overBudget()) return { status: 503, json: { error: 'The Teaching Assistant is paused for now. Ask your teacher through Contact SAW.' } };
+  if (!aiAvailable()) return { status: 503, json: { error: 'The Teaching Assistant is not connected yet. Ask your teacher through the Contact us page.' } };
+  if (overBudget()) return { status: 503, json: { error: 'The Teaching Assistant is paused for now. Ask your teacher through the Contact us page.' } };
   const who = ctx.role === 'demo' ? `demo:${ctx.ip}` : `user:${ctx.user.id}`;
   const day = new Date().toISOString().slice(0, 10);
   const used = (get('SELECT count FROM helper_usage WHERE who = ? AND day = ?', who, day) || { count: 0 }).count;
@@ -595,7 +595,7 @@ export async function handle(req, res) {
       if (ctx.role === 'demo' && req.method === 'GET') run('INSERT INTO demo_visits(path, at) VALUES(?, ?)', p, now());
       headers['content-type'] = 'text/html; charset=utf-8';
       headers['cache-control'] = 'no-store';
-      send(res, status, layout(ctx, out.title || 'School of Agentic Work', out.body, ctx.flash && !out.flash ? ctx.flash : ''), headers);
+      send(res, status, layout(ctx, out.title || 'The Agentic Work', out.body, ctx.flash && !out.flash ? ctx.flash : ''), headers);
     }
     if (process.env.SAW_LOG !== '0') console.log(`${req.method} ${p} ${status} ${Date.now() - started}ms`);
   } catch (e) {
