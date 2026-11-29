@@ -559,7 +559,11 @@ export async function handle(req, res) {
     if (a) return send(res, a.status, req.method === 'HEAD' ? '' : a.body, a.headers);
   }
 
-  const route = routes.find(r => r.method === req.method && r.re.test(p));
+  // A HEAD request is answered like a visit to the same page; Node leaves out
+  // the content. Link checkers and network gateways, such as the one on the
+  // campus Wi-Fi, ask this way (29 November 2026).
+  const method = req.method === 'HEAD' ? 'GET' : req.method;
+  const route = routes.find(r => r.method === method && r.re.test(p));
   const cookies = parseCookies(req.headers.cookie);
   let form = {};
   try {
@@ -572,7 +576,7 @@ export async function handle(req, res) {
     let out;
     if (!route) out = { status: 404, title: 'Not found', body: P.notFound() };
     else if (route.opts.roles && !route.opts.roles.includes(ctx.role)) {
-      if (ctx.role === 'visitor' && req.method === 'GET' && !route.opts.title) out = { status: 401, json: { error: 'Sign in first.' } };
+      if (ctx.role === 'visitor' && method === 'GET' && !route.opts.title) out = { status: 401, json: { error: 'Sign in first.' } };
       else if (ctx.role === 'visitor') out = { redirect: '/signin' };
       else out = { status: 403, title: 'Not open to you', body: P.forbidden(ctx.role === 'demo' ? 'The demo login is a sample student. It sees only the student side of the site.' : 'This page is open only to the teacher.') };
     } else {

@@ -133,3 +133,9 @@ The site moved from school.mgorsky.net to theagentic.work, a domain the owner bo
 The school's email is info@theagentic.work, chosen by the owner the same day. It is an alias of his Google Workspace mailbox, not a mailbox of its own: theagentic.work was added to Workspace as a user alias domain, which costs nothing, and mail to it passes the anti-spoofing checks under the school's own name. A separate Gmail account would need its own password and be out of the agent's reach, and a mail server of its own would land in spam. Mail to it skips the inbox and goes to the School label, where the agent drafts the replies.
 
 The site is renamed The Agentic Work, after its domain. "School" next to the universities where the owner teaches sent a mixed signal. The contact page is now "Contact us" instead of "Contact SAW", because the short form of the new name reads poorly. The demo group's institution is now "Demo". The repository, file names and the agents' names stay as they were, because students never see them. The privacy page carries the new name too; its full new text still waits for the owner's approval.
+
+## 29 November 2026
+
+Students on the campus Wi-Fi saw a certificate warning instead of the site. Their network sends web traffic through a Cisco security gateway, which replaced the page with its own; the site's own certificate is valid. The likely reason is that theagentic.work was registered on 28 November and the gateway holds back new domains. The fix is outside the code: the college's IT staff can allow the domain, and Cisco Talos can be asked to class it as education.
+
+While checking, a HEAD request (asking whether a page exists without its content) got "not found" on every page. Gateways and link checkers ask this way, so the site now answers HEAD exactly like a visit, without the content.
