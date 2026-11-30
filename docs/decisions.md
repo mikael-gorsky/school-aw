@@ -139,3 +139,7 @@ The site is renamed The Agentic Work, after its domain. "School" next to the uni
 Students on the campus Wi-Fi saw a certificate warning instead of the site. Their network sends web traffic through a Cisco security gateway, which replaced the page with its own; the site's own certificate is valid. The likely reason is that theagentic.work was registered on 28 November and the gateway holds back new domains. The fix is outside the code: the college's IT staff can allow the domain, and Cisco Talos can be asked to class it as education.
 
 While checking, a HEAD request (asking whether a page exists without its content) got "not found" on every page. Gateways and link checkers ask this way, so the site now answers HEAD exactly like a visit, without the content.
+
+## 30 November 2026
+
+The privacy notice is now very short and generic, at the owner's wish: what the site keeps (email, name, work), who sees it, that ratings are anonymous, that data is deleted some time after the course and can be downloaded, and where to ask. The detailed draft of 20 November is not used. The rules themselves (above, 20 November) are unchanged.

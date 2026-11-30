@@ -85,15 +85,12 @@ export function agents() {
 }
 
 export function privacy() {
-  const card = (t, x) => `<div class="card"><h2 class="h3">${t}</h2><p class="fg2" style="margin:0">${x}</p></div>`;
-  return `<div class="wrap page" style="max-width:820px">${head('cat privacy.txt', 'Privacy notice', 'This summary tells you what The Agentic Work keeps about you and why.')}<div class="stack">
-   ${card('Who is responsible', 'Mikael Gorsky runs this site and is responsible for the data it keeps. You can ask him to show, correct or delete your data at any time through the <a href="/contact">Contact us</a> page.')}
-   ${card('What the site keeps', 'The email address you register with, and the institution, group and program that your teacher wrote beside it on the list of permitted addresses. The site also keeps your answers to exercises, your project links and the results of their checks, and the messages you send through the Contact us page. When you sign in with Google, it also keeps your first and last name and your profile photo from your Google account, and the comment you write on My account. Only you and the teacher see them. You can correct your name on My account. The site never asks for an ID number.')}
-   ${card('Ratings and surveys', 'Lesson ratings and survey answers are anonymous to the teacher. He sees them only as totals from groups of 5 or more students, and they never affect any grade.')}
-   ${card('Services that process the data', 'The site runs in a Podway pod in [region]. Questions to @tutor go to an AI service without your name or email address. Do not write personal matters in those questions.')}
-   ${card('How long it is kept', 'Course data is deleted [period] after the end of the course, once the time for grade appeals has passed.')}
-   ${card('The demo login', 'The demo login belongs to no person. The site records when it is used and which pages are opened, and it deletes everything entered under it every night.')}
-   ${card('If you do not want to use the site', 'You can do the lesson exercises in another way, for example by email to the teacher. Tell him at the start of the course.')}
+  // The owner wants this page very short and generic (30 November 2026).
+  return `<div class="wrap page" style="max-width:820px">${head('cat privacy.txt', 'Privacy notice', 'What The Agentic Work keeps about you.')}<div class="stack">
+   <div class="card"><p class="fg2" style="margin:0 0 12px">The site keeps only what your course needs: your email address, your name and your work. Only you and your teacher see it. It is never sold or shared.</p>
+   <p class="fg2" style="margin:0 0 12px">Lesson ratings and surveys are anonymous and never affect any grade.</p>
+   <p class="fg2" style="margin:0 0 12px">Your data is deleted some time after your course ends. You can download it at any time on My account.</p>
+   <p class="fg2" style="margin:0">Questions about your data: <a href="/contact">Contact us</a>.</p></div>
    </div></div>`;
 }
 
