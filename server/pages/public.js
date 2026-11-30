@@ -87,7 +87,7 @@ export function agents() {
 export function privacy() {
   // The owner wants this page very short and generic (30 November 2026).
   return `<div class="wrap page" style="max-width:820px">${head('cat privacy.txt', 'Privacy notice', 'What The Agentic Work keeps about you.')}<div class="stack">
-   <div class="card"><p class="fg2" style="margin:0 0 12px">The site keeps only what your course needs: your email address, your name and your work. Only you and your teacher see it. It is never sold or shared.</p>
+   <div class="card"><p class="fg2" style="margin:0 0 12px">The site keeps only what your course needs: your email address, your work, and your name as your first name and the first letter of your last name. Only you and your teacher see it. It is never sold or shared.</p>
    <p class="fg2" style="margin:0 0 12px">Lesson ratings and surveys are anonymous and never affect any grade.</p>
    <p class="fg2" style="margin:0 0 12px">Your data is deleted some time after your course ends. You can download it at any time on My account.</p>
    <p class="fg2" style="margin:0">Questions about your data: <a href="/contact">Contact us</a>.</p></div>
@@ -170,7 +170,7 @@ export function register(ctx) {
    <div class="card warnb"><p class="ch" style="color:var(--warn)">use the right address</p><p class="fg2" style="margin:0 0 10px">Register with the email address you gave your course organizer. If it is a Gmail address, register with Google.</p><p class="fg2" style="margin:0">The site accepts only addresses that your teacher has put on a group list. It reads your institution and group from that list, so you do not enter them yourself.</p></div></div>
    <div class="stack" style="--b:380px">${err}<div class="card" style="padding:26px">${googleButton('register', 'Register with Google')}
    <div style="margin-top:22px;border-top:1px solid var(--line);padding-top:18px"><p class="ch">if your address is not a Google address</p><p class="fg2" style="margin:0;font-size:15px">Registration by an email link is not available yet. Write to us through the <a href="/contact">Contact us</a> page, and say which program and group you are in.</p></div>${devForm('register')}</div>
-   <div class="card flat"><p class="ch">what the site keeps</p><p class="fg2" style="margin:0 0 6px;font-size:15px">Your email address, your first name and the first letter of your last name, the institution and group on your teacher’s list, your answers to exercises and your project links. It does not keep your photo or your full last name.</p><p class="fg2" style="margin:0 0 6px;font-size:15px">Your lesson ratings are anonymous and never affect grades.</p><a href="/privacy" style="min-height:44px;display:inline-flex;align-items:center">Read the privacy notice</a><p class="small" style="font-size:13px">By registering, you confirm that you have read the privacy notice.</p></div>
+   <div class="card flat"><p class="ch">what the site keeps</p><p class="fg2" style="margin:0 0 6px;font-size:15px">Only what your course needs: your email address, your work, and your first name with the first letter of your last name. Ratings are anonymous and never affect grades.</p><a href="/privacy" style="min-height:44px;display:inline-flex;align-items:center">Read the privacy notice</a><p class="small" style="font-size:13px">By registering, you confirm that you have read the privacy notice.</p></div>
    </div></div></div>`;
 }
 
