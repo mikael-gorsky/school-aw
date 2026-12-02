@@ -9,8 +9,11 @@ import { setting, setSetting, log } from './db.js';
 // Dollars per million tokens. Cache writes use the 1-hour lifetime (2x input).
 // A model not listed is priced as Opus, so that the estimate errs high.
 const PRICES = {
-  'claude-sonnet-5-5': { input: 2, output: 10, cacheRead: 0.2, cacheWrite: 4 },
+  'claude-sonnet-5-5': { input: 2, output: 10, cacheRead: 0.1, cacheWrite: 4 },
   'claude-opus-5-5': { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 8 },
+  // Haiku's prices hold for prompts up to 100,000 tokens; the helper's prompt
+  // stays near 30,000. Its cache-read price is taken as a tenth of input.
+  'claude-haiku-5-5': { input: 0.1, output: 0.5, cacheRead: 0.01, cacheWrite: 0.2 },
 };
 const FALLBACK_PRICE = { input: 5, output: 25, cacheRead: 0.5, cacheWrite: 10 };
 export const ALERT_STEP = 10;

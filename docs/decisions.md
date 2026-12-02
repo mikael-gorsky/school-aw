@@ -143,3 +143,7 @@ While checking, a HEAD request (asking whether a page exists without its content
 ## 30 November 2026
 
 The privacy notice is now very short and generic, at the owner's wish: what the site keeps (email, name, work), who sees it, that ratings are anonymous, that data is deleted some time after the course and can be downloaded, and where to ask. The detailed draft of 20 November is not used. The rules themselves (above, 20 November) are unchanged.
+
+## 2 December 2026
+
+The Teaching Assistant no longer sends the whole textbook with every question, which cost about $0.50 a question (7 questions cost $3.69 on 1 and 2 December). It sends the course material, the site guide and the book's table of contents, cached, and with each question the 6 to 8 book sections that best match it, found by word ranking (BM25) in `server/book.js`. A question in another language is first turned into English search words by Claude Haiku 5.5, which gets the question only. On 10 test questions, 6 in English and 4 in Hebrew, this cost $0.04 a question on Sonnet 5.5 and $0.0025 on Haiku 5.5, with answers that named the right chapters in both. The owner chooses the model from those answers.

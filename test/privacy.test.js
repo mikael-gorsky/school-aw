@@ -224,8 +224,10 @@ test('a question to the helper reaches the AI service without the name or addres
 
 test('the helper and tutor stop at the limit, stay stopped, and the teacher is told each $10', async () => {
   const { costOf, recordSpend, totalSpend, spendAlerts } = await import('../server/spend.js');
-  // 200,000 cached tokens read and 1,000 written by Sonnet: 0.04 + 0.01 dollars.
-  assert.equal(Math.round(costOf('claude-sonnet-5-5', { cache_read_input_tokens: 200000, output_tokens: 1000 }) * 100), 5);
+  // 200,000 cached tokens read and 1,000 written by Sonnet: 0.02 + 0.01 dollars.
+  assert.equal(Math.round(costOf('claude-sonnet-5-5', { cache_read_input_tokens: 200000, output_tokens: 1000 }) * 100), 3);
+  // 30,000 tokens read and 1,000 written by Haiku: 0.003 + 0.0005 dollars.
+  assert.equal(Math.round(costOf('claude-haiku-5-5', { input_tokens: 30000, output_tokens: 1000 }) * 10000), 35);
   const email = 'budget.user@gmail.com';
   await req('POST', '/teacher/access/permit', { jar: teacher.jar, form: { emails: email, institution: 'Test', code: 'budget', programme: 'ase' } });
   const { jar } = await signInDev(email);
