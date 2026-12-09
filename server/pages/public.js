@@ -37,7 +37,7 @@ const signed = ctx => ctx.role === 'student' || ctx.role === 'demo';
 export function home(ctx) {
   const log = [['proctor', 'opened the warm-up quiz for the lesson'], ['proctor', 'released the exercise after block 2'], ['tutor', 'answered 12 questions about the last module'], ['reviewer', 'checked 6 repositories and explained 9 failed checks'], ['analyst', 'sent the weekly satisfaction report'], ['steward', 'prepared the teacher’s daily brief']];
   const comp = [
-    ['class', 'klass', 'Learn in class', 'In class or on Zoom, you answer a warm-up quiz before the lecture and a short exercise after each 15-minute block.', 'proctor'],
+    ['class', 'klass', 'Test your understanding', 'In class or on Zoom, you test your understanding as the lesson goes: a warm-up quiz before the lecture and a short exercise after each 15-minute block, with the class results right after.', 'proctor'],
     ['study', 'study', 'Study alone', 'Each module has a study page and practice exercises, and a tutor answers your questions about the course and the site.', 'tutor'],
     ['projects', 'projects', 'Submit projects', 'You link the public repository of each project. The reviewer checks its structure and history and explains every failed check.', 'reviewer'],
     ['exam', 'exam', 'Exam finale', 'You follow your readiness for the final exam, take practice exams, and then sit the exam itself.', 'examiner'],
