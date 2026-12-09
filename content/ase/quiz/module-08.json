@@ -1,0 +1,303 @@
+{
+  "n": 8,
+  "before": [
+    {
+      "question": "What is taste, in the sense used for interface design?",
+      "options": [
+        [
+          "a",
+          "A personal preference for certain colors and fonts"
+        ],
+        [
+          "b",
+          "The skill of building a screen quickly with an agent"
+        ],
+        [
+          "c",
+          "Knowledge of the newest interface frameworks"
+        ],
+        [
+          "d",
+          "The sense of which interface will be clear and which will confuse"
+        ]
+      ],
+      "correct": "d"
+    },
+    {
+      "question": "Why decide who a screen is for before you build it?",
+      "options": [
+        [
+          "a",
+          "An agent cannot build a screen without a user's name"
+        ],
+        [
+          "b",
+          "What the screen must show depends on who will use it"
+        ],
+        [
+          "c",
+          "Users refuse screens that were not made for them"
+        ],
+        [
+          "d",
+          "It shortens the time the agent needs to build it"
+        ]
+      ],
+      "correct": "b"
+    },
+    {
+      "question": "Who are the main readers of a README and of a context file?",
+      "options": [
+        [
+          "a",
+          "The engineer reads the README, the agent reads the context file"
+        ],
+        [
+          "b",
+          "Users read the README, the teacher reads the context file"
+        ],
+        [
+          "c",
+          "Both files are written only for the agent"
+        ],
+        [
+          "d",
+          "Both files are written only for new engineers"
+        ]
+      ],
+      "correct": "a"
+    }
+  ],
+  "after": [
+    {
+      "question": "Why does the textbook call a standard screen that lists and filters records eroding work?",
+      "options": [
+        [
+          "a",
+          "Users no longer want screens that list records"
+        ],
+        [
+          "b",
+          "Such screens are being replaced by chat windows"
+        ],
+        [
+          "c",
+          "An agent produces such a screen in about an hour"
+        ],
+        [
+          "d",
+          "Filtering is now done by the database on its own"
+        ]
+      ],
+      "correct": "c",
+      "source": "2.3"
+    },
+    {
+      "question": "With no stated user model, what 2 Tribunal screens might 2 engineers build?",
+      "options": [
+        [
+          "a",
+          "One with big verdicts only, one with every argument in full"
+        ],
+        [
+          "b",
+          "2 identical screens with different color schemes"
+        ],
+        [
+          "c",
+          "One web screen and one command-line tool"
+        ],
+        [
+          "d",
+          "One screen for the judges, one for the advocates"
+        ]
+      ],
+      "correct": "a",
+      "source": "6.3.3"
+    },
+    {
+      "question": "A brief asks for a dashboard, though a weekly message might serve as well. What should it do?",
+      "options": [
+        [
+          "a",
+          "Ask for both, so the engineer builds each one"
+        ],
+        [
+          "b",
+          "Name whichever one is cheaper for the agent to build"
+        ],
+        [
+          "c",
+          "Fix the dashboard's layout so the agent need not guess"
+        ],
+        [
+          "d",
+          "Say what is wanted and leave the shape of the solution open"
+        ]
+      ],
+      "correct": "d",
+      "source": "6.4.5"
+    },
+    {
+      "question": "What harm does an opinion about a button's color do in a brief?",
+      "options": [
+        [
+          "a",
+          "The agent ignores every other part of the brief"
+        ],
+        [
+          "b",
+          "A minor matter gets the same standing as the important ones"
+        ],
+        [
+          "c",
+          "It fixes the architecture before anything is known"
+        ],
+        [
+          "d",
+          "It makes the brief too long for the agent to read"
+        ]
+      ],
+      "correct": "b",
+      "source": "6.4.5"
+    },
+    {
+      "question": "Why does a mature project keep both a README and context files?",
+      "options": [
+        [
+          "a",
+          "The agent cannot read files written in plain English"
+        ],
+        [
+          "b",
+          "The README is for users and must hide internal details"
+        ],
+        [
+          "c",
+          "The engineer and the agent need to know different things"
+        ],
+        [
+          "d",
+          "Context files replace the README after the first release"
+        ]
+      ],
+      "correct": "c",
+      "source": "7.3"
+    },
+    {
+      "question": "Why was the Tribunal's first latency chart correct but useless?",
+      "options": [
+        [
+          "a",
+          "It showed latency in seconds instead of milliseconds"
+        ],
+        [
+          "b",
+          "It drew idle hours as zeros instead of gaps"
+        ],
+        [
+          "c",
+          "It mixed the advocates' and judges' calls in one line"
+        ],
+        [
+          "d",
+          "Its hourly mean was dominated by the slowest of the 7 calls"
+        ]
+      ],
+      "correct": "d",
+      "source": "10.7"
+    },
+    {
+      "question": "A speech panel had to show each advocate's side, but the data gave only text. What did the worker do?",
+      "options": [
+        [
+          "a",
+          "Stopped and reported the missing field"
+        ],
+        [
+          "b",
+          "Guessed each side from the advocate's name"
+        ],
+        [
+          "c",
+          "Added a position field to the interface itself"
+        ],
+        [
+          "d",
+          "Showed all 4 speeches with no side label"
+        ]
+      ],
+      "correct": "a",
+      "source": "11.8"
+    },
+    {
+      "question": "Under the criterion of rationale and communication, what is the typical failure?",
+      "options": [
+        [
+          "a",
+          "A change whose tests were drawn from the code"
+        ],
+        [
+          "b",
+          "A correct change that carries no account of its reason"
+        ],
+        [
+          "c",
+          "A change that adds a new pattern where one existed"
+        ],
+        [
+          "d",
+          "A change whose reasoning lived in a deleted chat"
+        ]
+      ],
+      "correct": "b",
+      "source": "12.3"
+    },
+    {
+      "question": "A comment and the code disagree. Which one is the record of what the system does now?",
+      "options": [
+        [
+          "a",
+          "The comment"
+        ],
+        [
+          "b",
+          "The latest commit message"
+        ],
+        [
+          "c",
+          "The code"
+        ],
+        [
+          "d",
+          "The original specification"
+        ]
+      ],
+      "correct": "c",
+      "source": "12.5"
+    },
+    {
+      "question": "What does the Tribunal's protocol contain besides the 3 rulings?",
+      "options": [
+        [
+          "a",
+          "Nothing: no summary, no majority and no count of verdicts"
+        ],
+        [
+          "b",
+          "A short summary of where the 3 judges agreed"
+        ],
+        [
+          "c",
+          "A count of the verdicts, with the majority marked"
+        ],
+        [
+          "d",
+          "A concluding section that weighs the 3 rulings"
+        ]
+      ],
+      "correct": "a",
+      "source": "Appendix A, Asset 03"
+    }
+  ]
+}

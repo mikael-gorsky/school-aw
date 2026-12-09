@@ -1,0 +1,147 @@
+{
+  "n": 2,
+  "before": [
+    {
+      "question": "If an agent writes most of the code, where does most of an engineer's value move?",
+      "options": [
+        ["a", "To typing code faster than the agent can."],
+        ["b", "To learning every command the coding tool offers."],
+        ["c", "To framing the problem and judging whether the result is right."],
+        ["d", "To nowhere, because the engineer is no longer needed."]
+      ],
+      "correct": "c"
+    },
+    {
+      "question": "An agent wrote the code that caused a bug in production. Who is accountable for the delivered software?",
+      "options": [
+        ["a", "The engineer who delivered it, whatever tool produced the code."],
+        ["b", "The agent, because it wrote the faulty lines."],
+        ["c", "The company that built the model, under its terms of service."],
+        ["d", "Nobody, because the code had many authors."]
+      ],
+      "correct": "a"
+    },
+    {
+      "question": "What is meant by tacit knowledge?",
+      "options": [
+        ["a", "Knowledge that is kept secret inside a company."],
+        ["b", "Knowledge written in a project's documentation files."],
+        ["c", "Knowledge that a model learns faster than a person."],
+        ["d", "Knowledge held in practice that cannot be written down in full."]
+      ],
+      "correct": "d"
+    }
+  ],
+  "after": [
+    {
+      "question": "Agents take part in most tasks, yet few tasks can be fully delegated. How does the book explain this gap?",
+      "options": [
+        ["a", "The tools are still too slow, and faster tools will close the gap."],
+        ["b", "The agent can produce work but cannot decide whether it is correct and wanted."],
+        ["c", "Engineers do not yet trust tools they have used for less than a year."],
+        ["d", "Companies forbid full delegation in their security policies."]
+      ],
+      "correct": "b",
+      "source": "2.2"
+    },
+    {
+      "question": "Which task does the book place in the holding group?",
+      "options": [
+        ["a", "Knowing who in the organization must approve a change, and how to get it."],
+        ["b", "Writing the configuration files that connect the parts of a program."],
+        ["c", "Searching a large codebase for every place that matches a pattern."],
+        ["d", "Documenting what an existing piece of code already does."]
+      ],
+      "correct": "a",
+      "source": "2.3"
+    },
+    {
+      "question": "Why does deciding what is worth building grow more important as agents improve?",
+      "options": [
+        ["a", "Agents refuse to build features they consider useless."],
+        ["b", "Clients now ask for fewer features than they did before."],
+        ["c", "Agents build slowly, so only the best ideas can be afforded."],
+        ["d", "Building is now cheap, so judgment must do the filtering that cost once did."]
+      ],
+      "correct": "d",
+      "source": "2.3"
+    },
+    {
+      "question": "When an agent can produce 10 designs in a minute, what does the book say becomes the scarce thing?",
+      "options": [
+        ["a", "The time needed to run all 10 designs."],
+        ["b", "The computing power needed to produce more designs."],
+        ["c", "Taste, the judgment that chooses the right design among them."],
+        ["d", "The tests that prove each of the 10 designs is correct."]
+      ],
+      "correct": "c",
+      "source": "2.3"
+    },
+    {
+      "question": "Using the book's test, what follows if a skill could be taught completely from a book?",
+      "options": [
+        ["a", "A model can learn it from the world's books, so expect the agent to gain it."],
+        ["b", "The skill is tacit, so it will stay valuable in the engineer's hands."],
+        ["c", "The skill compounds, because written skills are the easiest to judge."],
+        ["d", "The skill holds, because the agent cannot read books reliably."]
+      ],
+      "correct": "a",
+      "source": "2.4"
+    },
+    {
+      "question": "When an engineer's skill erodes through disuse, which loss does the book call the dangerous one?",
+      "options": [
+        ["a", "Losing the speed of typing code by hand."],
+        ["b", "Losing the memory of a language's exact syntax."],
+        ["c", "Losing interest in the routine parts of the work."],
+        ["d", "Losing the ability to judge whether the agent did the work well."]
+      ],
+      "correct": "d",
+      "source": "2.5"
+    },
+    {
+      "question": "What is the main danger of the bias a model carries from its training?",
+      "options": [
+        ["a", "The model refuses tasks that do not match its training."],
+        ["b", "The model's defaults quietly become the engineer's defaults unless chosen on purpose."],
+        ["c", "The model writes code that only runs on the most common hardware."],
+        ["d", "The model copies whole files from public projects into the code."]
+      ],
+      "correct": "b",
+      "source": "2.5"
+    },
+    {
+      "question": "Which 3 practices does the book say close the responsibility gap in daily work?",
+      "options": [
+        ["a", "A longer prompt, a stronger model and a second agent."],
+        ["b", "A contract with the model maker, insurance and a legal review."],
+        ["c", "A record of decisions, a clear specification and a gate before work enters the project."],
+        ["d", "Pair programming, daily meetings and a shared chat channel."]
+      ],
+      "correct": "c",
+      "source": "2.6"
+    },
+    {
+      "question": "In the review of industrial adoption, which obstacle was named most often?",
+      "options": [
+        ["a", "The cost of the tools."],
+        ["b", "Joining the tools to existing systems."],
+        ["c", "Limits in the raw capability of the models."],
+        ["d", "Trust and reliability."]
+      ],
+      "correct": "d",
+      "source": "2.7"
+    },
+    {
+      "question": "When sorting a week of work, why does the book sort the list by hand before asking an agent?",
+      "options": [
+        ["a", "Agents cannot sort tasks that last longer than 1 hour."],
+        ["b", "Once the agent answers first, its answer is hard to disagree with."],
+        ["c", "Sorting by hand is faster than writing a prompt."],
+        ["d", "The agent needs the engineer's sorting as an example to copy."]
+      ],
+      "correct": "b",
+      "source": "2.8"
+    }
+  ]
+}

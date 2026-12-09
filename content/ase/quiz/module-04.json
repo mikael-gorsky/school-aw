@@ -1,0 +1,147 @@
+{
+  "n": 4,
+  "before": [
+    {
+      "question": "What separates engineering from just writing code that works?",
+      "options": [
+        ["a", "The work is framed, specified, checked and recorded, so its reasons can be recovered."],
+        ["b", "The code is written in a strongly typed programming language."],
+        ["c", "The code is written by a person rather than by an agent."],
+        ["d", "The code passes every test the first time it runs."]
+      ],
+      "correct": "a"
+    },
+    {
+      "question": "What is an audit trail in work with an agent?",
+      "options": [
+        ["a", "A log of how many tokens each session used."],
+        ["b", "A list of the bugs found after the work was released."],
+        ["c", "The record of what was decided, what was done and how it was checked."],
+        ["d", "A security scan that runs before code is merged."]
+      ],
+      "correct": "c"
+    },
+    {
+      "question": "You give an agent a short instruction that leaves many points open. What usually happens?",
+      "options": [
+        ["a", "The agent stops and refuses to work until every point is settled."],
+        ["b", "The agent fills the gaps with its own assumptions and carries on."],
+        ["c", "The agent asks about every open point before it starts."],
+        ["d", "The agent does only the part that was fully described."]
+      ],
+      "correct": "b"
+    }
+  ],
+  "after": [
+    {
+      "question": "Which list gives the 7 parts of an agentic task as the book names them?",
+      "options": [
+        ["a", "Idea, design, code, build, test, release and support."],
+        ["b", "Prompt, model, tools, memory, loop, output and review."],
+        ["c", "Problem, research, plan, code, test, deploy and monitor."],
+        ["d", "Intent, specification, context, plan, execution, verification and the audit trail."]
+      ],
+      "correct": "d",
+      "source": "4.1"
+    },
+    {
+      "question": "Why does the book say that \"add validation\" is not the intent of the validation task?",
+      "options": [
+        ["a", "It is too short for the agent to understand."],
+        ["b", "It is already a solution and says nothing about the purpose it serves."],
+        ["c", "It names the function but not the file it lives in."],
+        ["d", "It belongs to the audit trail rather than to the intent."]
+      ],
+      "correct": "b",
+      "source": "4.2"
+    },
+    {
+      "question": "Which of the 7 parts gets no chapter of its own, because the skill of the discipline lies around it?",
+      "options": [
+        ["a", "Execution."],
+        ["b", "Context."],
+        ["c", "Verification."],
+        ["d", "The audit trail."]
+      ],
+      "correct": "a",
+      "source": "4.2"
+    },
+    {
+      "question": "According to the book, when is the temptation to skip verification strongest?",
+      "options": [
+        ["a", "When the task is very large and touches many files."],
+        ["b", "When the agent asked many questions during the plan."],
+        ["c", "When the result looks clean, confident and finished."],
+        ["d", "When the tests fail on the first run."]
+      ],
+      "correct": "c",
+      "source": "4.2"
+    },
+    {
+      "question": "In the validation task run through one turn, what fault did verification catch?",
+      "options": [
+        ["a", "The function accepted empty input without any error."],
+        ["b", "The agent changed files outside the limit it was given."],
+        ["c", "The error message was written in the wrong language."],
+        ["d", "One caller swallowed the new error in silence."]
+      ],
+      "correct": "d",
+      "source": "4.2"
+    },
+    {
+      "question": "What advantage does agentic work hold over classical development in keeping an audit trail?",
+      "options": [
+        ["a", "Much of the trail is produced automatically in the conversation, plan, version control and checks."],
+        ["b", "Agents write a full design document at the end of every task."],
+        ["c", "The model keeps a permanent memory of every decision it made."],
+        ["d", "No trail is needed, because the code explains its own reasons."]
+      ],
+      "correct": "a",
+      "source": "4.3"
+    },
+    {
+      "question": "In the pagination task, why did the specification call for a cursor rather than an offset?",
+      "options": [
+        ["a", "Cursors are shorter to send over the network."],
+        ["b", "Offsets cannot be used with a page size above 100."],
+        ["c", "The data can change between pages, and offsets then skip and repeat rows."],
+        ["d", "The project's other endpoints all used offsets badly."]
+      ],
+      "correct": "c",
+      "source": "4.4"
+    },
+    {
+      "question": "The agent pointed out that reports sort by created_at, which is not unique. What did the cursor have to hold?",
+      "options": [
+        ["a", "Only the page number of the last page returned."],
+        ["b", "Only created_at, rounded to the nearest second."],
+        ["c", "A random token stored on the server for 1 hour."],
+        ["d", "Both created_at and id, so that the order is total."]
+      ],
+      "correct": "d",
+      "source": "4.4"
+    },
+    {
+      "question": "Why did the nightly job's own test pass even though the job was now broken?",
+      "options": [
+        ["a", "The test had been switched off during the change."],
+        ["b", "Its fixture held 40 rows, so the test never reached a second page."],
+        ["c", "The test ran against a copy of the largest account."],
+        ["d", "The agent rewrote the test to match the new behavior."]
+      ],
+      "correct": "b",
+      "source": "4.4"
+    },
+    {
+      "question": "How was the nightly job's problem finally fixed in the pagination task?",
+      "options": [
+        ["a", "The public endpoint went back to returning every row."],
+        ["b", "The page size was raised to cover the largest account."],
+        ["c", "The nightly job was removed from the system."],
+        ["d", "The job got a separate internal route that streams, and the public endpoint stayed paginated."]
+      ],
+      "correct": "d",
+      "source": "4.4"
+    }
+  ]
+}

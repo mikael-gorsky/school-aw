@@ -1,0 +1,147 @@
+{
+  "n": 19,
+  "before": [
+    {
+      "question": "As agents write more of the code, which skills are employers likely to value more?",
+      "options": [
+        ["a", "Typing code quickly without looking things up"],
+        ["b", "Framing problems and judging whether the output is right"],
+        ["c", "Remembering the exact syntax of many languages"],
+        ["d", "Knowing every keyboard shortcut of one editor"]
+      ],
+      "correct": "b"
+    },
+    {
+      "question": "Compilers took over the writing of machine code. What happened to programmers' need for skill?",
+      "options": [
+        ["a", "It disappeared, and programming became an unskilled job"],
+        ["b", "It stayed exactly the same as before"],
+        ["c", "It moved to a new place, around directing the machine well"],
+        ["d", "It passed entirely to the people who built the compilers"]
+      ],
+      "correct": "c"
+    },
+    {
+      "question": "Which kind of skill is most likely to stay valuable in your hands as agents improve?",
+      "options": [
+        ["a", "A skill that a clear tutorial teaches in a weekend"],
+        ["b", "Expert use of one popular tool in its current version"],
+        ["c", "A skill that consists of following a fixed checklist"],
+        ["d", "Judgment that is learned only by doing real work under guidance"]
+      ],
+      "correct": "d"
+    }
+  ],
+  "after": [
+    {
+      "question": "According to the Preface, what do organizations need now?",
+      "options": [
+        ["a", "People who build software with agents thoughtfully, methodically and reliably"],
+        ["b", "Junior developers who write code by hand, line by line"],
+        ["c", "Teams that ship vibe-coded software as fast as possible"],
+        ["d", "Specialists who write prompts but never read the code"]
+      ],
+      "correct": "a",
+      "source": "Preface"
+    },
+    {
+      "question": "What does the book say happened to the programmer's worth at each handover to the machine?",
+      "options": [
+        ["a", "It fell, because the machine did more of the work"],
+        ["b", "It passed to the companies that built the new tools"],
+        ["c", "It stayed with manual coding, which became rarer and dearer"],
+        ["d", "It moved to the discipline of directing the machine well"]
+      ],
+      "correct": "d",
+      "source": "1.3"
+    },
+    {
+      "question": "Why does the book advise practicing some work an agent could do for you?",
+      "options": [
+        ["a", "Agents make more mistakes on routine work than on hard work"],
+        ["b", "Judging output is learned through that same work, and fades without practice"],
+        ["c", "Employers test new hires on writing code by hand"],
+        ["d", "Doing it yourself costs fewer tokens than asking the agent"]
+      ],
+      "correct": "b",
+      "source": "2.3"
+    },
+    {
+      "question": "What test does the book offer for whether a skill will stay valuable to you?",
+      "options": [
+        ["a", "Whether it is listed in many job advertisements this year"],
+        ["b", "Whether it took you more than a year to learn"],
+        ["c", "Whether it could be taught completely from a book"],
+        ["d", "Whether your current tools can already perform it"]
+      ],
+      "correct": "c",
+      "source": "2.4"
+    },
+    {
+      "question": "A 2026 review asked what holds back adoption of agentic tools. What was the leading obstacle?",
+      "options": [
+        ["a", "Trust and reliability of the output"],
+        ["b", "The price of the tools"],
+        ["c", "The raw capability of the models"],
+        ["d", "Laws that restrict the use of AI"]
+      ],
+      "correct": "a",
+      "source": "2.7"
+    },
+    {
+      "question": "The book says the market for engineers is dividing in 2. Which part grows cheaper as agents grow stronger?",
+      "options": [
+        ["a", "Framing problems before any code is written"],
+        ["b", "Judging whether the output can be trusted"],
+        ["c", "Deciding what is worth building"],
+        ["d", "Producing code to a clear instruction"]
+      ],
+      "correct": "d",
+      "source": "2.7"
+    },
+    {
+      "question": "A payroll study found what about workers aged 22 to 25 in the most exposed occupations?",
+      "options": [
+        ["a", "Their employment rose about 19% above the expected level"],
+        ["b", "Their employment sat about 19% below where it would otherwise be"],
+        ["c", "About half of them had been dismissed since 2023"],
+        ["d", "Their pay rose while their hours fell"]
+      ],
+      "correct": "b",
+      "source": "2.11"
+    },
+    {
+      "question": "In that payroll study, how did the gap for young workers arise?",
+      "options": [
+        ["a", "Through mass dismissals of young workers already employed"],
+        ["b", "Through young workers leaving the field for better pay"],
+        ["c", "Through reduced hiring, with no similar gap for experienced workers"],
+        ["d", "Through companies cutting the hours of every worker equally"]
+      ],
+      "correct": "c",
+      "source": "2.11"
+    },
+    {
+      "question": "Why does the book advise you to hold the tools lightly?",
+      "options": [
+        ["a", "Familiarity with today's tools loses value with each release, while judgment keeps growing"],
+        ["b", "The tools are unreliable and should be avoided at work"],
+        ["c", "Employers prefer engineers who use no AI tools at all"],
+        ["d", "Learning a tool well takes longer than a typical project"]
+      ],
+      "correct": "a",
+      "source": "14.3"
+    },
+    {
+      "question": "How does the book treat predictions about where the shift between human and machine work will end?",
+      "options": [
+        ["a", "It says the shift will end once agents can review code"],
+        ["b", "It says most programming jobs will be gone within 5 years"],
+        ["c", "It says the shift has already stopped moving"],
+        ["d", "It says no such prediction deserves trust, including its own"]
+      ],
+      "correct": "d",
+      "source": "14.4"
+    }
+  ]
+}

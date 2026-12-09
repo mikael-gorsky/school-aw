@@ -1,0 +1,147 @@
+{
+  "n": 16,
+  "before": [
+    {
+      "question": "When agents write most of the code, which task takes up most of the engineer's work?",
+      "options": [
+        ["a", "Typing the hardest functions by hand"],
+        ["b", "Reading and judging code that someone else wrote"],
+        ["c", "Choosing the fastest model for every request"],
+        ["d", "Formatting the code to match a style guide"]
+      ],
+      "correct": "b"
+    },
+    {
+      "question": "An agent's change passes all of its tests. What does that show?",
+      "options": [
+        ["a", "The change is correct and ready to merge"],
+        ["b", "The change matches the specification in every case"],
+        ["c", "Only that the code passes those tests, which may not check the real intent"],
+        ["d", "That a reviewer has already read the change"]
+      ],
+      "correct": "c"
+    },
+    {
+      "question": "What is legacy code?",
+      "options": [
+        ["a", "Code written in the past and inherited rather than written by you now"],
+        ["b", "Code that uses a programming language no one teaches anymore"],
+        ["c", "Code that has no comments or documentation at all"],
+        ["d", "Code that an agent wrote within the last hour"]
+      ],
+      "correct": "a"
+    }
+  ],
+  "after": [
+    {
+      "question": "In some studies, what share of agent changes that pass checks still carry a fault or regression?",
+      "options": [
+        ["a", "About 1 in 100"],
+        ["b", "About 1 in 20"],
+        ["c", "More than 9 in 10"],
+        ["d", "Near a third"]
+      ],
+      "correct": "d",
+      "source": "12.2"
+    },
+    {
+      "question": "In the chapter's example, why did the feature that attaches comments pass its tests yet lose comments?",
+      "options": [
+        ["a", "No run or test touched a post edited after it was loaded"],
+        ["b", "The tests ran against an old copy of the database"],
+        ["c", "The feature crashed, but the crash was hidden in the log"],
+        ["d", "The linter removed the code that saved the comment"]
+      ],
+      "correct": "a",
+      "source": "12.2"
+    },
+    {
+      "question": "A reviewing agent can carry most of the reading. Why does the judgment stay with the engineer?",
+      "options": [
+        ["a", "Agents read code too slowly to judge it in time"],
+        ["b", "Judging costs more tokens than reading"],
+        ["c", "Judging means deciding whether the change serves the intent the engineer holds"],
+        ["d", "The law forbids an agent from approving a merge"]
+      ],
+      "correct": "c",
+      "source": "12.2"
+    },
+    {
+      "question": "In the request limit example, why did sound verification fail despite green tests?",
+      "options": [
+        ["a", "The linter found a style fault in the new code"],
+        ["b", "Tests came from the code, which applied the limit after the costly query, not before"],
+        ["c", "The commit message did not explain why the limit was added"],
+        ["d", "The limit was set to a number the specification did not name"]
+      ],
+      "correct": "b",
+      "source": "12.3"
+    },
+    {
+      "question": "What evidence does the criterion of rationale and communication rest on?",
+      "options": [
+        ["a", "The output of the linters and of static analysis"],
+        ["b", "The tests, shown to be written from the specification"],
+        ["c", "The specification set beside the working change"],
+        ["d", "The commit messages, the change description and updated documentation"]
+      ],
+      "correct": "d",
+      "source": "12.3"
+    },
+    {
+      "question": "Across 3 sessions an agent writes 3 slightly different date helpers, each passing review. What decay is this?",
+      "options": [
+        ["a", "The growth of needless abstraction"],
+        ["b", "The drift of style"],
+        ["c", "The loss of design intent"],
+        ["d", "The loss of auditability"]
+      ],
+      "correct": "a",
+      "source": "12.4"
+    },
+    {
+      "question": "A payroll comment says pension is capped, but a 2011 change removed the cap. What rule follows?",
+      "options": [
+        ["a", "Trust the comment, since it states what the authors meant"],
+        ["b", "Delete every comment before reading legacy code"],
+        ["c", "Read the code, not its description, as the record of what the system does"],
+        ["d", "Restore the cap so the code matches the comment again"]
+      ],
+      "correct": "c",
+      "source": "12.5"
+    },
+    {
+      "question": "In the payroll module, which part is refactored last, and why?",
+      "options": [
+        ["a", "Money rounding, because everything else calls it"],
+        ["b", "The monthly run, because it is the root that depends on the rest"],
+        ["c", "Deductions, because the new law changes them"],
+        ["d", "Pay-period dates, because they hold the hardest rule"]
+      ],
+      "correct": "b",
+      "source": "12.6"
+    },
+    {
+      "question": "The payroll rounding sends a half unit down, marked \"per finance dept, 1998.\" What does the chapter conclude?",
+      "options": [
+        ["a", "It is a fault that the migration should finally correct"],
+        ["b", "It shows that the module must be rewritten from scratch"],
+        ["c", "It proves the legacy tests were written from the law"],
+        ["d", "It looks like a fault but is a decision, so the refactor must keep it"]
+      ],
+      "correct": "d",
+      "source": "12.6"
+    },
+    {
+      "question": "Reviewing the Tribunal, why was a false claim in the root context file treated as the finding that mattered most?",
+      "options": [
+        ["a", "A context file that no longer matches the project misleads every later agent silently"],
+        ["b", "It was the most expensive of the 4 findings to fix"],
+        ["c", "It was the only finding that broke a passing test"],
+        ["d", "It came from the oldest code, built before any gate"]
+      ],
+      "correct": "a",
+      "source": "12.8"
+    }
+  ]
+}

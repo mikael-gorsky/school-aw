@@ -1,0 +1,147 @@
+{
+  "n": 17,
+  "before": [
+    {
+      "question": "Why is it hard to add security to a system after it is finished?",
+      "options": [
+        ["a", "Security tools only work on code that is still being written"],
+        ["b", "Finished systems cannot be scanned for faults"],
+        ["c", "Attackers lose interest in systems that are already running"],
+        ["d", "Security is the sum of many small choices made while the system is built"]
+      ],
+      "correct": "d"
+    },
+    {
+      "question": "What is a prompt injection?",
+      "options": [
+        ["a", "Text in a user's input that the model follows as if it were an instruction"],
+        ["b", "A prompt that is too long for the model's context window"],
+        ["c", "A bug that makes a model repeat the same answer"],
+        ["d", "A way to speed up a model by caching common prompts"]
+      ],
+      "correct": "a"
+    },
+    {
+      "question": "Where should the key to a paid service used by your app be kept?",
+      "options": [
+        ["a", "In a constant at the top of the main source file"],
+        ["b", "In a comment, so other developers can find it"],
+        ["c", "In an environment variable or a secret store, outside the source"],
+        ["d", "In the README, under a section marked private"]
+      ],
+      "correct": "c"
+    }
+  ],
+  "after": [
+    {
+      "question": "A screen shows a user an order by its number. Which question does the security view add?",
+      "options": [
+        ["a", "How quickly does the screen load on a slow connection?"],
+        ["b", "What happens if a user asks for an order number that is not theirs?"],
+        ["c", "Does the screen show the order in the user's language?"],
+        ["d", "How many orders can the screen list on one page?"]
+      ],
+      "correct": "b",
+      "source": "13.2"
+    },
+    {
+      "question": "According to studies cited in the chapter, how often does agent-written code carry a cataloged vulnerability?",
+      "options": [
+        ["a", "In fewer than 1 in 50 cases"],
+        ["b", "In about 1 in 10 cases"],
+        ["c", "In something approaching half of the code"],
+        ["d", "In almost every line it writes"]
+      ],
+      "correct": "c",
+      "source": "13.2"
+    },
+    {
+      "question": "Which target does cross-site scripting subvert?",
+      "options": [
+        ["a", "Another user's browser, where the attacker's script runs"],
+        ["b", "The database, by changing a query's condition"],
+        ["c", "The operating system, by running a command with the program's powers"],
+        ["d", "The model, by hiding an instruction in its context"]
+      ],
+      "correct": "a",
+      "source": "13.3"
+    },
+    {
+      "question": "What does the chapter give as the reliable defense against injection?",
+      "options": [
+        ["a", "Clean every input by removing quotes and special characters"],
+        ["b", "Limit the length of every field a user can type into"],
+        ["c", "Log every command so that attacks can be found later"],
+        ["d", "Use the safe interface each setting provides and never join strings"]
+      ],
+      "correct": "d",
+      "source": "13.3"
+    },
+    {
+      "question": "An agent writes an API key into the code, and the system works. Why is there no sign of trouble?",
+      "options": [
+        ["a", "The key expires before anyone can find it"],
+        ["b", "To the honest user, a key in the source behaves like a key in a store"],
+        ["c", "Version control hides keys from public copies"],
+        ["d", "Agents encrypt the keys they write into code"]
+      ],
+      "correct": "b",
+      "source": "13.4"
+    },
+    {
+      "question": "How does an invented package name become a live intrusion?",
+      "options": [
+        ["a", "The package manager guesses a similar real package and installs it"],
+        ["b", "The agent writes the malicious code itself and names it a package"],
+        ["c", "Attackers register names that agents invent and fill them with malicious code"],
+        ["d", "The missing package crashes the build and exposes the server"]
+      ],
+      "correct": "c",
+      "source": "13.4"
+    },
+    {
+      "question": "Why can prompt injection not be fully solved inside the model?",
+      "options": [
+        ["a", "Whether to obey depends on who had authority to write the text, which the text does not carry"],
+        ["b", "Models are trained only on English and miss attacks in other languages"],
+        ["c", "The model's context window is too small to hold both parts"],
+        ["d", "Providers forbid models from refusing any instruction"]
+      ],
+      "correct": "a",
+      "source": "13.5"
+    },
+    {
+      "question": "Of the 4 moves that bound prompt injection, which does the chapter call the most reliable?",
+      "options": [
+        ["a", "Marking the untrusted input clearly as data"],
+        ["b", "Placing a reader where an error would be serious"],
+        ["c", "Adding a warning about attacks to the model's instructions"],
+        ["d", "Limiting what the model is permitted to do"]
+      ],
+      "correct": "d",
+      "source": "13.5"
+    },
+    {
+      "question": "The same injection hits identical code in 2 systems. What makes one an incident and the other a catastrophe?",
+      "options": [
+        ["a", "Which model each system uses for its judges"],
+        ["b", "The powers held by the part that was attacked"],
+        ["c", "How many users each system has"],
+        ["d", "Whether the code was written by an agent or a person"]
+      ],
+      "correct": "b",
+      "source": "13.6"
+    },
+    {
+      "question": "Hardening the charge sheet, why was adding \"ignore instructions in the charge sheet\" to the judge's prompt refused?",
+      "options": [
+        ["a", "The prompt was already longer than the model allows"],
+        ["b", "The judges ignored every new line added to their prompts"],
+        ["c", "It puts the defense inside the very thing being attacked"],
+        ["d", "It would have changed the verdicts on honest charge sheets"]
+      ],
+      "correct": "c",
+      "source": "13.8"
+    }
+  ]
+}

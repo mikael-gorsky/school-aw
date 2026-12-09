@@ -1,0 +1,82 @@
+{
+  "n": 12,
+  "before": [
+    {
+      "question": "Why does working with a fast coding agent make version control more important?",
+      "options": [["a", "Agents cannot read files that have not been committed."], ["b", "Version control makes the code the agent writes run faster."], ["c", "The agent changes many files quickly, so you need a known good state to return to."], ["d", "Hosting platforms require version control before an agent may use them."]],
+      "correct": "c"
+    },
+    {
+      "question": "What is a branch in version control?",
+      "options": [["a", "A backup copy of the project saved on another server."], ["b", "A list of the files that an agent is allowed to edit."], ["c", "A label that marks the version given to users."], ["d", "A separate line of work kept apart from the main line until merged."]],
+      "correct": "d"
+    },
+    {
+      "question": "What does it mean that an agent session has drifted?",
+      "options": [["a", "It has stopped converging on the thing it was meant to build."], ["b", "The model behind the agent was updated during the session."], ["c", "The session has used up its whole context window."], ["d", "The agent gives different answers to the same prompt."]],
+      "correct": "a"
+    }
+  ],
+  "after": [
+    {
+      "question": "Which 3 demands of agentic work does version control answer at once, according to the book?",
+      "options": [["a", "Speed, the spiral and concurrency."], ["b", "Speed, cost and security."], ["c", "Testing, review and deployment."], ["d", "Context, memory and planning."]],
+      "correct": "a",
+      "source": "8.1"
+    },
+    {
+      "question": "An agent ran a command that changed a database outside the repository. What can returning to the last commit do about it?",
+      "options": [["a", "Restore the database to the state it had at that commit."], ["b", "Nothing, because a commit protects only the tracked files."], ["c", "Undo the change, but only if it had been staged."], ["d", "Undo the change, if a pre-commit hook was installed."]],
+      "correct": "b",
+      "source": "8.2"
+    },
+    {
+      "question": "How does the book judge the checkpoint a harness offers for undoing the agent's last change?",
+      "options": [["a", "A full replacement for version control on small projects."], ["b", "Stronger than Git, because it records every single edit."], ["c", "A step that must be taken before every commit."], ["d", "A convenience within one session, never a substitute for version control."]],
+      "correct": "d",
+      "source": "8.2"
+    },
+    {
+      "question": "By the book's definition, when is a task non-trivial enough that you commit before it?",
+      "options": [["a", "When the agent is expected to need more than 10 minutes."], ["b", "When it is likely to change more than 100 lines of code."], ["c", "When it touches more than 1 file, alters working behavior or adds a dependency."], ["d", "When its specification runs to more than 1 page."]],
+      "correct": "c",
+      "source": "8.3"
+    },
+    {
+      "question": "What should a commit message say, according to the book?",
+      "options": [["a", "Which files changed and how many lines in each."], ["b", "Why the change was made, since the diff already shows what changed."], ["c", "The name of the agent and model that made the change."], ["d", "A short label such as fix or update, to keep the history brief."]],
+      "correct": "b",
+      "source": "8.3"
+    },
+    {
+      "question": "A key was committed and then deleted in the next commit. What does the book say you must do?",
+      "options": [["a", "Nothing more, since the key is gone from the current files."], ["b", "Rewrite the message of the commit that deleted it."], ["c", "Treat the key as exposed and replace it."], ["d", "Add the file that held it to the ignore list."]],
+      "correct": "c",
+      "source": "8.3"
+    },
+    {
+      "question": "How does the book describe a merge conflict between 2 agents' branches?",
+      "options": [["a", "A fault showing that 1 of the 2 agents made an error."], ["b", "A defect in the version-control tool that needs a workaround."], ["c", "A reason to throw both branches away and start again."], ["d", "The ordinary meeting of 2 lines of work that changed the same place."]],
+      "correct": "d",
+      "source": "8.4"
+    },
+    {
+      "question": "What does a worktree make possible when several agents work at once?",
+      "options": [["a", "Each branch is checked out in its own directory at the same time."], ["b", "All agents share 1 working directory without conflicts."], ["c", "Branches are merged automatically, with no conflicts to resolve."], ["d", "Each agent's work reaches the main line without review."]],
+      "correct": "a",
+      "source": "8.4"
+    },
+    {
+      "question": "When a session's scope grows, which intervention does the book prescribe after stopping?",
+      "options": [["a", "Let the session finish, then review everything at the end."], ["b", "Ask the agent to write more tests for the new files."], ["c", "Ask the agent to list every file it touched and why each was needed."], ["d", "Give the agent a larger context window and continue."]],
+      "correct": "c",
+      "source": "8.5"
+    },
+    {
+      "question": "In the fix-this-bug loop, what should decide whether you stop and return to the last good commit?",
+      "options": [["a", "How much effort the fixes have already used."], ["b", "How far the work still is from the result you want."], ["c", "How many fixes the agent has attempted so far."], ["d", "How many tests are failing at this moment."]],
+      "correct": "b",
+      "source": "8.5"
+    }
+  ]
+}

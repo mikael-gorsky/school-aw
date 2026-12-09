@@ -1,0 +1,147 @@
+{
+  "n": 18,
+  "before": [
+    {
+      "question": "When agents make building fast and cheap, which question about a product becomes the hard one?",
+      "options": [
+        ["a", "Whether it is worth building at all, and for whom"],
+        ["b", "Which programming language it should be written in"],
+        ["c", "How many agents it takes to build it"],
+        ["d", "How to make the code run faster"]
+      ],
+      "correct": "a"
+    },
+    {
+      "question": "Why is it worth writing down who the user of your product is, even as a guess?",
+      "options": [
+        ["a", "Investors refuse to fund a product without a written user"],
+        ["b", "The agent cannot write code until it knows the user's name"],
+        ["c", "A written user makes the product cheaper to host"],
+        ["d", "Others can see the assumption and correct it with evidence"]
+      ],
+      "correct": "d"
+    },
+    {
+      "question": "Once software is released, who finally decides whether it is worth keeping?",
+      "options": [
+        ["a", "The agent that wrote most of its code"],
+        ["b", "The users, through whether and how they use it"],
+        ["c", "The reviewer who approved its last change"],
+        ["d", "The test suite that checks its behavior"]
+      ],
+      "correct": "b"
+    }
+  ],
+  "after": [
+    {
+      "question": "Why does the book say judgment about what to build matters more now than before?",
+      "options": [
+        ["a", "Agents refuse to build features that no one has asked for"],
+        ["b", "Users now pay only for products that agents recommend"],
+        ["c", "The cost of building once stopped bad ideas, and now only judgment does"],
+        ["d", "Building is now slower, so each choice takes longer to undo"]
+      ],
+      "correct": "c",
+      "source": "2.3"
+    },
+    {
+      "question": "In the book's terms, when does a skill compound?",
+      "options": [
+        ["a", "When it grows more valuable as the agent grows more capable"],
+        ["b", "When the agent performs it well enough to replace the engineer"],
+        ["c", "When it keeps its value because the agent cannot do it reliably"],
+        ["d", "When it can be taught completely from a book"]
+      ],
+      "correct": "a",
+      "source": "2.3"
+    },
+    {
+      "question": "Why can a company not win simply by buying more AI tools?",
+      "options": [
+        ["a", "The tools are too expensive for most companies to buy"],
+        ["b", "The tools work only with old systems that companies are replacing"],
+        ["c", "Regulators limit how many tools a company may use"],
+        ["d", "The tools are open to everyone at similar prices, while judgment is scarce"]
+      ],
+      "correct": "d",
+      "source": "2.7"
+    },
+    {
+      "question": "What is the practical value of stating a project's single primary usefulness?",
+      "options": [
+        ["a", "It lets the project skip writing a full specification"],
+        ["b", "It gives many later design decisions their criterion"],
+        ["c", "It guarantees that users will want the product"],
+        ["d", "It tells the agent which framework to choose"]
+      ],
+      "correct": "b",
+      "source": "6.3.2"
+    },
+    {
+      "question": "How does the Tribunal's stated purpose settle whether to combine the judges' verdicts into 1?",
+      "options": [
+        ["a", "Combining would cost too many tokens for the purpose"],
+        ["b", "The purpose requires the fastest possible answer, so verdicts are combined"],
+        ["c", "A single verdict would hand the user an answer to accept, which the purpose rules out"],
+        ["d", "The purpose leaves the choice to whichever judge finishes first"]
+      ],
+      "correct": "c",
+      "source": "6.3.2"
+    },
+    {
+      "question": "Why does the book say a user model is better wrong than vague?",
+      "options": [
+        ["a", "Evidence from real users can correct a stated model, but not a hidden one"],
+        ["b", "A wrong model makes the product cheaper to build"],
+        ["c", "Vague models are rejected by every agentic tool"],
+        ["d", "A wrong model is always close enough to the real user"]
+      ],
+      "correct": "a",
+      "source": "6.3.3"
+    },
+    {
+      "question": "At the end of a turn of the spiral, what should be locked as settled?",
+      "options": [
+        ["a", "Every decision, so the next turn starts from a fixed plan"],
+        ["b", "Whatever the team argued for most strongly in the last meeting"],
+        ["c", "Nothing, because every decision may change later"],
+        ["d", "What use has confirmed and what has held across several turns"]
+      ],
+      "correct": "d",
+      "source": "6.5.3"
+    },
+    {
+      "question": "Which of these is one of the 4 signs that a spiral has become a trap?",
+      "options": [
+        ["a", "Each turn produces a smaller change than the one before"],
+        ["b", "The scope keeps growing without reaching a milestone"],
+        ["c", "Users ask for features the team had already planned"],
+        ["d", "The specification is revised after a turn"]
+      ],
+      "correct": "b",
+      "source": "6.5.3"
+    },
+    {
+      "question": "After a product reaches users, what does the book say shows what it must become?",
+      "options": [
+        ["a", "The reviews that competitors publish about it"],
+        ["b", "The list of features the team planned at the start"],
+        ["c", "Users' patterns of use, the assumptions that fail and the needs left unmet"],
+        ["d", "The number of tokens each feature consumed to build"]
+      ],
+      "correct": "c",
+      "source": "14.2"
+    },
+    {
+      "question": "What does the book say better tools do to the work that needs human judgment?",
+      "options": [
+        ["a", "They remove most of it, leaving only routine approval"],
+        ["b", "They leave it unchanged, since judgment is separate from tools"],
+        ["c", "They shift it from the engineer to the agent's reviewer"],
+        ["d", "They increase it, since more output must be judged before it is trusted"]
+      ],
+      "correct": "d",
+      "source": "14.3"
+    }
+  ]
+}

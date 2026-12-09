@@ -1,0 +1,303 @@
+{
+  "n": 9,
+  "before": [
+    {
+      "question": "How is the use of a language model usually paid for?",
+      "options": [
+        [
+          "a",
+          "By the number of tokens processed in each call"
+        ],
+        [
+          "b",
+          "By a fixed fee for each project that uses it"
+        ],
+        [
+          "c",
+          "By the number of lines of code it produces"
+        ],
+        [
+          "d",
+          "By the time a user spends on the website"
+        ]
+      ],
+      "correct": "a"
+    },
+    {
+      "question": "Why record what each agent in a product costs?",
+      "options": [
+        [
+          "a",
+          "Because models refuse to run without a cost record"
+        ],
+        [
+          "b",
+          "To decide which users may sign in to the product"
+        ],
+        [
+          "c",
+          "To judge whether an arrangement of agents is worth its price"
+        ],
+        [
+          "d",
+          "To make each agent answer more quickly"
+        ]
+      ],
+      "correct": "c"
+    },
+    {
+      "question": "What happens to token use when you add more agents to a task?",
+      "options": [
+        [
+          "a",
+          "It stays the same, because the work is shared"
+        ],
+        [
+          "b",
+          "It grows, because each agent uses tokens of its own"
+        ],
+        [
+          "c",
+          "It falls, because each agent does less of the work"
+        ],
+        [
+          "d",
+          "It depends only on the length of the final answer"
+        ]
+      ],
+      "correct": "b"
+    }
+  ],
+  "after": [
+    {
+      "question": "Every run of the Tribunal produces 2 files. What are they?",
+      "options": [
+        [
+          "a",
+          "The charge sheet and the verdict"
+        ],
+        [
+          "b",
+          "The call log and the context file"
+        ],
+        [
+          "c",
+          "The speeches and the summary"
+        ],
+        [
+          "d",
+          "The protocol and the budget"
+        ]
+      ],
+      "correct": "d",
+      "source": "The running project"
+    },
+    {
+      "question": "What is the Tribunal's first and least expensive working arrangement?",
+      "options": [
+        [
+          "a",
+          "One model for the advocates and another for the judges"
+        ],
+        [
+          "b",
+          "All 7 roles on one model, separated by their profiles"
+        ],
+        [
+          "c",
+          "7 distinct models reached through one routing service"
+        ],
+        [
+          "d",
+          "Paid models for the judges and free ones for the advocates"
+        ]
+      ],
+      "correct": "b",
+      "source": "The running project"
+    },
+    {
+      "question": "Why is \"running 7 agents must be expensive\" a misperceived constraint?",
+      "options": [
+        [
+          "a",
+          "Running agents in parallel removes most of their cost"
+        ],
+        [
+          "b",
+          "Short prompts make every call to a model free"
+        ],
+        [
+          "c",
+          "Free and very low-cost models through OpenRouter make it nearly free"
+        ],
+        [
+          "d",
+          "Costs fall to zero once the answers are cached"
+        ]
+      ],
+      "correct": "c",
+      "source": "6.3.4"
+    },
+    {
+      "question": "A standing context of 10,000 tokens goes into every call of a session. How does the book describe it?",
+      "options": [
+        [
+          "a",
+          "A tax on all the work that follows"
+        ],
+        [
+          "b",
+          "A one-time cost paid when the session starts"
+        ],
+        [
+          "c",
+          "A cost paid only when the context is changed"
+        ],
+        [
+          "d",
+          "A saving, because the agent asks fewer questions"
+        ]
+      ],
+      "correct": "a",
+      "source": "7.2"
+    },
+    {
+      "question": "In what 2 ways does every tool given to an agent cost?",
+      "options": [
+        [
+          "a",
+          "A license fee, and a slower network connection"
+        ],
+        [
+          "b",
+          "Tokens when it is used, and nothing otherwise"
+        ],
+        [
+          "c",
+          "Memory on the server, and time to install it"
+        ],
+        [
+          "d",
+          "Tokens for its description, and decisions for the agent"
+        ]
+      ],
+      "correct": "d",
+      "source": "7.2"
+    },
+    {
+      "question": "Why must every model call in the Tribunal go through the one client?",
+      "options": [
+        [
+          "a",
+          "Only that client holds the judges' profiles"
+        ],
+        [
+          "b",
+          "Model providers block calls made in any other way"
+        ],
+        [
+          "c",
+          "The call log is the only record of what a run cost"
+        ],
+        [
+          "d",
+          "The client caches answers, which makes calls free"
+        ]
+      ],
+      "correct": "c",
+      "source": "7.8"
+    },
+    {
+      "question": "What does solving one problem in N independent versions cost?",
+      "options": [
+        [
+          "a",
+          "Close to N times the tokens of solving it once"
+        ],
+        [
+          "b",
+          "The same as once, since the versions run in parallel"
+        ],
+        [
+          "c",
+          "About half of N times, since the agents share context"
+        ],
+        [
+          "d",
+          "Twice the tokens of one attempt, whatever N is"
+        ]
+      ],
+      "correct": "a",
+      "source": "10.5"
+    },
+    {
+      "question": "What does running agents in parallel save?",
+      "options": [
+        [
+          "a",
+          "Tokens, but not time"
+        ],
+        [
+          "b",
+          "Time, but not tokens"
+        ],
+        [
+          "c",
+          "Both time and tokens"
+        ],
+        [
+          "d",
+          "Neither time nor tokens"
+        ]
+      ],
+      "correct": "b",
+      "source": "10.6"
+    },
+    {
+      "question": "Building 3 analytics displays in parallel cost 3.1 times one display. What did the textbook conclude?",
+      "options": [
+        [
+          "a",
+          "It was the cheapest arrangement for a task of that size"
+        ],
+        [
+          "b",
+          "It paid off because it kept the 3 displays consistent"
+        ],
+        [
+          "c",
+          "It failed because the agents changed the shared interface"
+        ],
+        [
+          "d",
+          "It bought time, but cost more than the time was worth here"
+        ]
+      ],
+      "correct": "d",
+      "source": "10.7"
+    },
+    {
+      "question": "Before designing a team of agents by hand, what should you ask first?",
+      "options": [
+        [
+          "a",
+          "How many agents the budget allows at the most"
+        ],
+        [
+          "b",
+          "Whether the tool's own orchestration would have served"
+        ],
+        [
+          "c",
+          "Which models happen to be free this month"
+        ],
+        [
+          "d",
+          "Whether each agent can run on its own machine"
+        ]
+      ],
+      "correct": "b",
+      "source": "11.4"
+    }
+  ]
+}

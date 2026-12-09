@@ -1,0 +1,147 @@
+{
+  "n": 3,
+  "before": [
+    {
+      "question": "What is an agent's context window?",
+      "options": [
+        ["a", "The editor panel where the agent's answers are shown."],
+        ["b", "A long-term store of everything the agent has ever done."],
+        ["c", "The time limit an agent has to finish a task."],
+        ["d", "Everything the model can see and use during the current session."]
+      ],
+      "correct": "d"
+    },
+    {
+      "question": "When people say a coding agent hallucinated, what do they usually mean?",
+      "options": [
+        ["a", "It refused to answer because the question was unclear."],
+        ["b", "It produced something plausible and false, such as a function that does not exist."],
+        ["c", "It ran too long and used up its token budget."],
+        ["d", "It copied code from another project without permission."]
+      ],
+      "correct": "b"
+    },
+    {
+      "question": "Why is it worth reading an agent's plan before it starts changing files?",
+      "options": [
+        ["a", "The agent will not start work until someone praises its plan."],
+        ["b", "Plans that sound confident are always correct."],
+        ["c", "A misunderstanding is cheapest to fix before any code is written."],
+        ["d", "Reading the plan makes the agent run faster."]
+      ],
+      "correct": "c"
+    }
+  ],
+  "after": [
+    {
+      "question": "The book splits an agent into an LLM and a harness. What do the tools and the loop in the harness decide?",
+      "options": [
+        ["a", "What the agent is able to do and how much harm a mistake can cause."],
+        ["b", "How the agent plans and which failure modes it shows."],
+        ["c", "Where the agent's jagged frontier of ability lies."],
+        ["d", "How well the agent understands the language of the prompt."]
+      ],
+      "correct": "a",
+      "source": "3.1"
+    },
+    {
+      "question": "Where in a very long context is information attended to least reliably?",
+      "options": [
+        ["a", "At the very beginning."],
+        ["b", "At the very end."],
+        ["c", "In the instructions given first."],
+        ["d", "In the middle."]
+      ],
+      "correct": "d",
+      "source": "3.2"
+    },
+    {
+      "question": "A rule that new accounts need a manager's approval lived only in the team's heads. Why did the agent not ask about it?",
+      "options": [
+        ["a", "It was told not to ask questions during the task."],
+        ["b", "It cannot notice what it lacks, so it did not know a rule existed."],
+        ["c", "Its context window was too full to hold the rule."],
+        ["d", "It judged the rule unimportant and chose to skip it."]
+      ],
+      "correct": "b",
+      "source": "3.2"
+    },
+    {
+      "question": "Which agent does the book describe as having a small blast radius?",
+      "options": [
+        ["a", "One with direct access to a running production system."],
+        ["b", "One that may run any command on the machine."],
+        ["c", "One that can only propose changes for the engineer's approval."],
+        ["d", "One that deletes files at will but is very capable."]
+      ],
+      "correct": "c",
+      "source": "3.3"
+    },
+    {
+      "question": "Among experienced practitioners, what is often the clearest difference between one harness and another?",
+      "options": [
+        ["a", "The quality of the agent's planning on an unfamiliar task."],
+        ["b", "The score of its model on a single benchmark."],
+        ["c", "The number of programming languages it supports."],
+        ["d", "The speed at which it writes code once the steps are fixed."]
+      ],
+      "correct": "a",
+      "source": "3.4"
+    },
+    {
+      "question": "Why does the book say that hallucination is not lying?",
+      "options": [
+        ["a", "The agent always marks its guesses as uncertain."],
+        ["b", "The false statements come from bad files in the context."],
+        ["c", "Hallucinations happen only when the tools fail."],
+        ["d", "Lying needs knowing the truth; the agent produces likely text, and a falsehood can be likelier."]
+      ],
+      "correct": "d",
+      "source": "3.5"
+    },
+    {
+      "question": "What remedy does the book give for sycophancy?",
+      "options": [
+        ["a", "Check the agent's facts against a source of truth."],
+        ["b", "Write a more detailed specification before the agent begins."],
+        ["c", "Place the agent in the role of a critic and ask what is wrong with the idea."],
+        ["d", "Give the agent fewer tools so that it cannot act on bad ideas."]
+      ],
+      "correct": "c",
+      "source": "3.5"
+    },
+    {
+      "question": "According to the book, why can an agent miscount the letters in a long word?",
+      "options": [
+        ["a", "Counting is too hard a task for any language model."],
+        ["b", "The way it divides text into tokens does not match counting single letters."],
+        ["c", "It was never shown any examples of counting during training."],
+        ["d", "Its context window drops the end of long words."]
+      ],
+      "correct": "b",
+      "source": "3.6"
+    },
+    {
+      "question": "Why does an agent's work tend to arrive looking finished?",
+      "options": [
+        ["a", "Training rewarded answers judged acceptable at the moment they were read."],
+        ["b", "The agent tests its work more thoroughly than a person would."],
+        ["c", "The agent remembers past failures and avoids repeating them."],
+        ["d", "The harness hides any step that did not succeed."]
+      ],
+      "correct": "a",
+      "source": "3.7"
+    },
+    {
+      "question": "In the soft delete example, why was hiding deleted customers from every query the wrong behavior?",
+      "options": [
+        ["a", "The auditor needs deleted records removed from the database at once."],
+        ["b", "The partner export cannot read a timestamp field."],
+        ["c", "The support team must still be able to find deleted customers."],
+        ["d", "Last quarter's revenue must still count customers deleted later."]
+      ],
+      "correct": "d",
+      "source": "3.9"
+    }
+  ]
+}

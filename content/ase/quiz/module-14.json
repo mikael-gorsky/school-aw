@@ -1,0 +1,147 @@
+{
+  "n": 14,
+  "before": [
+    {
+      "question": "In agentic work, what does orchestration mean?",
+      "options": [
+        ["a", "Choosing the single strongest model for every task in a project"],
+        ["b", "Arranging several agents into a single flow of work"],
+        ["c", "Writing one very long prompt that covers the whole task"],
+        ["d", "Scheduling when a single agent runs during the day"]
+      ],
+      "correct": "b"
+    },
+    {
+      "question": "Why does a team of agents need a clean division of the task before they start?",
+      "options": [
+        ["a", "Agents refuse to start work without a written job title"],
+        ["b", "A clean division lets every agent use a cheaper model"],
+        ["c", "The tool cannot run more than 1 agent without a division"],
+        ["d", "Overlapping or vague parts make agents duplicate work or collide"]
+      ],
+      "correct": "d"
+    },
+    {
+      "question": "Several agents work at the same time instead of one after another. What usually grows?",
+      "options": [
+        ["a", "The total number of tokens the work consumes"],
+        ["b", "The time the whole task takes to finish"],
+        ["c", "The number of files each agent may read"],
+        ["d", "The size of the context window of each model"]
+      ],
+      "correct": "a"
+    }
+  ],
+  "after": [
+    {
+      "question": "The chapter names 4 effects that several well-arranged agents have. Which set is it?",
+      "options": [
+        ["a", "Security, privacy, auditability and compliance"],
+        ["b", "Creativity, style, readability and documentation"],
+        ["c", "Quality, complexity, speed and cost"],
+        ["d", "Accuracy, memory, honesty and autonomy"]
+      ],
+      "correct": "c",
+      "source": "10.1"
+    },
+    {
+      "question": "Which task most clearly calls for explicit orchestration designed by the engineer?",
+      "options": [
+        ["a", "Work that needs a reviewer that looks only for security faults"],
+        ["b", "Adding validation to an ordinary form in an existing app"],
+        ["c", "Generating a routine report from data the app already has"],
+        ["d", "Migrating a set of records to a new table format"]
+      ],
+      "correct": "a",
+      "source": "10.2"
+    },
+    {
+      "question": "Why does the chapter call a missed dependency worse than an imagined one?",
+      "options": [
+        ["a", "It makes the whole setup run one step at a time"],
+        ["b", "It doubles the tokens that each agent has to carry"],
+        ["c", "It forces the engineer to merge every branch by hand"],
+        ["d", "An agent works from an input that is not ready, so its work is discarded"]
+      ],
+      "correct": "d",
+      "source": "10.3"
+    },
+    {
+      "question": "One agent's conclusion leaks into a second agent's context. What does the chapter say happens?",
+      "options": [
+        ["a", "The second agent rejects the conclusion to show its independence"],
+        ["b", "The second agent tends to agree, because a model continues the text it is shown"],
+        ["c", "The second agent stops and asks the engineer which view to follow"],
+        ["d", "The tool detects the leak and clears the second agent's context"]
+      ],
+      "correct": "b",
+      "source": "10.3"
+    },
+    {
+      "question": "Which kind of work does the orchestrator-workers pattern suit best?",
+      "options": [
+        ["a", "Work that arrives in different kinds, each fitted to a different model"],
+        ["b", "Work that divides into a fixed order of stages known in advance"],
+        ["c", "Work whose division is not known in advance and must be worked out"],
+        ["d", "Work where one draft is judged and revised until it is good enough"]
+      ],
+      "correct": "c",
+      "source": "10.4"
+    },
+    {
+      "question": "How does N-version programming differ from asking one agent to try again?",
+      "options": [
+        ["a", "Independent versions differ widely, while a retry stays anchored to the first attempt"],
+        ["b", "Independent versions cost fewer tokens than a single retry"],
+        ["c", "A retry shows more choices because the agent learns from its mistake"],
+        ["d", "Independent versions always agree, which proves the answer is right"]
+      ],
+      "correct": "a",
+      "source": "10.5"
+    },
+    {
+      "question": "A design runs 3 agents on the same problem. What must it settle before the run?",
+      "options": [
+        ["a", "Which agent will be allowed to see the other 2 answers"],
+        ["b", "Which model is cheapest for all 3 agents"],
+        ["c", "How many times each agent may retry its answer"],
+        ["d", "How one result will be drawn from the several versions"]
+      ],
+      "correct": "d",
+      "source": "10.5"
+    },
+    {
+      "question": "According to the chapter, when can the token cost of an arrangement be estimated?",
+      "options": [
+        ["a", "Only after the run, from the billing report of the provider"],
+        ["b", "Before it is built, by counting agents, context sizes and versions in the design"],
+        ["c", "Only after a pilot run on a smaller copy of the task"],
+        ["d", "Never with confidence, because tokens depend on the model's mood"]
+      ],
+      "correct": "b",
+      "source": "10.6"
+    },
+    {
+      "question": "Why was the Tribunal analytics screen not treated as 3 parallel parts from the start?",
+      "options": [
+        ["a", "The tool could run only 1 agent at a time on the Tribunal"],
+        ["b", "The 3 displays used 3 different programming languages"],
+        ["c", "A shared aggregation layer was the hard part, and 3 readings of the log would disagree"],
+        ["d", "The budget allowed only 1 agent for the whole screen"]
+      ],
+      "correct": "c",
+      "source": "10.7"
+    },
+    {
+      "question": "Why was the first latency display in the analytics screen correct but useless?",
+      "options": [
+        ["a", "The hourly mean was dominated by the slowest call, so it showed the worst call"],
+        ["b", "It read the raw call log instead of the fixed interface"],
+        ["c", "It showed latency in seconds while the other displays used milliseconds"],
+        ["d", "It drew idle hours as zeros instead of gaps"]
+      ],
+      "correct": "a",
+      "source": "10.7"
+    }
+  ]
+}

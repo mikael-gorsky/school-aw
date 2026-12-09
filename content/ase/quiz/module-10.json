@@ -1,0 +1,303 @@
+{
+  "n": 10,
+  "before": [
+    {
+      "question": "In agentic software engineering, what is the human's main deliverable?",
+      "options": [
+        [
+          "a",
+          "The code"
+        ],
+        [
+          "b",
+          "The specification"
+        ],
+        [
+          "c",
+          "The test suite"
+        ],
+        [
+          "d",
+          "The user manual"
+        ]
+      ],
+      "correct": "b"
+    },
+    {
+      "question": "Why let the agent ask you questions before it drafts a specification?",
+      "options": [
+        [
+          "a",
+          "It saves you from reading the final specification"
+        ],
+        [
+          "b",
+          "It lets the agent choose the project's purpose"
+        ],
+        [
+          "c",
+          "Its questions show what your own sketch left unsaid"
+        ],
+        [
+          "d",
+          "It removes the need for any testing later"
+        ]
+      ],
+      "correct": "c"
+    },
+    {
+      "question": "Why should a specification change after a build?",
+      "options": [
+        [
+          "a",
+          "Agents forget the specification between sessions"
+        ],
+        [
+          "b",
+          "Specifications expire after a fixed number of days"
+        ],
+        [
+          "c",
+          "Each build needs the document in a new format"
+        ],
+        [
+          "d",
+          "A build reveals facts that no prior thought could show"
+        ]
+      ],
+      "correct": "d"
+    }
+  ],
+  "after": [
+    {
+      "question": "Which of Knuth's 5 criteria did the Tribunal's judge specification leave to the agent?",
+      "options": [
+        [
+          "a",
+          "Effectiveness"
+        ],
+        [
+          "b",
+          "Finiteness"
+        ],
+        [
+          "c",
+          "Definiteness"
+        ],
+        [
+          "d",
+          "Output"
+        ]
+      ],
+      "correct": "a",
+      "source": "6.4.2"
+    },
+    {
+      "question": "Which list gives the 5 parts of a complete specification?",
+      "options": [
+        [
+          "a",
+          "Goal, user stories, data model, interface sketch, deadline"
+        ],
+        [
+          "b",
+          "Problem, stakeholders, definition of done, scope, budget"
+        ],
+        [
+          "c",
+          "Inputs, outputs, algorithm, tests, documentation"
+        ],
+        [
+          "d",
+          "Goal with reason, success criteria, architectural guidance, validation, pitfalls"
+        ]
+      ],
+      "correct": "d",
+      "source": "6.4.3"
+    },
+    {
+      "question": "Which of the 5 things a brief must contain is most often missing and cheapest to supply?",
+      "options": [
+        [
+          "a",
+          "The situation"
+        ],
+        [
+          "b",
+          "The user"
+        ],
+        [
+          "c",
+          "Who decides"
+        ],
+        [
+          "d",
+          "The fixed constraints"
+        ]
+      ],
+      "correct": "c",
+      "source": "6.4.4"
+    },
+    {
+      "question": "An agent told to make the judges agree more made them identical. Which part of the specification was missing?",
+      "options": [
+        [
+          "a",
+          "The success criteria"
+        ],
+        [
+          "b",
+          "The reason behind the goal"
+        ],
+        [
+          "c",
+          "The architectural guidance"
+        ],
+        [
+          "d",
+          "The known pitfalls"
+        ]
+      ],
+      "correct": "b",
+      "source": "6.4.7"
+    },
+    {
+      "question": "In a reverse interview, what stays with the engineer?",
+      "options": [
+        [
+          "a",
+          "The answers, and reading and approving the whole draft"
+        ],
+        [
+          "b",
+          "Writing every line of the specification alone"
+        ],
+        [
+          "c",
+          "Choosing which questions the agent may ask"
+        ],
+        [
+          "d",
+          "Only the final approval, while the agent answers"
+        ]
+      ],
+      "correct": "a",
+      "source": "6.4.8"
+    },
+    {
+      "question": "What does the crash of Lufthansa Flight 2904 show about specifications?",
+      "options": [
+        [
+          "a",
+          "Braking software must always be proved correct formally"
+        ],
+        [
+          "b",
+          "Code can follow its specification exactly and still fail in reality"
+        ],
+        [
+          "c",
+          "Engineers misread specifications under time pressure"
+        ],
+        [
+          "d",
+          "Pilots must be able to override any automated system"
+        ]
+      ],
+      "correct": "b",
+      "source": "6.4.9"
+    },
+    {
+      "question": "In one turn of the spiral, what happens just before the build?",
+      "options": [
+        [
+          "a",
+          "The work is reviewed against the merge-readiness pack"
+        ],
+        [
+          "b",
+          "The result is verified against the success criteria"
+        ],
+        [
+          "c",
+          "The engineer writes a new framing from scratch"
+        ],
+        [
+          "d",
+          "The ground is made safe with a commit and a branch"
+        ]
+      ],
+      "correct": "d",
+      "source": "6.5.2"
+    },
+    {
+      "question": "At the commit point, what should be locked?",
+      "options": [
+        [
+          "a",
+          "Everything decided so far, so nothing is reopened"
+        ],
+        [
+          "b",
+          "Only what the agent has marked as finished"
+        ],
+        [
+          "c",
+          "What use has confirmed and what has held steady across turns"
+        ],
+        [
+          "d",
+          "Whatever the engineer argued for most convincingly"
+        ]
+      ],
+      "correct": "c",
+      "source": "6.5.3"
+    },
+    {
+      "question": "Which of these is one of the 4 signs that a spiral is drifting?",
+      "options": [
+        [
+          "a",
+          "Scope grows without any milestone being reached"
+        ],
+        [
+          "b",
+          "Each turn changes the specification a little"
+        ],
+        [
+          "c",
+          "Some decisions are left open at the commit point"
+        ],
+        [
+          "d",
+          "A build reveals a fact the specification missed"
+        ]
+      ],
+      "correct": "a",
+      "source": "6.5.3"
+    },
+    {
+      "question": "One judge was run 3 times on the same charge sheet. What did the runs show?",
+      "options": [
+        [
+          "a",
+          "Different verdicts, with the same reasons"
+        ],
+        [
+          "b",
+          "The same verdict each time, with different reasons"
+        ],
+        [
+          "c",
+          "The same verdict and nearly identical reasons"
+        ],
+        [
+          "d",
+          "A different verdict and reasons in each run"
+        ]
+      ],
+      "correct": "b",
+      "source": "6.6"
+    }
+  ]
+}

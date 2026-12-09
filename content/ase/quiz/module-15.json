@@ -1,0 +1,147 @@
+{
+  "n": 15,
+  "before": [
+    {
+      "question": "Why is it useful to write down a multi-agent workflow before any agent runs?",
+      "options": [
+        ["a", "The agents read the written plan faster than a spoken one"],
+        ["b", "A written plan lowers the price per token of every agent"],
+        ["c", "Others can review it and correct it while a change is still cheap"],
+        ["d", "The tool refuses to start agents without a written plan"]
+      ],
+      "correct": "c"
+    },
+    {
+      "question": "A rule in a workflow must be followed the same way every time. Where is it most dependable?",
+      "options": [
+        ["a", "In the code that dispatches and checks the agents"],
+        ["b", "In a polite request inside each agent's prompt"],
+        ["c", "In a comment at the top of the project's README"],
+        ["d", "In the memory of the engineer who designed it"]
+      ],
+      "correct": "a"
+    },
+    {
+      "question": "One agent hands its result to the next. Which form of handoff loses the least information?",
+      "options": [
+        ["a", "A short summary of the result written in plain prose"],
+        ["b", "A spoken explanation recorded by the engineer"],
+        ["c", "A screenshot of the first agent's final answer"],
+        ["d", "Structured data with named fields that both sides agree on"]
+      ],
+      "correct": "d"
+    }
+  ],
+  "after": [
+    {
+      "question": "The chapter names 3 levels of control over an arrangement of agents. Which are they?",
+      "options": [
+        ["a", "The model, the prompt and the context window"],
+        ["b", "The tool, code, and an agent's instructions"],
+        ["c", "The engineer, the team lead and the client"],
+        ["d", "The specification, the tests and the review"]
+      ],
+      "correct": "b",
+      "source": "11.1"
+    },
+    {
+      "question": "What does the chapter call the chief value of a coordination design?",
+      "options": [
+        ["a", "It lets the agents divide the work among themselves"],
+        ["b", "It replaces the need to test the finished build"],
+        ["c", "It records which agent made each mistake after the run"],
+        ["d", "Being written in advance, it can be reviewed before the build"]
+      ],
+      "correct": "d",
+      "source": "11.2"
+    },
+    {
+      "question": "How does the chapter describe the relation between the coordination design and the agents?",
+      "options": [
+        ["a", "It is the engineer's plan, with each part enforced by the tool, code or instructions"],
+        ["b", "It is a script that every agent is told to obey word for word"],
+        ["c", "It is a summary the orchestrating agent writes after the run"],
+        ["d", "It is a prompt template that each agent fills in for itself"]
+      ],
+      "correct": "a",
+      "source": "11.2"
+    },
+    {
+      "question": "Which 4 choices does the chapter give for handling an agent that fails?",
+      "options": [
+        ["a", "Ignore, log, notify the team, or restart the whole build"],
+        ["b", "Merge anyway, revert, rewrite by hand, or delete the branch"],
+        ["c", "Retry, reassign, use a simpler result, or stop and escalate"],
+        ["d", "Lower the effort, switch tools, split the task, or wait a day"]
+      ],
+      "correct": "c",
+      "source": "11.3"
+    },
+    {
+      "question": "A change is needed at every call site of a function. Why does the chapter prefer dividing this in code?",
+      "options": [
+        ["a", "Code uses fewer tokens than any agent on the same task"],
+        ["b", "Code finds every site, while an agent may quietly miss one"],
+        ["c", "Agents are not allowed to read more than 1 file at a time"],
+        ["d", "Code can decide which sites deserve the change"]
+      ],
+      "correct": "b",
+      "source": "11.3"
+    },
+    {
+      "question": "What arrangement does the chapter suggest for a task of middling complexity?",
+      "options": [
+        ["a", "An orchestrator with watching and escalation around many workers"],
+        ["b", "N-version programming with 3 independent designs"],
+        ["c", "No agents at all, only the engineer working by hand"],
+        ["d", "A short chain of 2 or 3 agents, perhaps with 1 check at the end"]
+      ],
+      "correct": "d",
+      "source": "11.4"
+    },
+    {
+      "question": "What is the common fault at an interface between 2 agents?",
+      "options": [
+        ["a", "A structured result is flattened to prose and its structure must be guessed"],
+        ["b", "The receiving agent runs on a newer model than the sender"],
+        ["c", "The 2 agents finish their work at different times"],
+        ["d", "The interface is written in code instead of in instructions"]
+      ],
+      "correct": "a",
+      "source": "11.5"
+    },
+    {
+      "question": "Why is an agent that reviews another's work stronger than self-reflection?",
+      "options": [
+        ["a", "The reviewing agent always runs on a more capable model"],
+        ["b", "The reviewing agent has seen the whole history of the project"],
+        ["c", "An agent asked to fault its own work tends to defend it"],
+        ["d", "Self-reflection costs more tokens than a second agent"]
+      ],
+      "correct": "c",
+      "source": "11.6"
+    },
+    {
+      "question": "How does a dedicated evaluator differ from a reviewing agent?",
+      "options": [
+        ["a", "It rewrites the work it rejects instead of returning it"],
+        ["b", "It is a fixed post at a boundary, checking every output against the same standard"],
+        ["c", "It reviews only the first output and trusts the rest"],
+        ["d", "It works only inside one role and never at a boundary"]
+      ],
+      "correct": "b",
+      "source": "11.6"
+    },
+    {
+      "question": "In the 5-agent build, why may the reviewer reject work but not rewrite it?",
+      "options": [
+        ["a", "The reviewer runs on a cheaper model that writes poor code"],
+        ["b", "Rewriting would cost more tokens than the build allows"],
+        ["c", "Only the engineer may change files in the project"],
+        ["d", "A reviewer that repairs what it finds stops reporting what it found"]
+      ],
+      "correct": "d",
+      "source": "11.8"
+    }
+  ]
+}

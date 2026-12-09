@@ -1,0 +1,303 @@
+{
+  "n": 6,
+  "before": [
+    {
+      "question": "What does framing a project decide before anything is built?",
+      "options": [
+        [
+          "a",
+          "Which framework and language the agent will use"
+        ],
+        [
+          "b",
+          "What is worth building and for whom"
+        ],
+        [
+          "c",
+          "How the code will be split into files"
+        ],
+        [
+          "d",
+          "How many tests the finished project must pass"
+        ]
+      ],
+      "correct": "b"
+    },
+    {
+      "question": "Why is an error in the framing so costly when it is found late?",
+      "options": [
+        [
+          "a",
+          "The agent refuses to change a framing once it is set"
+        ],
+        [
+          "b",
+          "A framing error always makes the code crash at once"
+        ],
+        [
+          "c",
+          "Late errors can only be fixed by starting a new team"
+        ],
+        [
+          "d",
+          "Everything built on the wrong idea must be reconsidered"
+        ]
+      ],
+      "correct": "d"
+    },
+    {
+      "question": "What should a problem statement describe?",
+      "options": [
+        [
+          "a",
+          "The solution the team has already chosen"
+        ],
+        [
+          "b",
+          "The list of features to build first"
+        ],
+        [
+          "c",
+          "The situation that needs to change"
+        ],
+        [
+          "d",
+          "The tools the agent will use to build it"
+        ]
+      ],
+      "correct": "c"
+    }
+  ],
+  "after": [
+    {
+      "question": "The planner for working students was built well but abandoned. What was its framing failure?",
+      "options": [
+        [
+          "a",
+          "It relied on employers and teachers whose behavior nobody wrote down"
+        ],
+        [
+          "b",
+          "Its scheduling method placed study sessions in the wrong hours"
+        ],
+        [
+          "c",
+          "Students found its interface too slow to use every day"
+        ],
+        [
+          "d",
+          "It could not read the students' class timetables correctly"
+        ]
+      ],
+      "correct": "a",
+      "source": "6.2"
+    },
+    {
+      "question": "In Brooks's house example, how did the family find out what they really wanted?",
+      "options": [
+        [
+          "a",
+          "By writing a full list of requirements before any drawing"
+        ],
+        [
+          "b",
+          "By visiting houses that other families had built"
+        ],
+        [
+          "c",
+          "By seeing and rejecting the architect's proposed pavilion"
+        ],
+        [
+          "d",
+          "By letting the architect decide without showing proposals"
+        ]
+      ],
+      "correct": "c",
+      "source": "6.3.1"
+    },
+    {
+      "question": "How should a deliberately rough first attempt at a solution be treated?",
+      "options": [
+        [
+          "a",
+          "As a first version, to be polished until it is finished"
+        ],
+        [
+          "b",
+          "As a question, dropped once it reveals the real problem"
+        ],
+        [
+          "c",
+          "As a prototype that users must approve before building"
+        ],
+        [
+          "d",
+          "As a test of whether the agent can write the code"
+        ]
+      ],
+      "correct": "b",
+      "source": "6.3.1"
+    },
+    {
+      "question": "Why does the Tribunal never combine the judges' verdicts into one?",
+      "options": [
+        [
+          "a",
+          "Combining verdicts would cost too many tokens in each run"
+        ],
+        [
+          "b",
+          "The judges' verdicts use formats that cannot be merged"
+        ],
+        [
+          "c",
+          "3 judges cannot form a reliable majority on one case"
+        ],
+        [
+          "d",
+          "A combined verdict would hand the user an answer to accept"
+        ]
+      ],
+      "correct": "d",
+      "source": "6.3.2"
+    },
+    {
+      "question": "If 2 engineers build the Tribunal with no stated user model, what does the chapter expect?",
+      "options": [
+        [
+          "a",
+          "They build 2 different products from 2 different guesses"
+        ],
+        [
+          "b",
+          "The agent makes them agree on one user before it starts"
+        ],
+        [
+          "c",
+          "They end up designing for the same casual user anyway"
+        ],
+        [
+          "d",
+          "Their designs differ only in color and visual style"
+        ]
+      ],
+      "correct": "a",
+      "source": "6.3.3"
+    },
+    {
+      "question": "According to the chapter, what should a constraint say?",
+      "options": [
+        [
+          "a",
+          "Exactly which steps the builder must follow, in order"
+        ],
+        [
+          "b",
+          "Which tools and libraries the builder is allowed to use"
+        ],
+        [
+          "c",
+          "What must be true of the result, not how to reach it"
+        ],
+        [
+          "d",
+          "How long each part of the build is allowed to take"
+        ]
+      ],
+      "correct": "c",
+      "source": "6.3.4"
+    },
+    {
+      "question": "The belief that running 7 agents must be expensive is which kind of constraint?",
+      "options": [
+        [
+          "a",
+          "Real"
+        ],
+        [
+          "b",
+          "Obsolete"
+        ],
+        [
+          "c",
+          "Intentional"
+        ],
+        [
+          "d",
+          "Misperceived"
+        ]
+      ],
+      "correct": "d",
+      "source": "6.3.4"
+    },
+    {
+      "question": "Which group is most often forgotten on a stakeholder list?",
+      "options": [
+        [
+          "a",
+          "The engineers who will maintain the system later"
+        ],
+        [
+          "b",
+          "People the project depends on without employing them"
+        ],
+        [
+          "c",
+          "The people who must approve the finished result"
+        ],
+        [
+          "d",
+          "The users who will open the application every day"
+        ]
+      ],
+      "correct": "b",
+      "source": "6.3.5"
+    },
+    {
+      "question": "When does an entry belong on the out-of-scope list?",
+      "options": [
+        [
+          "a",
+          "When a reasonable person might have expected it to be in scope"
+        ],
+        [
+          "b",
+          "When the team has no time to build it this year"
+        ],
+        [
+          "c",
+          "When the agent reports that the feature is too hard"
+        ],
+        [
+          "d",
+          "When a stakeholder has asked for it to be removed"
+        ]
+      ],
+      "correct": "a",
+      "source": "6.3.5"
+    },
+    {
+      "question": "Which party did the Tribunal's first build add to the stakeholder list?",
+      "options": [
+        [
+          "a",
+          "The providers of the models that the panel runs on"
+        ],
+        [
+          "b",
+          "The teachers who grade the students' Tribunal builds"
+        ],
+        [
+          "c",
+          "The users who read the protocol and form a judgment"
+        ],
+        [
+          "d",
+          "Whoever is written about, such as the historical judges"
+        ]
+      ],
+      "correct": "d",
+      "source": "6.6"
+    }
+  ]
+}

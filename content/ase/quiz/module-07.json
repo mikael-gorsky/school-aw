@@ -1,0 +1,303 @@
+{
+  "n": 7,
+  "before": [
+    {
+      "question": "What does the architecture of a web application decide?",
+      "options": [
+        [
+          "a",
+          "Which colors and fonts the pages will use"
+        ],
+        [
+          "b",
+          "How fast the agent writes each file of code"
+        ],
+        [
+          "c",
+          "How its parts fit together and what each part may do"
+        ],
+        [
+          "d",
+          "Which features users will ask for next year"
+        ]
+      ],
+      "correct": "c"
+    },
+    {
+      "question": "Where should the API key for a paid service be kept?",
+      "options": [
+        [
+          "a",
+          "Outside the source, such as in an environment variable"
+        ],
+        [
+          "b",
+          "In the source file that makes the call to the service"
+        ],
+        [
+          "c",
+          "In a comment next to the code that uses it"
+        ],
+        [
+          "d",
+          "In the project's README, so the team can find it"
+        ]
+      ],
+      "correct": "a"
+    },
+    {
+      "question": "Why choose your app's stack on purpose rather than accept the agent's pick?",
+      "options": [
+        [
+          "a",
+          "An agent cannot write code in popular frameworks"
+        ],
+        [
+          "b",
+          "An agent's choices are always several years out of date"
+        ],
+        [
+          "c",
+          "An agent cannot start work until a stack is chosen"
+        ],
+        [
+          "d",
+          "An agent tends to reach for the most common choice, not the right one"
+        ]
+      ],
+      "correct": "d"
+    }
+  ],
+  "after": [
+    {
+      "question": "Which hazard means a model's assumptions about normal tools quietly become your defaults?",
+      "options": [
+        [
+          "a",
+          "The erosion of the engineer's own skill"
+        ],
+        [
+          "b",
+          "The bias the model carries from its training"
+        ],
+        [
+          "c",
+          "The black-box codebase"
+        ],
+        [
+          "d",
+          "The responsibility gap"
+        ]
+      ],
+      "correct": "b",
+      "source": "2.5"
+    },
+    {
+      "question": "Which line is good architectural guidance in a specification?",
+      "options": [
+        [
+          "a",
+          "First create a file, then add a function, then call it"
+        ],
+        [
+          "b",
+          "Make the code clean, fast and easy to maintain"
+        ],
+        [
+          "c",
+          "Use whatever structure the agent finds most natural"
+        ],
+        [
+          "d",
+          "Reach the models through the existing model client"
+        ]
+      ],
+      "correct": "d",
+      "source": "6.4.3"
+    },
+    {
+      "question": "Missing architectural guidance usually shows itself in the agent's work as what?",
+      "options": [
+        [
+          "a",
+          "A duplicated structure, sound alone but wrong in its context"
+        ],
+        [
+          "b",
+          "A malformed result, returned because the code ran"
+        ],
+        [
+          "c",
+          "A literal result that violates the intent of the goal"
+        ],
+        [
+          "d",
+          "A familiar problem returning after it was solved before"
+        ]
+      ],
+      "correct": "a",
+      "source": "6.4.7"
+    },
+    {
+      "question": "Before creating a new data store, what should the agent do, by the Tribunal's context file?",
+      "options": [
+        [
+          "a",
+          "Ask the engineer to choose a database engine"
+        ],
+        [
+          "b",
+          "Create the store and move the old data into it later"
+        ],
+        [
+          "c",
+          "Look for an existing home for the data"
+        ],
+        [
+          "d",
+          "Write the data into the charge sheet instead"
+        ]
+      ],
+      "correct": "c",
+      "source": "7.4"
+    },
+    {
+      "question": "The key for OpenRouter was committed once by mistake. What is the sound course?",
+      "options": [
+        [
+          "a",
+          "Delete it in the next commit and carry on"
+        ],
+        [
+          "b",
+          "Treat the key as exposed and replace it"
+        ],
+        [
+          "c",
+          "Move it to a private branch of the repository"
+        ],
+        [
+          "d",
+          "Encrypt the file that holds it and commit again"
+        ]
+      ],
+      "correct": "b",
+      "source": "8.3"
+    },
+    {
+      "question": "Which part of the Tribunal is checked by ordinary build tests?",
+      "options": [
+        [
+          "a",
+          "Whether each judge's verdict is well reasoned"
+        ],
+        [
+          "b",
+          "How far the verdicts should vary between runs"
+        ],
+        [
+          "c",
+          "The code that checks and stores the model's answers"
+        ],
+        [
+          "d",
+          "Which judge gives the most convincing reasons"
+        ]
+      ],
+      "correct": "c",
+      "source": "9.5"
+    },
+    {
+      "question": "Why was the aggregation layer of the analytics screen settled before the 3 displays?",
+      "options": [
+        [
+          "a",
+          "It was the smallest part and the easiest to finish"
+        ],
+        [
+          "b",
+          "The displays could not be drawn without real data"
+        ],
+        [
+          "c",
+          "Only one agent was allowed to read the call log"
+        ],
+        [
+          "d",
+          "Every display depends on it, and it is hard to reverse later"
+        ]
+      ],
+      "correct": "d",
+      "source": "10.7"
+    },
+    {
+      "question": "What prevents SQL injection, according to the textbook?",
+      "options": [
+        [
+          "a",
+          "Passing input through a channel that keeps it as data"
+        ],
+        [
+          "b",
+          "Cleaning the input carefully before pasting it in"
+        ],
+        [
+          "c",
+          "Limiting the length of every input the user types"
+        ],
+        [
+          "d",
+          "Hiding the database's error messages from users"
+        ]
+      ],
+      "correct": "a",
+      "source": "13.3"
+    },
+    {
+      "question": "An agent tells you to install a library by name. What should you do first?",
+      "options": [
+        [
+          "a",
+          "Install it, since agents name only popular packages"
+        ],
+        [
+          "b",
+          "Check that it exists and is the one intended"
+        ],
+        [
+          "c",
+          "Install it on a branch and see whether tests pass"
+        ],
+        [
+          "d",
+          "Ask the agent to confirm the name a second time"
+        ]
+      ],
+      "correct": "b",
+      "source": "13.4"
+    },
+    {
+      "question": "Under least privilege, what does a component that serves pages need?",
+      "options": [
+        [
+          "a",
+          "Full powers over the database, for simplicity"
+        ],
+        [
+          "b",
+          "Permission to run commands on the operating system"
+        ],
+        [
+          "c",
+          "Permission to read data, but not to delete it"
+        ],
+        [
+          "d",
+          "Write access to every table that it displays"
+        ]
+      ],
+      "correct": "c",
+      "source": "13.6"
+    }
+  ]
+}

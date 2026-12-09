@@ -1,0 +1,147 @@
+{
+  "n": 5,
+  "before": [
+    {
+      "question": "What is an agentic development environment (ADE)?",
+      "options": [
+        ["a", "A new programming language designed for writing agents."],
+        ["b", "The setup of instructions, context, tools, limits and checks around a model for building software."],
+        ["c", "A cloud server where finished software is deployed."],
+        ["d", "The model itself, as released by its maker."]
+      ],
+      "correct": "b"
+    },
+    {
+      "question": "What does the blast radius of an agent describe?",
+      "options": [
+        ["a", "How many files the agent can read in a single session."],
+        ["b", "How fast the agent finishes a large task."],
+        ["c", "How many users the finished software can serve."],
+        ["d", "How far the damage reaches if the agent acts wrongly."]
+      ],
+      "correct": "d"
+    },
+    {
+      "question": "What is a sandbox when you work with a coding agent?",
+      "options": [
+        ["a", "A boundary that keeps the agent's actions away from what must not be harmed."],
+        ["b", "A practice project for learning a new programming language."],
+        ["c", "A chat window where the agent can be tested without code."],
+        ["d", "A list of the commands that the agent ran in a session."]
+      ],
+      "correct": "a"
+    }
+  ],
+  "after": [
+    {
+      "question": "Which of the 6 pillars turns a bare model into an agent that can act?",
+      "options": [
+        ["a", "Knowledge and memory."],
+        ["b", "Learning from experience."],
+        ["c", "Tool augmentation."],
+        ["d", "Multi-agent coordination."]
+      ],
+      "correct": "c",
+      "source": "5.2"
+    },
+    {
+      "question": "According to the book, what is the simplest valuable use of multi-agent coordination?",
+      "options": [
+        ["a", "Separating the agent that produces a change from the one that checks it."],
+        ["b", "Running the same prompt on several agents and keeping the fastest answer."],
+        ["c", "Letting each agent remember a different part of the project."],
+        ["d", "Splitting the context window evenly between 2 agents."]
+      ],
+      "correct": "a",
+      "source": "5.2"
+    },
+    {
+      "question": "What can an agent with computer use do that no set of code tools can reach?",
+      "options": [
+        ["a", "Recall facts stored from earlier sessions."],
+        ["b", "Change its own behavior after many corrections."],
+        ["c", "Run commands with the permissions of the user."],
+        ["d", "Operate an application that offers no way in through code."]
+      ],
+      "correct": "d",
+      "source": "5.2"
+    },
+    {
+      "question": "What is the main design value of the editor surface?",
+      "options": [
+        ["a", "Full sight of every command the agent runs."],
+        ["b", "Reduced friction, with the agent present where the work already happens."],
+        ["c", "The fastest route from a wish to a finished app."],
+        ["d", "The strongest audit trail of the 3 surfaces."]
+      ],
+      "correct": "b",
+      "source": "5.3"
+    },
+    {
+      "question": "When you build with an opaque builder, what happens to your accountability for the result?",
+      "options": [
+        ["a", "It passes to the builder's maker, who chose the steps."],
+        ["b", "It shrinks in step with what you can see."],
+        ["c", "It stays whole, though you can see less of how the result was made."],
+        ["d", "It disappears for low-stakes work."]
+      ],
+      "correct": "c",
+      "source": "5.3"
+    },
+    {
+      "question": "Before which steps does the book place a confirmation gate?",
+      "options": [
+        ["a", "Before every file the agent reads."],
+        ["b", "Before the agent writes its plan."],
+        ["c", "Before any step that cannot be undone."],
+        ["d", "Before each test run in the sandbox."]
+      ],
+      "correct": "c",
+      "source": "5.4"
+    },
+    {
+      "question": "How does the blast radius change as an ADE adds pillars such as broad tools and computer use?",
+      "options": [
+        ["a", "It grows, so a richer ADE is also a more dangerous one."],
+        ["b", "It shrinks, because more pillars bring more checks."],
+        ["c", "It stays the same, because it depends only on the model."],
+        ["d", "It disappears once multi-agent coordination is added."]
+      ],
+      "correct": "a",
+      "source": "5.4"
+    },
+    {
+      "question": "When a translating layer converts one provider's wire format to another's, which part loses the most fidelity?",
+      "options": [
+        ["a", "Plain text in the user's messages."],
+        ["b", "The name of the model being called."],
+        ["c", "The length limits of the context window."],
+        ["d", "The description of the tools."]
+      ],
+      "correct": "d",
+      "source": "5.5"
+    },
+    {
+      "question": "Besides judging an ADE, how does the book say the 7 questions can be used?",
+      "options": [
+        ["a", "As a ranking that names the best ADE on the market."],
+        ["b", "Set beside a task, as a specification for the ADE that the task requires."],
+        ["c", "As a test that the ADE must answer about itself."],
+        ["d", "As a checklist for writing the project's rules file."]
+      ],
+      "correct": "b",
+      "source": "5.6"
+    },
+    {
+      "question": "In the step-by-step check, what was wrong with the tool's claim that a session export keeps everything?",
+      "options": [
+        ["a", "The export left out every prompt the user typed."],
+        ["b", "The export was deleted when the session ended."],
+        ["c", "The export cut off any tool result longer than a set size."],
+        ["d", "The export recorded commands but not their order."]
+      ],
+      "correct": "c",
+      "source": "5.7"
+    }
+  ]
+}
