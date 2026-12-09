@@ -137,7 +137,7 @@ function programmeBody(prog, info, lessons, interactive, ctx) {
     return `<div class="section"><div class="row" style="gap:6px 14px;margin-bottom:6px"><span class="mono" style="color:var(--accent);font-size:14px">part-${p.n}/</span><h3 class="h3" style="margin:0;font-size:21px">${esc(p.title)}</h3><span class="mono small">modules ${pad(p.from)}–${pad(p.to)}</span></div><p class="fg2" style="margin:0 0 12px;font-size:15px">${esc(p.text)}</p><div class="card" style="padding:4px 20px">${rows}</div></div>`;
   }).join('');
   const nextCard = next
-    ? `<div class="card hl" style="--b:420px;flex:999 1 420px"><p class="ch">${phase(next) === 'live' ? 'lesson running now' : phase(next) === 'today' ? 'today\'s lesson' : 'next lesson'} <span class="r">${esc(fmtDate(next.starts_at))}</span></p><h2 class="h2" style="font-size:24px">Lesson ${next.number} · ${esc(lessonTitle(prog.id, next))}</h2><p class="fg2" style="margin:0 0 16px">${next.room ? `On campus, in room ${esc(next.room)}. ` : ''}The warm-up quiz opens before the lecture starts. Keep Learn in class open during the lesson.</p><div class="row"><a class="btn pri" href="/class">Open Learn in class</a>${next.zoom_url ? `<a class="btn sec" href="${esc(next.zoom_url)}" rel="noopener">Zoom link</a>` : ''}</div></div>`
+    ? `<div class="card hl" style="--b:420px;flex:999 1 420px"><p class="ch">${phase(next) === 'live' ? 'lesson running now' : phase(next) === 'today' ? 'today\'s lesson' : 'next lesson'} <span class="r">${esc(fmtDate(next.starts_at))}</span></p><h2 class="h2" style="font-size:24px">Lesson ${next.number} · ${esc(lessonTitle(prog.id, next))}</h2><p class="fg2" style="margin:0 0 16px">${next.room ? `On campus, in room ${esc(next.room)}. ` : ''}The warm-up quiz opens before the lecture starts. Keep Test your understanding open during the lesson.</p><div class="row"><a class="btn pri" href="/class">Test your understanding</a>${next.zoom_url ? `<a class="btn sec" href="${esc(next.zoom_url)}" rel="noopener">Zoom link</a>` : ''}</div></div>`
     : '<div class="card" style="--b:420px;flex:999 1 420px"><p class="ch">next lesson</p><p class="fg2" style="margin:0">Your teacher has not set the next lesson yet.</p></div>';
   // A weight set by the teacher wins; otherwise the weight from the syllabus.
   const weight = k => esc(setting(`weight_${k}`, '') || (prog.grade.find(x => x.key === k) || {}).weight || '[%]');
@@ -188,7 +188,9 @@ export function programmePage(ctx) {
    ${programmeBody(p, groupInfo(ctx), M.lessonsOf(g.id), true, ctx)}</div>`;
 }
 
-// ---------- Learn in class ----------
+// ---------- Test your understanding ----------
+// Renamed from Learn in class on 9 December 2026: the page is named by what it
+// gives the student, a check of what they understood in each part of the lesson.
 // In a lesson of 2 modules each item's label starts with its module, for example
 // "Module 4 · After block 1" (decision of 31 October 2026).
 const itemModule = (item, lesson) => { const m = /^Module (\d+) · /.exec(item.label); return m ? Number(m[1]) : lesson.module; };
@@ -210,8 +212,8 @@ export function livePartial(ctx) {
 export function classPage(ctx) {
   if (!signedIn(ctx)) {
     const sample = liveCardMarkup({ label: 'Exercise after block 2', moduleNo: 9, moduleTitle: moduleTitle('ase', 9), question: 'What does module 9 ask you to make visible for every model call?', options: [['a', 'Its price and its time.'], ['b', 'The source code of the model.'], ['c', 'The name of the person who wrote the prompt.'], ['d', 'The number of agents in the session.']], picked: 'a', state: 'open', timerText: '01:42' });
-    return `<div class="wrap page">${head('learn --in-class', 'Learn in class', 'Your lessons run in class or on Zoom. Keep this page open beside the lecture. Before the lecture starts you answer a warm-up quiz, and after each 15-minute block you answer a short exercise.', ag('proctor'))}
-     ${steps([['Before the lecture', '@proctor opens a warm-up quiz on the last lesson.'], ['After each block', '@proctor opens a short exercise with a timer. You answer on your phone or laptop.'], ['Class results', 'Your teacher shows the answers of the class and discusses them.'], ['After the lesson', 'You rate the lesson in about 20 seconds. Your rating is anonymous.']])}
+    return `<div class="wrap page">${head('test --understanding', 'Test your understanding', 'In every lesson, in class or on Zoom, you test your understanding of what was just taught. Keep this page open beside the lecture. Before the lecture starts you answer a warm-up quiz on the last lesson, and after each 15-minute block you answer a short exercise. Right after, you see the class results and what to review.', ag('proctor'))}
+     ${steps([['Before the lecture', '@proctor opens a warm-up quiz on the last lesson.'], ['After each block', '@proctor opens a short exercise with a timer. You answer on your phone or laptop.'], ['See what you understood', 'Your teacher shows the answers of the class and discusses them, so you know what to review.'], ['After the lesson', 'You rate the lesson in about 20 seconds. Your rating is anonymous.']])}
      <div class="cols section" style="align-items:flex-start"><div style="--b:420px;flex:999 1 420px">${exFrame('an exercise during a lesson', sample)}</div><div style="--b:340px">${exFrame('the lesson rating', pulseMarkup({ lessonNo: 8, moduleTitle: moduleTitle('ase', 8), sample: { r: 4, helped: ['Live exercises'], blocked: ['Too fast'] }, idPrefix: 'ex' }))}</div></div>
      ${signStrip('Sign in to see your lesson calendar, answer the exercises and see your scores.', ['your lesson calendar and the Zoom link', 'the live exercise as soon as it opens', 'your answers and scores for each lesson, set against your group', 'the rating form for each lesson'])}</div>`;
   }
@@ -239,7 +241,7 @@ export function classPage(ctx) {
     const mine = l.state === 'ended' ? M.myLessonRating(ctx.user.id, l.id) : null;
     return `<tr><td class="m">${l.number}</td><td>${esc(lessonTitle(d.g.programme, l))}</td><td>${squares(c.answered, l.opened)}</td><td class="m">${d.live.scores[i] == null ? '–' : d.live.scores[i] + '%'}</td><td class="m">${d.avgs[i].score == null ? '–' : d.avgs[i].score + '%'}</td><td class="m">${mine ? mine.rating + ' / 5' : l.state === 'ended' ? 'not rated' : '–'}</td></tr>`;
   }).join('');
-  return `<div class="wrap page">${head('learn --in-class', 'Learn in class', lesson ? `Lesson ${lesson.number} is running now. Keep this page open beside Zoom and answer each exercise when it opens.` : 'When a lesson runs, its exercises appear on this page. Keep it open beside the lecture.', (lesson ? '<span class="chip solid">live</span>' : '') + ag('proctor'))}
+  return `<div class="wrap page">${head('test --understanding', 'Test your understanding', lesson ? `Lesson ${lesson.number} is running now. Keep this page open beside the lecture and test your understanding with each exercise as it opens.` : 'When a lesson runs, its warm-up quiz and exercises appear on this page, so you can test your understanding as the lesson goes. Keep it open beside the lecture.', (lesson ? '<span class="chip solid">live</span>' : '') + ag('proctor'))}
    <div class="cols" style="align-items:flex-start"><div style="--b:520px;flex:999 1 520px"><div data-live="/class/live" data-key="${esc(partial.key)}">${partial.html}</div></div>
    <div class="stack" style="flex:1 1 300px">${plan}${studyMod && moduleContent(d.g.programme, studyMod) ? `<div class="card flat"><p class="ch">study this module</p><p style="margin:0 0 12px;font-weight:700">${esc(moduleTitle(d.g.programme, studyMod))}</p><a class="btn out" href="/study/${studyMod}">open the study page</a></div>` : ''}</div></div>
    ${surveyCard}
@@ -417,7 +419,7 @@ export function progressPage(ctx) {
   if (own === 'none') msgs.push(['reviewer', 'You have not submitted your individual project yet.']);
   if (hasExam(d.g.programme)) msgs.push(['examiner', `You meet ${d.ready.met} of ${d.ready.conds.length} exam conditions.`]);
   const liveL = M.liveLesson(d.g.id);
-  if (liveL) msgs.push(['proctor', `Lesson ${liveL.number} is running now. Open Learn in class.`]);
+  if (liveL) msgs.push(['proctor', `Lesson ${liveL.number} is running now. Open Test your understanding.`]);
   const toRate = M.lessonToRate(ctx.user);
   if (toRate && !toRate.mine) msgs.push(['analyst', `You have not rated lesson ${toRate.lesson.number} yet. It takes a few seconds and stays anonymous.`]);
   const mods = d.prog.modules.map(m => {

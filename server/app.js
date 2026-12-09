@@ -199,7 +199,7 @@ const toTeacher = k => ctx => (ctx.role === 'teacher' ? { redirect: `/teacher/${
 // The address used British spelling until 31 October 2026; old links still work.
 on('GET', '/programme', {}, () => ({ redirect: '/program' }));
 on('GET', '/program', { title: 'My program' }, ctx => toTeacher('progress')(ctx) || S.programmePage(ctx));
-on('GET', '/class', { title: 'Learn in class' }, ctx => toTeacher('class')(ctx) || S.classPage(ctx));
+on('GET', '/class', { title: 'Test your understanding' }, ctx => toTeacher('class')(ctx) || S.classPage(ctx));
 on('GET', '/study', { title: 'Study alone' }, ctx => toTeacher('study')(ctx) || S.studyPage(ctx));
 on('GET', '/projects', { title: 'Submit projects' }, ctx => toTeacher('projects')(ctx) || S.projectsPage(ctx));
 const examProg = ctx => (ctx.group ? ctx.group.programme : 'ase');
@@ -312,7 +312,7 @@ on('POST', '/projects/submit', { roles: STU }, async ctx => {
 // Every route here requires the teacher role. The demo login is a student and
 // is refused (decision of 31 October 2026).
 const back = (ctx, p, flash) => ({ redirect: `${p}${ctx.group ? `?group=${ctx.group.id}` : ''}`, flash });
-on('GET', '/teacher/class', { roles: TEACHER, title: 'Learn in class' }, ctx => T.tClass(ctx));
+on('GET', '/teacher/class', { roles: TEACHER, title: 'Test your understanding' }, ctx => T.tClass(ctx));
 on('GET', '/teacher/class/live', { roles: TEACHER }, ctx => ({ json: ctx.group ? T.consolePartial(ctx) : { key: 'none', html: '' } }));
 on('GET', '/teacher/study', { roles: TEACHER, title: 'Study alone' }, ctx => T.tStudy(ctx));
 on('GET', '/teacher/projects', { roles: TEACHER, title: 'Submit projects' }, ctx => T.tProjects(ctx));
@@ -408,7 +408,7 @@ on('POST', '/teacher/satisfaction/survey', { roles: TEACHER }, ctx => {
     const labels = ['First survey', 'Mid-course survey', 'End-of-course survey'];
     const label = labels.includes(str(ctx.form.label)) ? str(ctx.form.label) : labels[0];
     if (!M.openSurvey(g.id)) { run("INSERT INTO surveys(group_id, label, state, opened_at) VALUES(?, ?, 'open', ?)", g.id, label, now()); log('analyst', `opened the ${label.toLowerCase()} for ${M.groupLabel(g)}`); }
-    return back(ctx, '/teacher/satisfaction', 'The survey is open. Students see it on the Learn in class page.');
+    return back(ctx, '/teacher/satisfaction', 'The survey is open. Students see it on the Test your understanding page.');
   }
   run("UPDATE surveys SET state = 'closed' WHERE id = ? AND group_id = ?", Number(one(ctx.form.survey)), g.id);
   return back(ctx, '/teacher/satisfaction', 'The survey is closed.');

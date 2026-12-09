@@ -14,7 +14,7 @@ You need programming and software engineering knowledge at the level of a third-
 
 The course has 19 modules in 4 parts: the discipline (modules 1 to 5), the environment (6 to 9), the engineering (10 to 17) and the market (18 and 19). Your teacher decides which modules each lesson covers, often 2 in one lesson; the lesson calendar on My program shows them. Some meetings of the semester are used for project work and project presentations.
 
-During a lesson, a warm-up quiz opens before the lecture, and a short exercise with a timer opens after each block. You answer on the Learn in class page. After the lesson you may rate it anonymously. Ratings never affect grades, and the teacher sees them only as totals from 5 or more students.
+During a lesson, a warm-up quiz opens before the lecture, and a short exercise with a timer opens after each block. You answer on the Test your understanding page. After the lesson you may rate it anonymously. Ratings never affect grades, and the teacher sees them only as totals from 5 or more students.
 
 Each module has a study page with key ideas, the reading in the textbook, and practice exercises. Practice answers count towards no grade.
 

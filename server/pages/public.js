@@ -15,7 +15,7 @@ export const AGENTS = [
   { id: 'registrar', role: 'Access', where: 'Registration and sign-in',
     does: 'Checks each registration against the list of permitted addresses that the teacher keeps, and places each student in the right institution and group.',
     never: 'It never adds an address to the list. The teacher does that.' },
-  { id: 'proctor', role: 'Live lessons', where: 'Learn in class',
+  { id: 'proctor', role: 'Live lessons', where: 'Test your understanding',
     does: 'Opens the warm-up quiz before the lecture, releases each exercise when the teacher says, times it, records the answers and shows the class results.',
     never: 'It never releases an exercise without the teacher.' },
   { id: 'tutor', role: 'Self-study', where: 'Study alone',

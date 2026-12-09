@@ -147,3 +147,9 @@ The privacy notice is now very short and generic, at the owner's wish: what the 
 ## 2 December 2026
 
 The Teaching Assistant no longer sends the whole textbook with every question, which cost about $0.50 a question (7 questions cost $3.69 on 1 and 2 December). It sends the course material, the site guide and the book's table of contents, cached, and with each question the 6 to 8 book sections that best match it, found by word ranking (BM25) in `server/book.js`. A question in another language is first turned into English search words by Claude Haiku 5.5, which gets the question only. On 10 test questions, 6 in English and 4 in Hebrew, this cost $0.04 a question on Sonnet 5.5 and $0.0025 on Haiku 5.5, with answers that named the right chapters in both. The owner chooses the model from those answers.
+
+## 9 December 2026
+
+The home page shows the instructor's photo, sent by the owner, and his text ends with an invitation: selected students will be invited to join a secret society, the Friends of Aliens.
+
+The section Learn in class is now called Test your understanding, everywhere on the site: the menu (short label "Test" on phones), the page, the teacher's lesson console, the home page, the agents page, the course rules and the guide the Teaching Assistant reads. The owner wants each section named by what it gives the student, and in a lesson that is a check of what they understood. The address stays /class, so old links keep working. The mockup still says Learn in class; the specification has the new name.

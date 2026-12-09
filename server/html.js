@@ -85,7 +85,7 @@ export const fmtDay = iso => (iso ? new Date(iso).toLocaleDateString('en-GB', { 
 
 // ---------- layout ----------
 const MAIN = [
-  { k: 'class', t: 'Learn in class', s: 'Class', ic: 'klass' },
+  { k: 'class', t: 'Test your understanding', s: 'Test', ic: 'klass' },
   { k: 'study', t: 'Study alone', s: 'Study', ic: 'study' },
   { k: 'projects', t: 'Submit projects', s: 'Projects', ic: 'projects' },
   { k: 'exam', t: 'Exam finale', s: 'Exam', ic: 'exam' },

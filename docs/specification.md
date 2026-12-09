@@ -43,7 +43,7 @@ Contact SAW is a form with a name, an email address, a topic and a message. The 
 
 ## 3. Structure of the site
 
-The main menu has 4 sections: Learn in class, Study alone, Submit projects and Exam finale. Each section is run by one agent under the teacher.
+The main menu has 4 sections: Test your understanding, Study alone, Submit projects and Exam finale. Each section is run by one agent under the teacher.
 
 A signed-in student also has 2 personal pages, My program and My progress, which appear beside the main menu. My program is the page a student sees after signing in.
 
@@ -59,7 +59,7 @@ On a phone, the 4 sections sit in a tab bar at the bottom of the screen, and all
 |---|---|---|---|
 | Home | What the student does on the site, the agents, the teacher, Contact SAW. | The same, with links to My program and My progress. | The same. |
 | My program | How the site finds the student's group, and an example overview. | The student's program, group, next lesson, grade parts, curriculum and documents. | The program overview. |
-| Learn in class | How a lesson runs, an example exercise and an example rating. | The live exercise, the lesson plan, the lesson rating and the student's lessons. | The live lesson console. |
+| Test your understanding | How a lesson runs, an example exercise and an example rating. | The live exercise, the lesson plan, the lesson rating and the student's lessons. | The live lesson console. |
 | Study alone | How studying works, an example study page and an example question to the tutor. | The modules with practice results, the tutor and suggestions. | Practice results of the class and questions the tutor could not answer. |
 | Submit projects | How checks work, an example check and the list of checks. | Repository links, check results, feedback and project rules. | Checks of all students and the most common failed checks. |
 | Exam finale | How the exam works, an example readiness card and the exam format. | The student's readiness, practice exams and the rules for the exam day. | Readiness of the class, the exam draft and the exam settings. |
@@ -76,9 +76,9 @@ The page continues with the 4 sections, each with the agent that runs it, a sect
 
 ### 4.2 My program
 
-The page shows the program name, the institution, the group and the teacher. It shows the next lesson with its date, its room on campus, a button to Learn in class and the Zoom link. It shows the student's group as the site recorded it, the description of the program, the parts of the grade with their weights, the schedule of the student's own group, with the date, the time in Israel, the room and the content of each meeting and whether it is held, today or coming, the full curriculum with the status of each module, the documents (the program 2-pager, the full curriculum, the project rules and the grading rules) and a way to contact the teacher.
+The page shows the program name, the institution, the group and the teacher. It shows the next lesson with its date, its room on campus, a button to Test your understanding and the Zoom link. It shows the student's group as the site recorded it, the description of the program, the parts of the grade with their weights, the schedule of the student's own group, with the date, the time in Israel, the room and the content of each meeting and whether it is held, today or coming, the full curriculum with the status of each module, the documents (the program 2-pager, the full curriculum, the project rules and the grading rules) and a way to contact the teacher.
 
-### 4.3 Learn in class
+### 4.3 Test your understanding
 
 A lesson runs in 4 steps. Before the lecture, the proctor agent opens a warm-up quiz on the last lesson. After each 15-minute block, the proctor opens a short exercise with a timer, and the student answers on a phone or laptop. The teacher shows the answers of the class and discusses them. After the lesson, the student rates the lesson in about 20 seconds.
 
@@ -148,7 +148,7 @@ The page lists what waits for the teacher's decision, what each agent may do alo
 |---|---|---|---|---|
 | @steward | Coordinator | Every part of the school | Assigns work to the other agents, checks that tasks are finished, passes messages from Contact SAW to the teacher and prepares the teacher's daily brief. | Changes a grade, a rule or a group list. |
 | @registrar | Access | Registration and sign-in | Checks each registration against the list of permitted addresses and places each student in the right institution and group. | Adds an address to the list. |
-| @proctor | Live lessons | Learn in class | Opens the warm-up quiz, releases exercises when the teacher says, times them, records answers and shows class results. | Releases an exercise without the teacher. |
+| @proctor | Live lessons | Test your understanding | Opens the warm-up quiz, releases exercises when the teacher says, times them, records answers and shows class results. | Releases an exercise without the teacher. |
 | @tutor | Self-study | Study alone | Guides students through study pages and practice, answers questions from the rules and the materials, and suggests what to review. | Writes project code for a student or sees grades. |
 | @reviewer | Project checks | Submit projects | Checks repositories and explains every failed check. | Grades. |
 | @examiner | Final exam | Exam finale | Tracks readiness, runs practice exams and the exam session, and marks closed questions. | Sets a final mark, publishes an exam or changes the conditions. |

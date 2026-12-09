@@ -63,7 +63,7 @@ export function fromLocalInput(s) {
   return new Date(guess - tzOffsetMinutes(new Date(guess)) * 60000).toISOString();
 }
 
-// ---------- Learn in class: the lesson console ----------
+// ---------- Test your understanding: the lesson console ----------
 function activeCount(groupId) {
   const since = new Date(Date.now() - 10 * 60000).toISOString();
   return get("SELECT COUNT(*) AS n FROM users WHERE group_id = ? AND role IN ('student','demo','sample') AND last_seen >= ?", groupId, since).n;
@@ -113,7 +113,7 @@ export function tClass(ctx) {
     // teacher never ran it on the site (decision of 19 November 2026).
     const passed = l => l.state === 'planned' && lessonPhase(l) === 'held';
     const rows = lessons.map(l => `<tr><td class="m">${l.number}</td><td><span class="mono small" style="display:block">${esc(lessonModulesLabel(l))}</span>${esc(lessonTitle(g.programme, l))}</td><td class="m">${esc(fmtDate(l.starts_at))}</td><td>${l.state === 'ended' ? stat('ok', 'held') : passed(l) ? stat('none', 'past, not run on the site') : '<span class="chip">planned</span>'}</td><td>${l.state === 'planned' && !passed(l) ? `<form method="post" action="/teacher/class/act" class="inline">${hidden(ctx)}<input type="hidden" name="lesson" value="${l.id}"><button class="btn pri" style="min-height:38px" name="action" value="start">Start lesson</button></form>` : ''}</td></tr>`).join('');
-    return `<div class="wrap page">${head('proctor --live', 'Learn in class', `No lesson is running · ${scope(ctx)}`, groupSwitch(ctx) + ag('proctor'))}
+    return `<div class="wrap page">${head('proctor --live', 'Test your understanding', `No lesson is running · ${scope(ctx)}`, groupSwitch(ctx) + ag('proctor'))}
      <div class="cols" style="align-items:flex-start"><div class="card" style="--b:520px;flex:999 1 520px;padding:6px 0"><p class="ch" style="padding:16px 20px 0">lessons of this group</p>${lessons.length ? `<div class="scroll"><table class="tbl"><thead><tr><th>lesson</th><th>modules</th><th>starts</th><th>state</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="fg2" style="padding:0 20px 16px;margin:0">No lessons yet. Add the first lesson.</p>'}</div>
      <form method="post" action="/teacher/class/act" class="card" style="flex:1 1 320px">${hidden(ctx)}<input type="hidden" name="action" value="add-lesson"><p class="ch">add a lesson</p>
       <div class="cols" style="--b:120px;gap:12px"><div style="flex:0 1 110px"><label class="f" for="ln">lesson</label><input class="inp" id="ln" name="number" type="number" min="1" max="99" value="${nextNo}" required></div><div><label class="f" for="lm">module</label><select class="inp" id="lm" name="module">${prog.modules.map(m => `<option value="${m.n}"${m.n === nextMod ? ' selected' : ''}>${pad(m.n)} ${esc(m.title)}</option>`).join('')}</select></div></div>
@@ -135,7 +135,7 @@ export function tClass(ctx) {
   const partial = consolePartial(ctx);
   const rated = M.ratingsByLesson(g.id).filter(r => r.n >= M.MIN_GROUP).pop();
   const active = activeCount(g.id);
-  return `<div class="wrap page">${head('proctor --live', 'Learn in class', `Lesson ${lesson.number} · ${esc(lessonTitle(g.programme, lesson))} · ${scope(ctx)}`, `<span class="chip solid">live</span><span class="chip">${active} of ${size} active in the last 10 minutes</span>${groupSwitch(ctx)}${ag('proctor')}`)}
+  return `<div class="wrap page">${head('proctor --live', 'Test your understanding', `Lesson ${lesson.number} · ${esc(lessonTitle(g.programme, lesson))} · ${scope(ctx)}`, `<span class="chip solid">live</span><span class="chip">${active} of ${size} active in the last 10 minutes</span>${groupSwitch(ctx)}${ag('proctor')}`)}
    <div class="cols" style="align-items:flex-start">
    <div class="card" style="--b:240px;flex:1 1 240px;padding:16px 12px"><p class="ch" style="padding:0 8px">lesson plan</p>${plan}
     <details style="margin-top:10px"><summary class="btn sec wide" style="border-style:dashed;font-family:var(--mono);font-weight:500;font-size:13px;list-style:none">+ add an item</summary>
@@ -351,7 +351,7 @@ export function tSatisfaction(ctx) {
   const themeBtn = s.comments.length >= M.MIN_GROUP ? (aiAvailable() ? `<form method="post" action="/teacher/satisfaction/themes" class="inline" style="padding:0 20px 16px;display:block">${hidden(ctx)}<button class="btn out" type="submit">${themesSaved ? 'group the comments again' : 'group the comments into themes'}</button></form>` : '<p class="small" style="padding:0 20px 16px">Grouping comments into themes needs ANTHROPIC_API_KEY in the pod. Until then, the latest comments are listed.</p>') : '';
 
   const surveyCard = survey
-    ? `<form method="post" action="/teacher/satisfaction/survey" class="card hl">${hidden(ctx)}<input type="hidden" name="survey" value="${survey.id}"><p class="ch">${esc(survey.label)} <span class="r">open since ${esc(fmtDay(survey.opened_at))}</span></p><p style="margin:0 0 6px;font-size:28px;font-weight:800;line-height:1">${surveyAnswers} <span style="font-size:16px;color:var(--muted);font-weight:600">of ${s.size} answered</span></p><p class="fg2" style="margin:0 0 14px;font-size:15px">Students see the survey on the Learn in class page until you close it.</p><button class="btn sec" name="action" value="close">Close the survey</button></form>`
+    ? `<form method="post" action="/teacher/satisfaction/survey" class="card hl">${hidden(ctx)}<input type="hidden" name="survey" value="${survey.id}"><p class="ch">${esc(survey.label)} <span class="r">open since ${esc(fmtDay(survey.opened_at))}</span></p><p style="margin:0 0 6px;font-size:28px;font-weight:800;line-height:1">${surveyAnswers} <span style="font-size:16px;color:var(--muted);font-weight:600">of ${s.size} answered</span></p><p class="fg2" style="margin:0 0 14px;font-size:15px">Students see the survey on the Test your understanding page until you close it.</p><button class="btn sec" name="action" value="close">Close the survey</button></form>`
     : `<form method="post" action="/teacher/satisfaction/survey" class="card">${hidden(ctx)}<input type="hidden" name="action" value="open"><p class="ch">course survey</p><p class="fg2" style="margin:0 0 12px;font-size:15px">Open the survey of 6 dimensions twice in the program, at the start and in the middle.</p><label class="f" for="sl">name</label><select class="inp" id="sl" name="label"><option>First survey</option><option>Mid-course survey</option><option>End-of-course survey</option></select><button class="btn pri" style="margin-top:12px">Open the survey</button></form>`;
 
   return `<div class="wrap page">${head('analyst --satisfaction', 'Student satisfaction', `${rangeTxt} · ${scope(ctx)} · ${s.size} students. Ratings are anonymous and shown only for groups of 5 or more.`, groupSwitch(ctx) + ag('analyst'))}
