@@ -1,0 +1,16 @@
+{
+  "_note": "The models compared for the Teaching Assistant, as OpenRouter ids (approved by the owner on 9 December 2026). The judge grades every answer without seeing which model wrote it.",
+  "judge": "openai/gpt-6.1-terra",
+  "models": [
+    "anthropic/claude-sonnet-5.5",
+    "anthropic/claude-haiku-5.5",
+    "openai/gpt-6.1-terra",
+    "openai/gpt-6-luna",
+    "google/gemini-4-hydrogen",
+    "deepseek/deepseek-v4.1-flash",
+    "qwen/qwen3.8-flash",
+    "z-ai/glm-5.3",
+    "moonshotai/kimi-k3.1-pro",
+    "mistralai/mistral-large-4-0"
+  ]
+}

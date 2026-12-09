@@ -567,6 +567,8 @@ on('POST', '/teacher/ai/seen', { roles: TEACHER }, () => { dismissAlerts(); retu
 // ---------- course files (decision of 9 December 2026) ----------
 const groupList = v => [...new Set([].concat(v || []).join(',').split(',').map(Number).filter(n => n > 0 && M.groupById(n)))];
 on('GET', '/teacher/files', { roles: TEACHER, title: 'Files' }, ctx => T.tFiles(ctx));
+// The benchmark of AI models for the Teaching Assistant (decision of 9 December 2026).
+on('GET', '/teacher/models', { roles: TEACHER, title: 'AI models' }, ctx => T.tModels(ctx));
 on('POST', '/teacher/files/upload', { roles: TEACHER, raw: true }, async ctx => {
   const q = ctx.query;
   const r = await F.saveUpload(ctx.req, { name: q.name, description: q.description, groups: groupList(q.groups), type: ctx.req.headers['content-type'], filename: q.filename });

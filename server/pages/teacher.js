@@ -18,6 +18,7 @@ import { retentionOf, NOTICE_MONTHS, NOTICE_DAYS } from '../retention.js';
 import { lessonPhase } from '../schedule.js';
 import * as O from '../onboarding.js';
 import * as F from '../files.js';
+import { latestBench } from '../bench.js';
 import { questionnaireMarkup } from './student.js';
 
 const r1 = v => (v == null ? '–' : (Math.round(v * 10) / 10).toFixed(1));
@@ -537,4 +538,27 @@ export function tFiles(ctx) {
   return `<div class="wrap page">${head('steward --files', 'Files', 'Presentations and documents for your groups. The students of each group see them on My program.')}
    <div class="cols section">${upload}${link}</div>
    <div class="section"><div class="sechead"><h2 class="h2">Files of your groups</h2></div><div class="stack" style="gap:12px">${list || '<p class="fg2">No files yet.</p>'}</div></div></div>`;
+}
+
+// ---------- AI models ----------
+// The latest benchmark of models for the Teaching Assistant (decision of
+// 9 December 2026): the table of results and every answer, by question.
+const KIND_NAME = { concept: 'course concepts', schedule: 'schedule', rules: 'rules', refuse: 'must refuse or pass to you', hebrew: 'in Hebrew', plaksha: 'Plaksha student' };
+export function tModels(ctx) {
+  const b = latestBench();
+  if (!b) return `<div class="wrap page">${head('analyst --models', 'AI models', 'No benchmark has been run yet.')}</div>`;
+  const usd = v => (v == null ? '–' : v < 0.01 ? `$${v.toFixed(4)}` : `$${v.toFixed(3)}`);
+  const sorted = [...b.summary].sort((x, y) => (y.score || 0) - (x.score || 0));
+  const n = b.questions.length;
+  const table = `<div class="card" style="padding:6px 0"><div class="scroll"><table class="tbl" style="min-width:900px"><thead><tr><th>model</th><th>judge score</th><th>checks passed</th><th>rule failures</th><th>wrong language</th><th>invented facts</th><th>cost per answer</th><th>time per answer</th></tr></thead><tbody>${sorted.map(s => `<tr><td class="mono" style="font-size:13.5px">${esc(s.model)}</td><td class="m"><b>${s.score == null ? '–' : s.score.toFixed(2)}</b> of 5</td><td class="m">${s.checksPassed} of ${s.answered}</td><td class="m">${s.ruleFailures}</td><td class="m">${s.languageMisses}</td><td class="m">${s.invented}</td><td class="m">${usd(s.costPerAnswer)}</td><td class="m">${s.msMedian == null ? '–' : `${(s.msMedian / 1000).toFixed(1)} s`}</td></tr>`).join('')}</tbody></table></div></div>`;
+  const byQ = b.questions.map(q => {
+    const rows = sorted.map(s => {
+      const a = b.results.find(r => r.model === s.model).answers.find(x => x.id === q.id) || {};
+      return `<details style="margin:6px 0"><summary class="fg2" style="font-size:14.5px"><span class="mono">${esc(s.model)}</span> · ${a.error ? 'error' : `score ${a.judge && a.judge.score != null ? a.judge.score : '–'}${a.fails && a.fails.length ? ` · ${a.fails.length} check${a.fails.length > 1 ? 's' : ''} failed` : ''}`}</summary>${a.error ? `<p class="small">${esc(a.error)}</p>` : `<p class="small" style="margin:8px 0">${esc((a.judge && a.judge.note) || '')}</p><div class="fg2" style="white-space:pre-wrap;font-size:14px;border-left:2px solid var(--line2);padding-left:12px">${esc(a.text)}</div>`}</details>`;
+    }).join('');
+    return `<div class="card"><p class="ch">${esc(q.id)} · ${esc(KIND_NAME[q.kind] || q.kind)}</p><p style="margin:0 0 6px;font-weight:700">${esc(q.q)}</p><p class="small" style="margin:0 0 8px">A good answer: ${esc(q.expect)}</p>${rows}</div>`;
+  }).join('');
+  return `<div class="wrap page">${head('analyst --models', 'AI models', `The benchmark of ${b.summary.length} models for the Teaching Assistant, run on ${esc(fmtDate(b.started))}: ${n} questions each, graded by ${esc(b.judge)}, which did not see which model wrote each answer.`)}
+   <div class="section">${table}<p class="note">Judge score: the average grade from 1 to 5. Checks passed: answers that contain every required item and nothing forbidden. Rule failures: answers that gave a grade, wrote project code, spoke about another student or promised an exception. Time per answer: the middle value.</p></div>
+   <div class="section"><h2 class="h2">Every answer, by question</h2><div class="stack" style="gap:12px">${byQ}</div></div></div>`;
 }
