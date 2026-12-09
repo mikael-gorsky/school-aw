@@ -6,9 +6,14 @@ import { initDb } from './db.js';
 import { handle } from './app.js';
 import { ensureDemo, nightlyCheck } from './demo.js';
 import { retentionCheck } from './retention.js';
+import { syncQuizzes } from './quiz.js';
 
 initDb();
 ensureDemo();
+// The lesson quizzes open and close by the calendar (decision of 9 December 2026).
+const quizzes = () => { try { syncQuizzes(); } catch (e) { console.error(`The quiz check failed: ${e.message}`); } };
+quizzes();
+setInterval(quizzes, 10 * 60e3).unref();
 nightlyCheck();
 // The demo group is reset every night at 03:00 Israel time (decision of 31 October 2026).
 setInterval(() => { try { nightlyCheck(); } catch (e) { console.error(`Nightly demo reset failed: ${e.message}`); } }, 60e3).unref();

@@ -155,14 +155,16 @@ test('an address without an institution or group is not added', async () => {
   assert.equal(db.get('SELECT * FROM permitted WHERE email = ?', 'lost@gmail.com'), undefined);
 });
 
-test('the teacher adds a lesson of 2 modules, and it takes the live exercises of both', async () => {
+test('the teacher adds a lesson of 2 modules, and its quizzes take questions from both', async () => {
   const g = db.get("SELECT id FROM groups WHERE code = 'acct'");
-  const r = await req('POST', '/teacher/class/act', { jar: teacher.jar, form: { group: g.id, action: 'add-lesson', number: '3', module: '4', module2: '6' } });
+  const r = await req('POST', '/teacher/class/act', { jar: teacher.jar, form: { group: g.id, action: 'add-lesson', number: '3', module: '4', module2: '6', starts: new Date(Date.now() + 10 * 864e5).toISOString().slice(0, 16) } });
   assert.equal(r.status, 303);
   const l = db.get('SELECT * FROM lessons WHERE group_id = ? AND number = 3', g.id);
   assert.deepEqual(JSON.parse(l.modules), [4, 6]);
-  const labels = db.all('SELECT label FROM items WHERE lesson_id = ?', l.id).map(i => i.label);
-  assert.ok(labels.some(x => x.startsWith('Module 4 · ')) && labels.some(x => x.startsWith('Module 6 · ')));
+  const items = db.all('SELECT label, kind FROM items WHERE lesson_id = ?', l.id);
+  assert.equal(items.filter(i => i.kind === 'before').length, 3);
+  assert.equal(items.filter(i => i.kind === 'after').length, 10);
+  assert.ok(items.some(x => x.label === 'Module 4') && items.some(x => x.label === 'Module 6'));
 });
 
 test('a student downloads their own data, and only their own', async () => {

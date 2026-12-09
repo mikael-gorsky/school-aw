@@ -1,0 +1,129 @@
+// The lesson quizzes. Students found it too distracting to answer exercises
+// during a lesson, so each lesson has 2 quizzes instead (decision of
+// 9 December 2026):
+// - before: 3 general questions on what the student already knows. It opens
+//   3 days before the lesson starts and closes when the lesson starts.
+// - after: 10 specific questions on what the student learned and remembered.
+//   It opens when the lesson ends and closes 3 days later.
+// The quizzes open and close by the calendar; nobody releases them. A student
+// may change answers until the quiz closes, and sees the right answers and the
+// score only after it closes, so that answers cannot be passed around.
+import { all, get, run, now } from './db.js';
+import { quizBank, lessonModules } from './content.js';
+
+export const QUIZ_DAYS = 3;
+export const KINDS = ['before', 'after'];
+export const SIZE = { before: 3, after: 10 };
+const DAY = 864e5;
+
+export const lessonEnd = l => (l.ends_at ? Date.parse(l.ends_at) : l.starts_at ? Date.parse(l.starts_at) + 3 * 36e5 : null);
+
+// When the quiz of a lesson is open, as times in ms; null for a lesson with no date.
+export function windowOf(l, kind) {
+  if (!l || !l.starts_at) return null;
+  if (kind === 'before') { const s = Date.parse(l.starts_at); return { opens: s - QUIZ_DAYS * DAY, closes: s }; }
+  const e = lessonEnd(l);
+  return { opens: e, closes: e + QUIZ_DAYS * DAY };
+}
+
+// coming, open or closed.
+export function quizState(l, kind, t = Date.now()) {
+  const w = windowOf(l, kind);
+  if (!w) return 'coming';
+  return t < w.opens ? 'coming' : t < w.closes ? 'open' : 'closed';
+}
+
+// The questions of a lesson's quiz. A lesson of 2 modules takes them in turn
+// from each module, so that the quiz keeps its size of 3 or 10 questions.
+export function quizItemsFor(progId, modules, kind) {
+  const banks = modules.map(n => ({ n, qs: quizBank(progId, n)[kind] }));
+  const take = banks.map(() => 0);
+  let left = SIZE[kind];
+  while (left > 0 && banks.some((b, i) => take[i] < b.qs.length)) {
+    banks.forEach((b, i) => { if (left > 0 && take[i] < b.qs.length) { take[i]++; left--; } });
+  }
+  return banks.flatMap((b, i) => b.qs.slice(0, take[i]).map(q => ({ ...q, kind, label: `Module ${b.n}` })));
+}
+
+function insertQuiz(lesson, progId, kind) {
+  const items = quizItemsFor(progId, lessonModules(lesson), kind);
+  const base = get('SELECT COALESCE(MAX(seq), 0) AS s FROM items WHERE lesson_id = ?', lesson.id).s;
+  items.forEach((it, i) => run('INSERT INTO items(lesson_id, seq, label, question, options, correct, kind) VALUES(?, ?, ?, ?, ?, ?, ?)',
+    lesson.id, base + i + 1, it.label, it.question, JSON.stringify(it.options), it.correct, kind));
+  return items.length;
+}
+
+// Gives a lesson the quizzes it lacks. A quiz that has already closed is not
+// added afterwards: nobody could take it, and it would count against everyone.
+export function ensureLessonQuizzes(lesson, progId, t = Date.now()) {
+  let added = 0;
+  for (const kind of KINDS) {
+    const w = windowOf(lesson, kind);
+    if (!w || w.closes <= t) continue;
+    if (get('SELECT 1 FROM items WHERE lesson_id = ? AND kind = ? LIMIT 1', lesson.id, kind)) continue;
+    added += insertQuiz(lesson, progId, kind);
+  }
+  return added;
+}
+
+// Runs when the server starts and every 10 minutes: a lesson whose end has
+// passed is held, the live exercises of the old model go, and each lesson
+// gets the quizzes it lacks, for example when new questions were added.
+export function syncQuizzes(t = Date.now()) {
+  for (const l of all("SELECT * FROM lessons WHERE state != 'ended' AND starts_at IS NOT NULL")) {
+    if (lessonEnd(l) < t) run("UPDATE lessons SET state = 'ended' WHERE id = ?", l.id);
+  }
+  run('DELETE FROM items WHERE kind IS NULL AND lesson_id IN (SELECT l.id FROM lessons l JOIN groups g ON g.id = l.group_id WHERE g.is_demo = 0)');
+  let added = 0;
+  for (const l of all('SELECT l.*, g.programme FROM lessons l JOIN groups g ON g.id = l.group_id WHERE l.starts_at IS NOT NULL')) added += ensureLessonQuizzes(l, l.programme, t);
+  return added;
+}
+
+export const quizItems = (lessonId, kind) => all('SELECT * FROM items WHERE lesson_id = ? AND kind = ? ORDER BY seq', lessonId, kind);
+
+// The quizzes of a group that are open now, with the lesson they belong to.
+export function openQuizzes(groupId, t = Date.now()) {
+  const out = [];
+  for (const l of all('SELECT * FROM lessons WHERE group_id = ? AND starts_at IS NOT NULL ORDER BY number', groupId)) {
+    for (const kind of KINDS) {
+      if (quizState(l, kind, t) !== 'open') continue;
+      const items = quizItems(l.id, kind);
+      if (items.length) out.push({ lesson: l, kind, items, closes: windowOf(l, kind).closes });
+    }
+  }
+  return out;
+}
+
+// The next quiz to open, for "the next quiz opens on ...".
+export function nextQuiz(groupId, t = Date.now()) {
+  let best = null;
+  for (const l of all('SELECT * FROM lessons WHERE group_id = ? AND starts_at IS NOT NULL ORDER BY number', groupId)) {
+    for (const kind of KINDS) {
+      const w = windowOf(l, kind);
+      if (w.opens > t && (!best || w.opens < best.opens)) best = { lesson: l, kind, opens: w.opens };
+    }
+  }
+  return best;
+}
+
+// Saves a student's answers to an open quiz. Answers to questions of another
+// quiz, or of a quiz that is not open, are ignored.
+export function saveQuizAnswers(user, lessonId, kind, choices, t = Date.now()) {
+  const l = get('SELECT * FROM lessons WHERE id = ? AND group_id = ?', lessonId, user.group_id);
+  if (!l || !KINDS.includes(kind) || quizState(l, kind, t) !== 'open') return null;
+  let saved = 0;
+  const at = new Date(t).toISOString();
+  for (const it of quizItems(l.id, kind)) {
+    const c = choices[it.id];
+    if (!c || !JSON.parse(it.options).some(o => o[0] === c)) continue;
+    run(`INSERT INTO answers(item_id, user_id, choice, at) VALUES(?, ?, ?, ?)
+         ON CONFLICT(item_id, user_id) DO UPDATE SET choice = excluded.choice, at = excluded.at`, it.id, user.id, c, at);
+    saved++;
+  }
+  return saved;
+}
+
+export const myQuizAnswers = (userId, lessonId, kind) => Object.fromEntries(all(
+  'SELECT a.item_id, a.choice FROM answers a JOIN items i ON i.id = a.item_id WHERE a.user_id = ? AND i.lesson_id = ? AND i.kind = ?', userId, lessonId, kind).map(r => [r.item_id, r.choice]));
+
+export const KIND_LABEL = { before: 'before the lesson', after: 'after the lesson' };

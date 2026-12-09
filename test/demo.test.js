@@ -9,7 +9,7 @@ import { voterKey } from '../server/db.js';
 
 after(stop);
 
-const TEACHER_PAGES = ['/teacher/progress', '/teacher/class', '/teacher/class/live', '/teacher/study', '/teacher/projects', '/teacher/exam', '/teacher/satisfaction', '/teacher/access', '/teacher/agents', '/teacher/export.csv'];
+const TEACHER_PAGES = ['/teacher/progress', '/teacher/class', '/teacher/study', '/teacher/projects', '/teacher/exam', '/teacher/satisfaction', '/teacher/access', '/teacher/agents', '/teacher/export.csv'];
 
 test('a wrong demo password is refused', async () => {
   const { r, jar } = await signInDemo('wrong');
@@ -82,7 +82,7 @@ test('the nightly reset deletes what was entered under the demo login', async ()
   assert.equal(db.get("SELECT COUNT(*) AS n FROM lesson_ratings WHERE comment = 'A comment typed by a visitor.'").n, 0);
   assert.equal(db.get("SELECT COUNT(*) AS n FROM practice WHERE answer = 'Something typed by a visitor.'").n, 0);
   // The old session ends with the reset.
-  assert.equal((await req('GET', '/class/live', { jar })).status, 401);
+  assert.equal((await req('GET', '/account/data.json', { jar })).status, 401);
 });
 
 test('a program without an exam shows no Exam finale', async () => {
@@ -101,6 +101,8 @@ test('the demo lessons follow the lesson plan, with 2 modules in a lesson', () =
   const lessons = db.all('SELECT * FROM lessons WHERE group_id = ? ORDER BY number', g.id);
   assert.equal(lessons.length, 11);
   assert.deepEqual(JSON.parse(lessons[2].modules), [4, 6]);
-  const labels = db.all('SELECT label FROM items WHERE lesson_id = ?', lessons[2].id).map(i => i.label);
-  assert.ok(labels.some(l => l.startsWith('Module 4 · ')) && labels.some(l => l.startsWith('Module 6 · ')));
+  const items = db.all('SELECT label, kind FROM items WHERE lesson_id = ?', lessons[2].id);
+  assert.equal(items.filter(i => i.kind === 'before').length, 3);
+  assert.equal(items.filter(i => i.kind === 'after').length, 10);
+  assert.ok(items.some(i => i.label === 'Module 4') && items.some(i => i.label === 'Module 6'));
 });

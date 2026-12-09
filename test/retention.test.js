@@ -22,6 +22,7 @@ async function groupWithStudent(code, email, lessonAt) {
   const g = db.get('SELECT * FROM groups WHERE code = ?', code);
   const u = db.get('SELECT * FROM users WHERE email = ?', email);
   const l = addLesson(g.id, 1, [1], iso(lessonAt), null, { endsAt: iso(lessonAt + 3 * 36e5) });
+  db.run("INSERT INTO items(lesson_id, seq, label, question, options, correct, kind) VALUES(?, 1, 'Module 1', 'Q?', '[[\"a\",\"A\"],[\"b\",\"B\"]]', 'a', 'after')", l.id);
   const item = db.get('SELECT id FROM items WHERE lesson_id = ? LIMIT 1', l.id);
   db.run('INSERT INTO answers(item_id, user_id, choice, at) VALUES(?, ?, ?, ?)', item.id, u.id, 'a', iso(lessonAt));
   db.run('INSERT INTO lesson_ratings(lesson_id, voter, rating, at) VALUES(?, ?, 5, ?)', l.id, voterKey(u.id, `lesson:${l.id}`), iso(lessonAt));

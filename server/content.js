@@ -30,9 +30,11 @@ export function moduleContent(id, n) {
   return readJson(path.join(ROOT, id, `module-${String(n).padStart(2, '0')}.json`));
 }
 
-export function lessonItems(id, moduleNo) {
-  const all = readJson(path.join(ROOT, id, 'lessons.json')) || {};
-  return all[String(moduleNo)] || [];
+// The quiz questions of a module: 3 general questions for the quiz before the
+// lesson and 10 specific ones for the quiz after it (decision of 9 December 2026).
+export function quizBank(id, moduleNo) {
+  const q = readJson(path.join(ROOT, id, 'quiz', `module-${String(moduleNo).padStart(2, '0')}.json`));
+  return { before: (q && q.before) || [], after: (q && q.after) || [] };
 }
 
 export function rulesText(id = 'ase') {

@@ -236,6 +236,11 @@ function migrate() {
   for (const col of ['ends_at', 'note', 'room']) {
     if (!haveLesson.has(col)) db.exec(`ALTER TABLE lessons ADD COLUMN ${col} TEXT`);
   }
+  // Each lesson has a quiz before it and a quiz after it, and "kind" says which
+  // one a question belongs to. Items without a kind are the live exercises of
+  // before 9 December 2026, which the site no longer uses.
+  const haveItem = new Set(db.prepare('PRAGMA table_info(items)').all().map(c => c.name));
+  if (!haveItem.has('kind')) db.exec('ALTER TABLE items ADD COLUMN kind TEXT');
   // A refused sign-in gets a one-time token, so that the same person can then
   // name the address on the list; "claimed" keeps the listed address it
   // replaced (decision of 17 November 2026).

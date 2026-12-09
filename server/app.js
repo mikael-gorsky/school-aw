@@ -6,6 +6,7 @@ import { COOKIE, createSession, sessionUser, endSession, admit, demoLogin, googl
 import { layout, HOME } from './html.js';
 import { programme, hasExam } from './content.js';
 import * as M from './model.js';
+import * as Q from './quiz.js';
 import * as P from './pages/public.js';
 import * as S from './pages/student.js';
 import * as T from './pages/teacher.js';
@@ -15,7 +16,7 @@ import { readPermitCsv, readPermitList, isEmail } from './csv.js';
 import { parseRepo, checkRepository } from './reviewer.js';
 import { aiAvailable, askTutor, groupThemes } from './ai.js';
 import { askHelper, cleanTurns, HELPER_DAILY } from './helper.js';
-import { scheduleContext, lessonPhase } from './schedule.js';
+import { scheduleContext } from './schedule.js';
 import { overBudget, allowMore, stopAi, dismissAlerts } from './spend.js';
 import { markNoticeSent, cancelNotice } from './retention.js';
 import { serveAsset } from './assets.js';
@@ -212,16 +213,12 @@ on('GET', /^\/study\/(\d{1,2})$/, { title: 'Study page' }, (ctx, n) => {
   if (!prog.modules.some(m => m.n === Number(n))) return { status: 404, title: 'Not found', body: P.notFound() };
   return S.modulePage(ctx, Number(n));
 });
-on('GET', '/class/live', { roles: STU }, ctx => ({ json: S.livePartial(ctx) }));
-
-on('POST', '/api/live/answer', { roles: STU }, ctx => {
-  const it = get('SELECT i.*, l.group_id FROM items i JOIN lessons l ON l.id = i.lesson_id WHERE i.id = ?', Number(one(ctx.form.item)));
-  const choice = str(ctx.form.choice, 4);
-  if (!it || it.group_id !== ctx.user.group_id || it.state !== 'open' || (it.closes_at && it.closes_at < now())) return { status: 409, json: { error: 'This exercise is closed.' } };
-  if (!JSON.parse(it.options).some(o => o[0] === choice)) return { status: 400, json: { error: 'Choose one of the answers.' } };
-  run(`INSERT INTO answers(item_id, user_id, choice, at) VALUES(?, ?, ?, ?)
-       ON CONFLICT(item_id, user_id) DO UPDATE SET choice = excluded.choice, at = excluded.at`, it.id, ctx.user.id, choice, now());
-  return { json: { ok: true } };
+// A student saves the answers to an open quiz, and may change them until it
+// closes (decision of 9 December 2026).
+on('POST', '/class/quiz', { roles: STU }, ctx => {
+  const choices = Object.fromEntries(Object.entries(ctx.form).filter(([k]) => /^q\d+$/.test(k)).map(([k, v]) => [Number(k.slice(1)), str(v, 4)]));
+  const n = Q.saveQuizAnswers(ctx.user, Number(one(ctx.form.lesson)), str(ctx.form.kind, 10), choices);
+  return { redirect: '/class', flash: n == null ? 'This quiz is closed.' : n ? 'Your answers are saved. You can change them until the quiz closes.' : 'Choose an answer first.' };
 });
 on('POST', '/class/rate', { roles: STU }, ctx => {
   const ok = M.saveLessonRating(ctx.user, Number(one(ctx.form.lesson)), one(ctx.form.rating),
@@ -313,7 +310,6 @@ on('POST', '/projects/submit', { roles: STU }, async ctx => {
 // is refused (decision of 31 October 2026).
 const back = (ctx, p, flash) => ({ redirect: `${p}${ctx.group ? `?group=${ctx.group.id}` : ''}`, flash });
 on('GET', '/teacher/class', { roles: TEACHER, title: 'Test your understanding' }, ctx => T.tClass(ctx));
-on('GET', '/teacher/class/live', { roles: TEACHER }, ctx => ({ json: ctx.group ? T.consolePartial(ctx) : { key: 'none', html: '' } }));
 on('GET', '/teacher/study', { roles: TEACHER, title: 'Study alone' }, ctx => T.tStudy(ctx));
 on('GET', '/teacher/projects', { roles: TEACHER, title: 'Submit projects' }, ctx => T.tProjects(ctx));
 on('GET', '/teacher/exam', { roles: TEACHER, title: 'Exam finale' }, ctx => (hasExam(examProg(ctx)) ? T.tExam(ctx) : S.noExamPage(ctx)));
@@ -331,33 +327,9 @@ on('POST', '/teacher/class/act', { roles: TEACHER }, ctx => {
   const g = ctx.group, f = ctx.form;
   if (!g) return { redirect: '/teacher/access' };
   const lessonOf = id => get('SELECT * FROM lessons WHERE id = ? AND group_id = ?', Number(one(id)), g.id);
-  const itemOf = id => get('SELECT i.* FROM items i JOIN lessons l ON l.id = i.lesson_id WHERE i.id = ? AND l.group_id = ?', Number(one(id)), g.id);
   const a = str(f.action, 20);
   let flash;
-  if (a === 'start') {
-    const l = lessonOf(f.lesson);
-    if (M.liveLesson(g.id)) flash = 'Another lesson is running. End it first.';
-    // A past lesson cannot be started (decision of 19 November 2026).
-    else if (l && l.state === 'planned' && lessonPhase(l) === 'held') flash = `The day of lesson ${l.number} has passed. It cannot be started.`;
-    else if (l && l.state === 'planned') { run("UPDATE lessons SET state = 'live' WHERE id = ?", l.id); log('proctor', `started lesson ${l.number} of ${M.groupLabel(g)}`); }
-  } else if (a === 'release' || a === 'release-next') {
-    let it = itemOf(f.item);
-    if (it && a === 'release-next') it = get("SELECT * FROM items WHERE lesson_id = ? AND state = 'ready' ORDER BY seq LIMIT 1", it.lesson_id);
-    if (it && it.state === 'ready') { M.openItem(it.id, 120); log('proctor', `released "${it.label}" on the teacher's signal`); }
-  } else if (a === 'close' || a === 'minute' || a === 'show') {
-    const it = itemOf(f.item);
-    if (it && a === 'close' && it.state === 'open') run("UPDATE items SET state = 'closed', closes_at = ? WHERE id = ?", now(), it.id);
-    if (it && a === 'minute' && it.state === 'open') run('UPDATE items SET closes_at = ? WHERE id = ?', new Date(Math.max(Date.now(), Date.parse(it.closes_at || now())) + 60e3).toISOString(), it.id);
-    if (it && a === 'show' && it.state !== 'ready') { run("UPDATE items SET state = 'shown', closes_at = CASE WHEN state = 'open' THEN ? ELSE closes_at END WHERE id = ?", now(), it.id); log('proctor', `showed the results of "${it.label}" to the class`); }
-  } else if (a === 'end') {
-    const l = lessonOf(f.lesson);
-    if (l && l.state === 'live') {
-      run("UPDATE items SET state = 'shown', closes_at = ? WHERE lesson_id = ? AND state = 'open'", now(), l.id);
-      run("UPDATE lessons SET state = 'ended' WHERE id = ?", l.id);
-      log('analyst', `opened the rating of lesson ${l.number} of ${M.groupLabel(g)}`);
-      flash = `Lesson ${l.number} has ended. Students can now rate it.`;
-    }
-  } else if (a === 'add-lesson') {
+  if (a === 'add-lesson') {
     const number = Number(one(f.number));
     // The teacher picks 1 module, and may add a second one for the same lesson.
     const known = n => programme(g.programme).modules.some(m => m.n === n);
@@ -368,15 +340,18 @@ on('POST', '/teacher/class/act', { roles: TEACHER }, ctx => {
     else if (zoom && !/^https:\/\/[^\s"<>]+$/.test(zoom)) flash = 'The Zoom link must start with https://.';
     else { M.addLesson(g.id, number, mods, T.fromLocalInput(str(f.starts, 20)), zoom || null); flash = `Lesson ${number} is added.`; }
   } else if (a === 'add-item') {
+    // The teacher may add a question to a quiz that has not closed yet.
     const l = lessonOf(f.lesson);
+    const kind = str(f.kind, 10);
     const opts = ['a', 'b', 'c', 'd'].map(k => [k, str(f[`opt_${k}`], 200)]).filter(o => o[1]);
     const q = str(f.question, 400);
     const correct = opts.some(o => o[0] === str(f.correct)) ? str(f.correct) : null;
-    if (!l || !q || opts.length < 2) flash = 'Write a question and at least 2 options.';
+    if (!l || !Q.KINDS.includes(kind) || !q || opts.length < 2 || !correct) flash = 'Write a question, at least 2 options and the correct answer.';
+    else if (Q.quizState(l, kind) === 'closed') flash = 'This quiz has closed.';
     else {
       const seq = (get('SELECT MAX(seq) AS s FROM items WHERE lesson_id = ?', l.id).s || 0) + 1;
-      run('INSERT INTO items(lesson_id, seq, label, question, options, correct) VALUES(?, ?, ?, ?, ?, ?)', l.id, seq, 'Added item', q, JSON.stringify(opts), correct);
-      flash = 'The item is added to the lesson plan.';
+      run('INSERT INTO items(lesson_id, seq, label, question, options, correct, kind) VALUES(?, ?, ?, ?, ?, ?, ?)', l.id, seq, 'Added question', q, JSON.stringify(opts), correct, kind);
+      flash = `The question is added to the quiz ${kind} lesson ${l.number}.`;
     }
   }
   return back(ctx, '/teacher/class', flash);

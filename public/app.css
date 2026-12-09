@@ -355,3 +355,12 @@ input[type=file].inp{padding:10px 14px}
 }
 .hm .hh{display:block;font-size:15.5px;margin-top:4px}
 .hm code{font-family:var(--mono);font-size:13px;background:var(--surface);padding:1px 4px;border-radius:4px}
+/* Lesson quizzes (decision of 9 December 2026): each option is a radio button
+   inside an .opt label, so a quiz works without JavaScript. */
+fieldset.qz{border:0;margin:0 0 18px;padding:0;min-width:0}
+fieldset.qz legend{padding:0;margin:0 0 12px;font-size:17px;line-height:1.4}
+label.opt{position:relative}
+label.opt input{position:absolute;opacity:0;width:1px;height:1px}
+label.opt:has(input:checked){border-color:var(--accent);background:#103224}
+label.opt:has(input:checked) .k{color:var(--accent)}
+label.opt:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}

@@ -6,7 +6,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { get, run, log } from './db.js';
-import { addLesson, lessonItemsFor, lessonsOf } from './model.js';
+import { addLesson, lessonsOf } from './model.js';
+import { ensureLessonQuizzes } from './quiz.js';
 import { lessonModules, lessonTitle } from './content.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'content');
@@ -35,7 +36,7 @@ export const israelDay = (t = new Date()) => new Date(t).toLocaleDateString('en-
 
 // Writes the schedule into the lessons of each group. A lesson that already
 // exists keeps its state, its answers and its Zoom link; it gets the new date,
-// time and note, and new exercises only if its modules changed and nobody has
+// time and note, and new quizzes only if its modules changed and nobody has
 // answered yet.
 export function importSchedule(progId, sched = scheduleFile(progId)) {
   if (!sched) return { groups: 0, lessons: 0 };
@@ -59,8 +60,7 @@ export function importSchedule(progId, sched = scheduleFile(progId)) {
           if (!answered) {
             run('UPDATE lessons SET module = ?, modules = ? WHERE id = ?', plan.modules[0] || 0, JSON.stringify(plan.modules), old.id);
             run('DELETE FROM items WHERE lesson_id = ?', old.id);
-            lessonItemsFor(progId, plan.modules).forEach((it, k) => run('INSERT INTO items(lesson_id, seq, label, question, options, correct) VALUES(?, ?, ?, ?, ?, ?)',
-              old.id, k + 1, it.label, it.question, JSON.stringify(it.options), it.correct));
+            ensureLessonQuizzes(get('SELECT * FROM lessons WHERE id = ?', old.id), progId);
           }
         }
       }
@@ -72,12 +72,13 @@ export function importSchedule(progId, sched = scheduleFile(progId)) {
 }
 
 // Where a lesson stands on a given moment: held, live, today or coming.
+// A lesson is live while the calendar says it runs (decision of 9 December 2026).
 export function lessonPhase(l, t = new Date()) {
-  if (l.state === 'live') return 'live';
   if (l.state === 'ended') return 'held';
   if (!l.starts_at) return 'coming';
   const end = l.ends_at ? Date.parse(l.ends_at) : Date.parse(`${l.starts_at.slice(0, 10)}T23:59:59.999Z`);
   if (end < +t) return 'held';
+  if (l.ends_at && Date.parse(l.starts_at) <= +t) return 'live';
   return israelDay(l.starts_at) === israelDay(t) ? 'today' : 'coming';
 }
 

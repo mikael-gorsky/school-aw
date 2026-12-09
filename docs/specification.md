@@ -4,7 +4,7 @@ Status: agreed design, 31 October 2026. The clickable mockup in `mockup/index.ht
 
 ## 1. Purpose
 
-The Agentic Work (called School of Agentic Work, SAW, until 28 November 2026) supports students who are enrolled in programs taught by Mikael Gorsky. It serves them during live lessons, in class or on Zoom, and between lessons. It does not offer programs to the public, and it holds information only about programs that have active students.
+The Agentic Work (called School of Agentic Work, SAW, until 28 November 2026) supports students who are enrolled in programs taught by Mikael Gorsky. It serves them before and after each lesson and between lessons; it asks nothing of them during the lecture, which students found distracting (decision of 9 December 2026). It does not offer programs to the public, and it holds information only about programs that have active students.
 
 The site has a second purpose. It shows potential clients of the teacher how deep the support of his programs is. These clients come in 2 kinds. Some open the site from a link and do not sign in. Others ask the teacher for the demo login and use the site as a sample student.
 
@@ -59,7 +59,7 @@ On a phone, the 4 sections sit in a tab bar at the bottom of the screen, and all
 |---|---|---|---|
 | Home | What the student does on the site, the agents, the teacher, Contact SAW. | The same, with links to My program and My progress. | The same. |
 | My program | How the site finds the student's group, and an example overview. | The student's program, group, next lesson, grade parts, curriculum and documents. | The program overview. |
-| Test your understanding | How a lesson runs, an example exercise and an example rating. | The live exercise, the lesson plan, the lesson rating and the student's lessons. | The live lesson console. |
+| Test your understanding | How the quizzes work, an example quiz and an example rating. | The open quiz, the results of closed quizzes, the lesson rating and the student's lessons. | The quizzes of each lesson with the answers of the class. |
 | Study alone | How studying works, an example study page and an example question to the tutor. | The modules with practice results, the tutor and suggestions. | Practice results of the class and questions the tutor could not answer. |
 | Submit projects | How checks work, an example check and the list of checks. | Repository links, check results, feedback and project rules. | Checks of all students and the most common failed checks. |
 | Exam finale | How the exam works, an example readiness card and the exam format. | The student's readiness, practice exams and the rules for the exam day. | Readiness of the class, the exam draft and the exam settings. |
@@ -70,7 +70,7 @@ On a phone, the 4 sections sit in a tab bar at the bottom of the screen, and all
 
 ### 4.1 Home
 
-The home page opens with the name of the school and the sentence "This is where you work on your course, during lessons and between them." A visitor sees the buttons "Sign in" and "Register to use the service", and a line that sends first-time students to registration. A signed-in student sees "Go to my program" and "My progress".
+The home page opens with the name of the school and the sentence "This is where you work on your course, before and after each lesson." A visitor sees the buttons "Sign in" and "Register to use the service", and a line that sends first-time students to registration. A signed-in student sees "Go to my program" and "My progress".
 
 The page continues with the 4 sections, each with the agent that runs it, a section about the student's program, progress and anonymous ratings, the 7 agents, the teacher, and a block that leads to Contact SAW.
 
@@ -80,11 +80,16 @@ The page shows the program name, the institution, the group and the teacher. It 
 
 ### 4.3 Test your understanding
 
-A lesson runs in 4 steps. Before the lecture, the proctor agent opens a warm-up quiz on the last lesson. After each 15-minute block, the proctor opens a short exercise with a timer, and the student answers on a phone or laptop. The teacher shows the answers of the class and discusses them. After the lesson, the student rates the lesson in about 20 seconds.
+Each lesson has 2 quizzes, which the student takes on their own time and never during the lecture (decision of 9 December 2026):
 
-The student sees the open exercise with its timer, the plan of the lesson with the state of each item, the Zoom link, a link to the study page of the module, the rating form and a table of the student's lessons with answers, score, group average and the student's own rating.
+- The quiz before the lesson has 3 general questions on what the student already knows about its topic. It opens 3 days before the lesson starts and closes when the lesson starts.
+- The quiz after the lesson has 10 specific questions on what was taught. It opens when the lesson ends and closes 3 days later.
 
-The teacher sees the lesson plan, the open exercise with its timer, the answers as they arrive, the share of correct answers, the number of students who have not answered, and buttons to show the results to the class, close the exercise, add 1 minute and release the next item. The proctor never releases an exercise without the teacher.
+The questions come from a bank for each module in `content/<program>/quiz/`, with 3 general and 10 specific questions per module. A lesson of 2 modules takes its questions from both in turn and keeps the sizes of 3 and 10. The quizzes open and close by the calendar; nobody starts a lesson or releases a question. A lesson that has passed without a quiz gets none afterwards. The student may change answers until a quiz closes, and sees the right answers and the score only then. After the lesson, the student may also rate it in about 20 seconds.
+
+The student sees each open quiz with its closing time, the review of recently closed quizzes with the right answers, the next lesson with the Zoom link, a link to the study page of the module, the rating form and a table of the student's lessons with the share answered, the score before and after, the group average after and the student's own rating.
+
+The teacher sees every lesson of the group with the state of its 2 quizzes and how many students answered, and for one lesson the answers of the class to each question, while a quiz is open and after it closes. The teacher may add a question to a quiz that has not closed. The proctor never writes or changes a question.
 
 ### 4.4 Study alone
 
@@ -108,7 +113,7 @@ A program without a final exam sets `"exam": false` in its `programme.json`. Its
 
 The exam format below is a draft for the owner to correct.
 
-The examiner agent follows each student's readiness against 6 conditions: the modules taught so far are studied; at least 80% of live exercises are answered; practice reaches 70% in each part; the own project passes every check; the Tribunal is submitted and passes every check; at least 1 practice exam is taken. Practice exams have 20 questions on the modules taught so far, take about 30 minutes and never count towards the grade.
+The examiner agent follows each student's readiness against 6 conditions: the modules taught so far are studied; at least 80% of the lesson quiz questions are answered; practice reaches 70% in each part; the own project passes every check; the Tribunal is submitted and passes every check; at least 1 practice exam is taken. Practice exams have 20 questions on the modules taught so far, take about 30 minutes and never count towards the grade.
 
 The exam has 2 parts. Part A has closed questions on all modules, marked by the examiner and reviewed by the teacher. In part B the student directs an agent on a small task and submits the record of the session, which the teacher grades. The tutor is closed during the exam.
 
@@ -116,7 +121,7 @@ The teacher sees readiness of the class, the draft of part A prepared by the exa
 
 ### 4.7 My progress
 
-The student sees 6 figures: live exercises answered, live exercise score, practice accuracy, modules studied, projects passing and exam readiness. The page also shows the score in each lesson against the group average (with a table view), messages from the agents about what to do next, the state of each module, the answers in each lesson, and the student's own lesson ratings beside the group average. Only the student sees these figures.
+The student sees 6 figures: quiz questions answered, quiz score after lessons (with the score before lessons beside it), practice accuracy, modules studied, projects passing and exam readiness. The page also shows the quiz score before and after each lesson against the group average after it (with a table view), messages from the agents about what to do next, the state of each module, the answers in each lesson, and the student's own lesson ratings beside the group average. Only the student sees these figures.
 
 ### 4.7b The Teaching Assistant
 
@@ -130,9 +135,9 @@ The teacher's lists show each student by name, with the email address under it, 
 
 ### 4.8 Class progress (teacher)
 
-The teacher sees the same figures for the class, the share of exercises answered and the average score per lesson, the distribution of students by engagement, the share of students who studied each module, a table of all students with a filter for flagged students, and a CSV export for Moodle with 2 columns, the email address and the engagement figure.
+The teacher sees the same figures for the class, the share of quiz questions answered and the average score before and after each lesson, the distribution of students by engagement, the share of students who studied each module, a table of all students with a filter for flagged students, and a CSV export for Moodle with 4 columns: the email address, the engagement figure and the quiz scores before and after lessons. The table of students shows both scores for each student.
 
-The analyst agent flags a student who has not registered, who answers fewer than 60% of live exercises, whose engagement is falling while the own project does not pass, or who has submitted no project and is behind on modules. The analyst never messages a flagged student. The teacher decides whether to send a message.
+The analyst agent flags a student who has not registered, who answers fewer than 60% of the lesson quiz questions, whose engagement is falling while the own project does not pass, or who has submitted no project and is behind on modules. The analyst never messages a flagged student. The teacher decides whether to send a message.
 
 ### 4.9 Groups and access (teacher)
 
@@ -148,7 +153,7 @@ The page lists what waits for the teacher's decision, what each agent may do alo
 |---|---|---|---|---|
 | @steward | Coordinator | Every part of the school | Assigns work to the other agents, checks that tasks are finished, passes messages from Contact SAW to the teacher and prepares the teacher's daily brief. | Changes a grade, a rule or a group list. |
 | @registrar | Access | Registration and sign-in | Checks each registration against the list of permitted addresses and places each student in the right institution and group. | Adds an address to the list. |
-| @proctor | Live lessons | Test your understanding | Opens the warm-up quiz, releases exercises when the teacher says, times them, records answers and shows class results. | Releases an exercise without the teacher. |
+| @proctor | Lesson quizzes | Test your understanding | Opens and closes the quiz before and the quiz after each lesson by the calendar, records answers and shows the right answers when a quiz closes. | Writes or changes a quiz question. |
 | @tutor | Self-study | Study alone | Guides students through study pages and practice, answers questions from the rules and the materials, and suggests what to review. | Writes project code for a student or sees grades. |
 | @reviewer | Project checks | Submit projects | Checks repositories and explains every failed check. | Grades. |
 | @examiner | Final exam | Exam finale | Tracks readiness, runs practice exams and the exam session, and marks closed questions. | Sets a final mark, publishes an exam or changes the conditions. |
@@ -158,7 +163,7 @@ The page lists what waits for the teacher's decision, what each agent may do alo
 
 ### 6.1 What the site asks
 
-After each lesson, the analyst opens a lesson rating. The student gives a rating from 1 to 5, may mark what helped (live exercises, examples, slides, pace, questions and answers) and what got in the way (too fast, too slow, unclear slides, sound or video, too much at once), and may add a comment. The rating takes about 20 seconds.
+After each lesson, the analyst opens a lesson rating. The student gives a rating from 1 to 5, may mark what helped (quizzes, examples, slides, pace, questions and answers) and what got in the way (too fast, too slow, unclear slides, sound or video, too much at once), and may add a comment. The rating takes about 20 seconds.
 
 At the end of each study page, the student may rate the clarity of the module from 1 to 5.
 

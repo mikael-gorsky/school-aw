@@ -6,31 +6,14 @@ import { programme, moduleContent, moduleTitle, hasExam, lessonTitle, lessonModu
 import { setting } from '../db.js';
 import { aiAvailable } from '../ai.js';
 import * as M from '../model.js';
+import * as Q from '../quiz.js';
 import { lessonPhase, dayLabel, timeLabel } from '../schedule.js';
 
 const signedIn = ctx => ctx.role === 'student' || ctx.role === 'demo';
-export const HELPED = ['Live exercises', 'Examples', 'Slides', 'Pace', 'Questions and answers'];
+export const HELPED = ['Quizzes', 'Examples', 'Slides', 'Pace', 'Questions and answers'];
 export const BLOCKED = ['Too fast', 'Too slow', 'Unclear slides', 'Sound or video', 'Too much at once'];
 
 // ---------- building blocks used for real data and for examples ----------
-export function liveCardMarkup(d) {
-  const opts = d.options.map(([k, t]) => {
-    const pressed = d.picked === k;
-    const right = d.state === 'shown' && d.correct === k;
-    const n = d.counts ? d.counts[k] || 0 : null;
-    const attrs = d.interactive && d.state === 'open' ? ` data-answer="${esc(k)}" data-item="${d.itemId}"` : (d.state === 'open' ? '' : ' disabled');
-    return `<button type="button" class="opt${right ? ' right' : ''}" aria-pressed="${pressed}"${attrs}><span class="k">[${esc(k.toUpperCase())}]</span><span>${esc(t)}</span>${n != null ? `<span class="count">${n}${right ? ' · correct' : ''}</span>` : ''}</button>`;
-  }).join('');
-  const timer = d.state === 'open' ? `<span class="r timer" style="color:var(--accent);font-size:20px;font-weight:700" data-closes="${esc(d.closesAt || '')}">${d.timerText || '02:00'}</span>` : `<span class="r">${d.state === 'shown' ? 'results' : 'closed'}</span>`;
-  let foot;
-  if (d.state === 'open') foot = d.picked ? `<p class="status" role="status" style="margin-top:12px"><span style="color:var(--accent)">${I.check}</span>Answer recorded. You can change it until the time runs out.</p>` : '<p class="note" style="margin-top:4px">Choose an answer. Your choice is recorded at once.</p>';
-  else if (d.state === 'shown') foot = `<p class="note">${d.correct ? (d.picked === d.correct ? 'Your answer was correct.' : d.picked ? 'Your answer was not the correct one.' : 'You did not answer this exercise.') : 'This question has no right answer.'}</p>`;
-  else foot = '<p class="note">The exercise is closed. Your teacher will show the results.</p>';
-  return `<div class="card hl"><p class="ch">${esc(d.label.toLowerCase())} · choose one ${timer}</p>
-   <p class="mono small" style="margin:0 0 8px">module ${pad(d.moduleNo)} · ${esc(d.moduleTitle)}</p><h2 class="h2" style="font-size:24px;margin-bottom:16px">${esc(d.question)}</h2>${opts}${foot}
-   <p class="note">Your answer counts towards engagement. The class sees the results when the teacher shows them.</p></div>`;
-}
-
 export function pulseMarkup(d) {
   if (d.mine) return `<div class="card hl"><p class="ch">rate lesson ${d.lessonNo} <span class="r">@analyst</span></p><p class="status" style="font-size:16px"><span style="color:var(--accent)">${I.check}</span>Thank you. Your rating of ${d.mine.rating} is recorded.</p><p class="note">The rating is anonymous. The teacher sees only totals from 5 or more students, and ratings never affect grades.</p></div>`;
   const id = d.idPrefix || 'p';
@@ -86,8 +69,8 @@ function examMarkup() {
 
 function tilesMarkup(t, exam = true) {
   return tiles([
-    ['live exercises answered', t.answered, t.answeredSub],
-    ['live exercise score', t.score, t.scoreSub],
+    ['quiz questions answered', t.answered, t.answeredSub],
+    ['quiz score after lessons', t.score, t.scoreSub],
     ['practice accuracy', t.practice, t.practiceSub],
     ['modules studied', t.modules, t.modulesSub],
     ['projects passing', t.projects, t.projectsSub],
@@ -95,9 +78,12 @@ function tilesMarkup(t, exam = true) {
   ]);
 }
 
-function scoreChart(scores, groupAvg, labels) {
-  return chart({ type: 'line', labels, min: 0, max: 100, ticks: [0, 25, 50, 75, 100], fmt: 'pct', aria: 'Live exercise score by lesson compared with the group average.', series: [{ name: 'You', values: scores, color: '#3DDC97' }, { name: 'Group average', values: groupAvg, color: '#8B949E', dash: true }] });
+// Your score after each lesson against the group, and your score before it,
+// which shows what the lesson added (decision of 9 December 2026).
+function scoreChart(scores, before, groupAvg, labels) {
+  return chart({ type: 'line', labels, min: 0, max: 100, ticks: [0, 25, 50, 75, 100], fmt: 'pct', aria: 'Your quiz score before and after each lesson, compared with the group average after it.', series: [{ name: 'You after', values: scores, color: '#3DDC97' }, { name: 'You before', values: before, color: '#E3B341' }, { name: 'Group after', values: groupAvg, color: '#8B949E', dash: true }] });
 }
+const scoreLegend = '<div class="legend"><span><i></i>You after</span><span><i style="background:#E3B341"></i>You before</span><span><i class="ref"></i>Group after</span></div>';
 
 // ---------- shared data for a signed-in student ----------
 function studentData(ctx) {
@@ -137,7 +123,7 @@ function programmeBody(prog, info, lessons, interactive, ctx) {
     return `<div class="section"><div class="row" style="gap:6px 14px;margin-bottom:6px"><span class="mono" style="color:var(--accent);font-size:14px">part-${p.n}/</span><h3 class="h3" style="margin:0;font-size:21px">${esc(p.title)}</h3><span class="mono small">modules ${pad(p.from)}–${pad(p.to)}</span></div><p class="fg2" style="margin:0 0 12px;font-size:15px">${esc(p.text)}</p><div class="card" style="padding:4px 20px">${rows}</div></div>`;
   }).join('');
   const nextCard = next
-    ? `<div class="card hl" style="--b:420px;flex:999 1 420px"><p class="ch">${phase(next) === 'live' ? 'lesson running now' : phase(next) === 'today' ? 'today\'s lesson' : 'next lesson'} <span class="r">${esc(fmtDate(next.starts_at))}</span></p><h2 class="h2" style="font-size:24px">Lesson ${next.number} · ${esc(lessonTitle(prog.id, next))}</h2><p class="fg2" style="margin:0 0 16px">${next.room ? `On campus, in room ${esc(next.room)}. ` : ''}The warm-up quiz opens before the lecture starts. Keep Test your understanding open during the lesson.</p><div class="row"><a class="btn pri" href="/class">Test your understanding</a>${next.zoom_url ? `<a class="btn sec" href="${esc(next.zoom_url)}" rel="noopener">Zoom link</a>` : ''}</div></div>`
+    ? `<div class="card hl" style="--b:420px;flex:999 1 420px"><p class="ch">${phase(next) === 'live' ? 'lesson running now' : phase(next) === 'today' ? 'today\'s lesson' : 'next lesson'} <span class="r">${esc(fmtDate(next.starts_at))}</span></p><h2 class="h2" style="font-size:24px">Lesson ${next.number} · ${esc(lessonTitle(prog.id, next))}</h2><p class="fg2" style="margin:0 0 16px">${next.room ? `On campus, in room ${esc(next.room)}. ` : ''}The quiz before this lesson opens 3 days before it, and the quiz after it when it ends. Take both on Test your understanding.</p><div class="row"><a class="btn pri" href="/class">Test your understanding</a>${next.zoom_url ? `<a class="btn sec" href="${esc(next.zoom_url)}" rel="noopener">Zoom link</a>` : ''}</div></div>`
     : '<div class="card" style="--b:420px;flex:999 1 420px"><p class="ch">next lesson</p><p class="fg2" style="margin:0">Your teacher has not set the next lesson yet.</p></div>';
   // A weight set by the teacher wins; otherwise the weight from the syllabus.
   const weight = k => esc(setting(`weight_${k}`, '') || (prog.grade.find(x => x.key === k) || {}).weight || '[%]');
@@ -190,63 +176,88 @@ export function programmePage(ctx) {
 
 // ---------- Test your understanding ----------
 // Renamed from Learn in class on 9 December 2026: the page is named by what it
-// gives the student, a check of what they understood in each part of the lesson.
-// In a lesson of 2 modules each item's label starts with its module, for example
-// "Module 4 · After block 1" (decision of 31 October 2026).
-const itemModule = (item, lesson) => { const m = /^Module (\d+) · /.exec(item.label); return m ? Number(m[1]) : lesson.module; };
-const itemLabel = item => item.label.replace(/^Module \d+ · /, '');
-export function livePartial(ctx) {
-  const g = ctx.group;
-  const lesson = M.liveLesson(g.id);
-  if (!lesson) return { key: 'none', html: '<div class="card"><p class="ch">no lesson running</p><p class="fg2" style="margin:0">No lesson is running now. When your teacher starts a lesson, the exercises appear here.</p></div>' };
-  M.tick(lesson);
-  const items = M.itemsOf(lesson.id);
-  const item = items.find(i => i.state === 'open') || [...items].filter(i => i.state === 'shown' || i.state === 'closed').sort((a, b) => (b.opened_at || '').localeCompare(a.opened_at || ''))[0];
-  if (!item) return { key: `wait-${lesson.id}`, html: `<div class="card hl"><p class="ch">lesson ${lesson.number} is running</p><p class="fg2" style="margin:0">The first exercise opens when your teacher releases it. Keep this page open.</p></div>` };
-  const mine = ctx.db.get('SELECT choice FROM answers WHERE item_id = ? AND user_id = ?', item.id, ctx.user.id);
-  const counts = item.state === 'shown' ? M.answerCounts(item.id) : null;
-  const html = liveCardMarkup({ interactive: true, itemId: item.id, label: itemLabel(item), moduleNo: itemModule(item, lesson), moduleTitle: moduleTitle(g.programme, itemModule(item, lesson)), question: item.question, options: JSON.parse(item.options), picked: mine && mine.choice, state: item.state, closesAt: item.closes_at, correct: item.correct, counts });
-  return { key: `${item.id}-${item.state}-${mine ? mine.choice : ''}`, html };
+// gives the student. Since the same day each lesson has a quiz before it and a
+// quiz after it, taken at home, instead of exercises during the lesson, which
+// distracted students from the lecture.
+const QUIZ_INTRO = {
+  before: 'What do you already know about the topic of this lesson? Answer from what you know now; there is nothing to prepare.',
+  after: 'What did you learn and remember from this lesson? These questions are specific to what was taught.',
+};
+const quizHead = (kind, number) => `quiz ${kind} lesson ${number}`;
+
+// The form of an open quiz. With "example" set, it is a picture that cannot be sent.
+export function quizMarkup(d) {
+  const qs = d.items.map((it, i) => {
+    const opts = JSON.parse(it.options).map(([k, t]) => {
+      const on = d.mine[it.id] === k;
+      const input = d.example ? '' : `<input type="radio" name="q${it.id}" value="${esc(k)}"${on ? ' checked' : ''}>`;
+      return `<label class="opt"${d.example ? ` aria-pressed="${on}"` : ''}>${input}<span class="k">[${esc(k.toUpperCase())}]</span><span>${esc(t)}</span></label>`;
+    }).join('');
+    return `<fieldset class="qz"><legend><span class="mono small" style="display:block;margin:0 0 6px">question ${i + 1} of ${d.items.length} · ${esc(it.label.toLowerCase())}</span><b>${esc(it.question)}</b></legend>${opts}</fieldset>`;
+  }).join('');
+  const answered = d.items.filter(it => d.mine[it.id]).length;
+  const body = `<p class="ch">${quizHead(d.kind, d.lesson.number)} · ${d.items.length} questions <span class="r">closes ${esc(d.closesText)}</span></p>
+   <h2 class="h2" style="font-size:24px">${esc(d.title)}</h2><p class="fg2" style="margin:0 0 18px">${QUIZ_INTRO[d.kind]}</p>${qs}
+   <div class="row" style="justify-content:space-between;margin-top:6px"><span class="mono small">${answered} of ${d.items.length} answered</span><button type="${d.example ? 'button' : 'submit'}" class="btn pri"${d.example ? ' disabled' : ''}>Save my answers</button></div>
+   <p class="note">You can change your answers until the quiz closes. Then you see the right answers and your score. Taking the quizzes counts towards class engagement.</p>`;
+  return d.example ? `<div class="card hl">${body}</div>`
+    : `<form method="post" action="/class/quiz" class="card hl"><input type="hidden" name="lesson" value="${d.lesson.id}"><input type="hidden" name="kind" value="${d.kind}">${body}</form>`;
+}
+
+// A closed quiz: the student's answers against the right ones.
+function quizReview(d) {
+  const rows = d.items.map((it, i) => {
+    const opts = Object.fromEntries(JSON.parse(it.options));
+    const mine = d.mine[it.id];
+    const ok = mine && mine === it.correct;
+    return `<div class="li" style="align-items:flex-start"><span style="color:${ok ? 'var(--accent)' : 'var(--bad)'};flex:0 0 auto;margin-top:2px">${ok ? I.check : I.x}</span><div class="t"><b style="font-size:15px">${i + 1}. ${esc(it.question)}</b><span>${mine ? `Your answer: [${esc(mine.toUpperCase())}] ${esc(opts[mine] || '')}. ` : 'You did not answer. '}${ok ? '' : `The right answer: [${esc(it.correct.toUpperCase())}] ${esc(opts[it.correct] || '')}.`}</span></div></div>`;
+  }).join('');
+  const right = d.items.filter(it => d.mine[it.id] && d.mine[it.id] === it.correct).length;
+  return `<details class="card"><summary style="cursor:pointer;list-style:none"><p class="ch" style="margin:0">${quizHead(d.kind, d.lesson.number)} <span class="r">${right} of ${d.items.length} right · open to review</span></p></summary><div style="margin-top:12px">${rows}</div></details>`;
 }
 
 export function classPage(ctx) {
   if (!signedIn(ctx)) {
-    const sample = liveCardMarkup({ label: 'Exercise after block 2', moduleNo: 9, moduleTitle: moduleTitle('ase', 9), question: 'What does module 9 ask you to make visible for every model call?', options: [['a', 'Its price and its time.'], ['b', 'The source code of the model.'], ['c', 'The name of the person who wrote the prompt.'], ['d', 'The number of agents in the session.']], picked: 'a', state: 'open', timerText: '01:42' });
-    return `<div class="wrap page">${head('test --understanding', 'Test your understanding', 'In every lesson, in class or on Zoom, you test your understanding of what was just taught. Keep this page open beside the lecture. Before the lecture starts you answer a warm-up quiz on the last lesson, and after each 15-minute block you answer a short exercise. Right after, you see the class results and what to review.', ag('proctor'))}
-     ${steps([['Before the lecture', '@proctor opens a warm-up quiz on the last lesson.'], ['After each block', '@proctor opens a short exercise with a timer. You answer on your phone or laptop.'], ['See what you understood', 'Your teacher shows the answers of the class and discusses them, so you know what to review.'], ['After the lesson', 'You rate the lesson in about 20 seconds. Your rating is anonymous.']])}
-     <div class="cols section" style="align-items:flex-start"><div style="--b:420px;flex:999 1 420px">${exFrame('an exercise during a lesson', sample)}</div><div style="--b:340px">${exFrame('the lesson rating', pulseMarkup({ lessonNo: 8, moduleTitle: moduleTitle('ase', 8), sample: { r: 4, helped: ['Live exercises'], blocked: ['Too fast'] }, idPrefix: 'ex' }))}</div></div>
-     ${signStrip('Sign in to see your lesson calendar, answer the exercises and see your scores.', ['your lesson calendar and the Zoom link', 'the live exercise as soon as it opens', 'your answers and scores for each lesson, set against your group', 'the rating form for each lesson'])}</div>`;
+    const exItems = [
+      { id: 1, label: 'Module 11', question: 'What decides most of how well a coding agent works on your project?', options: JSON.stringify([['a', 'The size of the model.'], ['b', 'The context you give it.'], ['c', 'The speed of your computer.'], ['d', 'The programming language.']]) },
+      { id: 2, label: 'Module 11', question: 'What is a context file, such as CLAUDE.md, for?', options: JSON.stringify([['a', 'It stores the passwords of the project.'], ['b', 'It lists the bugs found so far.'], ['c', 'It briefs the agent on the project at the start of each session.'], ['d', 'It replaces the README.']]) },
+    ];
+    const sample = quizMarkup({ example: true, kind: 'before', lesson: { number: 7 }, title: `Lesson 7 · ${moduleTitle('ase', 11)}`, items: exItems, mine: { 1: 'b' }, closesText: 'Tue, 10:00' });
+    return `<div class="wrap page">${head('test --understanding', 'Test your understanding', 'Each lesson has 2 short quizzes that you take on your own time, not during the lecture. The quiz before the lesson asks 3 general questions on what you already know. The quiz after the lesson asks 10 specific questions on what you learned and remembered. Comparing the two shows you, and your teacher, what the lesson gave you.', ag('proctor'))}
+     ${steps([['Before the lesson', 'The quiz opens 3 days before the lesson and closes when it starts. It asks 3 general questions on the topic.'], ['During the lesson', 'You listen and take part. Nothing on the site needs your attention.'], ['After the lesson', 'The quiz opens when the lesson ends and stays open for 3 days. It asks 10 specific questions on what was taught.'], ['See what you learned', 'When a quiz closes, you see the right answers and your score, before and after, against the average of your group.']])}
+     <div class="cols section" style="align-items:flex-start"><div style="--b:420px;flex:999 1 420px">${exFrame('a quiz before a lesson', sample)}</div><div style="--b:340px">${exFrame('the lesson rating', pulseMarkup({ lessonNo: 8, moduleTitle: moduleTitle('ase', 8), sample: { r: 4, helped: ['Quizzes'], blocked: ['Too fast'] }, idPrefix: 'ex' }))}</div></div>
+     ${signStrip('Sign in to take the quizzes of your lessons and see your scores.', ['the quizzes of your lessons as soon as they open', 'the right answers when a quiz closes', 'your score before and after each lesson, set against your group', 'the rating form for each lesson'])}</div>`;
   }
   const d = studentData(ctx);
-  const lesson = M.liveLesson(d.g.id);
-  const partial = livePartial(ctx);
-  const next = lesson || M.nextLesson(d.g.id);
-  let plan = '';
-  if (lesson) {
-    const items = M.itemsOf(lesson.id);
-    const mineIds = new Set(ctx.db.all('SELECT item_id FROM answers WHERE user_id = ? AND item_id IN (SELECT id FROM items WHERE lesson_id = ?)', ctx.user.id, lesson.id).map(r => r.item_id));
-    plan = `<div class="card"><p class="ch">lesson ${lesson.number}${lesson.room ? ` · room ${esc(lesson.room)}` : ''} <span class="r">${esc(fmtDate(lesson.starts_at))}</span></p>${items.map(x => {
-      const st = x.state === 'open' ? '<span class="chip solid">open now</span>' : mineIds.has(x.id) ? stat('ok', 'answered') : x.state === 'ready' ? '<span class="chip none">not yet</span>' : stat('none', 'not answered');
-      return `<div class="li"><span class="t"><b style="font-size:15px;font-weight:600">${esc(x.label)}</b></span>${st}</div>`;
-    }).join('')}${lesson.zoom_url ? `<a class="btn sec wide" href="${esc(lesson.zoom_url)}" rel="noopener" style="margin-top:12px">Zoom link</a>` : ''}</div>`;
-  } else if (next) {
-    plan = `<div class="card"><p class="ch">next lesson <span class="r">${esc(fmtDate(next.starts_at))}</span></p><p style="margin:0 0 10px;font-weight:700">Lesson ${next.number} · ${esc(lessonTitle(d.g.programme, next))}</p>${next.room ? `<p class="fg2" style="margin:0 0 10px">Room ${esc(next.room)}</p>` : ''}${next.zoom_url ? `<a class="btn sec wide" href="${esc(next.zoom_url)}" rel="noopener">Zoom link</a>` : ''}</div>`;
+  const open = Q.openQuizzes(d.g.id);
+  const fmtMs = ms => `${dayLabel(new Date(ms).toISOString())}, ${timeLabel(new Date(ms).toISOString())}`;
+  const forms = open.map(o => quizMarkup({ kind: o.kind, lesson: o.lesson, title: `Lesson ${o.lesson.number} · ${lessonTitle(d.g.programme, o.lesson)}`, items: o.items, mine: Q.myQuizAnswers(ctx.user.id, o.lesson.id, o.kind), closesText: fmtMs(o.closes) })).join('');
+  const nq = Q.nextQuiz(d.g.id);
+  const none = `<div class="card"><p class="ch">no quiz is open now</p><p class="fg2" style="margin:0">${nq ? `The ${quizHead(nq.kind, nq.lesson.number)} opens on ${esc(fmtMs(nq.opens))}.` : 'No quiz is planned yet.'}</p></div>`;
+  // The closed quizzes of the last 2 lessons that had any, newest first.
+  const closed = [];
+  for (const l of [...d.matrix.lessons].reverse()) {
+    for (const kind of ['after', 'before']) if (l.kinds[kind].n) closed.push({ lesson: l, kind, items: Q.quizItems(l.id, kind), mine: Q.myQuizAnswers(ctx.user.id, l.id, kind) });
+    if (closed.length >= 3) break;
   }
+  const next = M.liveLesson(d.g.id) || M.nextLesson(d.g.id);
+  const plan = next ? `<div class="card"><p class="ch">next lesson <span class="r">${esc(fmtDate(next.starts_at))}</span></p><p style="margin:0 0 10px;font-weight:700">Lesson ${next.number} · ${esc(lessonTitle(d.g.programme, next))}</p>${next.room ? `<p class="fg2" style="margin:0 0 10px">Room ${esc(next.room)}</p>` : ''}${next.zoom_url ? `<a class="btn sec wide" href="${esc(next.zoom_url)}" rel="noopener">Zoom link</a>` : ''}</div>` : '';
   const studyMod = next ? next.module : null;
   const rate = M.lessonToRate(ctx.user);
   const survey = M.openSurvey(d.g.id);
   const surveyCard = survey && !M.mySurveyAnswer(ctx.user, survey.id) ? `<div class="section">${surveyMarkup(survey)}</div>` : '';
+  const pctOr = v => (v == null ? '–' : `${v}%`);
   const rows = d.matrix.lessons.map((l, i) => {
-    const c = d.live.cells[i];
     const mine = l.state === 'ended' ? M.myLessonRating(ctx.user.id, l.id) : null;
-    return `<tr><td class="m">${l.number}</td><td>${esc(lessonTitle(d.g.programme, l))}</td><td>${squares(c.answered, l.opened)}</td><td class="m">${d.live.scores[i] == null ? '–' : d.live.scores[i] + '%'}</td><td class="m">${d.avgs[i].score == null ? '–' : d.avgs[i].score + '%'}</td><td class="m">${mine ? mine.rating + ' / 5' : l.state === 'ended' ? 'not rated' : '–'}</td></tr>`;
+    const c = d.live.cells[i];
+    return `<tr><td class="m">${l.number}</td><td>${esc(lessonTitle(d.g.programme, l))}</td><td>${squares(c.answered, l.opened)}</td><td class="m">${l.kinds.before.n ? pctOr(d.live.beforeScores[i]) : '–'}</td><td class="m">${l.kinds.after.n ? pctOr(d.live.scores[i]) : '–'}</td><td class="m">${pctOr(d.avgs[i].score)}</td><td class="m">${mine ? mine.rating + ' / 5' : l.state === 'ended' ? 'not rated' : '–'}</td></tr>`;
   }).join('');
-  return `<div class="wrap page">${head('test --understanding', 'Test your understanding', lesson ? `Lesson ${lesson.number} is running now. Keep this page open beside the lecture and test your understanding with each exercise as it opens.` : 'When a lesson runs, its warm-up quiz and exercises appear on this page, so you can test your understanding as the lesson goes. Keep it open beside the lecture.', (lesson ? '<span class="chip solid">live</span>' : '') + ag('proctor'))}
-   <div class="cols" style="align-items:flex-start"><div style="--b:520px;flex:999 1 520px"><div data-live="/class/live" data-key="${esc(partial.key)}">${partial.html}</div></div>
+  return `<div class="wrap page">${head('test --understanding', 'Test your understanding', open.length ? 'A quiz is open now. Take it on your own time, before it closes.' : 'Each lesson has a quiz before it, on what you already know, and a quiz after it, on what you learned. They open and close by the calendar.', ag('proctor'))}
+   <div class="cols" style="align-items:flex-start"><div class="stack" style="--b:520px;flex:999 1 520px">${forms || none}${closed.map(quizReview).join('')}</div>
    <div class="stack" style="flex:1 1 300px">${plan}${studyMod && moduleContent(d.g.programme, studyMod) ? `<div class="card flat"><p class="ch">study this module</p><p style="margin:0 0 12px;font-weight:700">${esc(moduleTitle(d.g.programme, studyMod))}</p><a class="btn out" href="/study/${studyMod}">open the study page</a></div>` : ''}</div></div>
    ${surveyCard}
    ${rate ? `<div class="section">${pulseMarkup({ lessonId: rate.lesson.id, lessonNo: rate.lesson.number, moduleTitle: lessonTitle(d.g.programme, rate.lesson), mine: rate.mine })}</div>` : ''}
-   ${d.matrix.lessons.length ? `<div class="section"><div class="sechead"><h2 class="h2">Your lessons</h2></div><div class="card" style="padding:6px 0"><div class="scroll"><table class="tbl"><thead><tr><th>lesson</th><th>module</th><th>answered</th><th>your score</th><th>group average</th><th>your rating</th></tr></thead><tbody>${rows}</tbody></table></div></div></div>` : ''}
+   ${d.matrix.lessons.length ? `<div class="section"><div class="sechead"><h2 class="h2">Your lessons</h2><p class="small">Scores appear when a quiz closes.</p></div><div class="card" style="padding:6px 0"><div class="scroll"><table class="tbl"><thead><tr><th>lesson</th><th>module</th><th>answered</th><th>before</th><th>after</th><th>group after</th><th>your rating</th></tr></thead><tbody>${rows}</tbody></table></div></div></div>` : ''}
    </div>`;
 }
 
@@ -361,14 +372,14 @@ export function noExamPage(ctx) {
   return `<div class="wrap page" style="max-width:820px">${head('exam --status', 'No final exam', 'Your program has no final exam. Your grade comes from your class engagement and your 2 projects, as My program describes.')}<a class="btn sec" href="${home}">Open My program</a></div>`;
 }
 const SAMPLE_READY = [
-  { state: 'ok', title: 'Study the modules taught so far', text: '8 of 8 studied' }, { state: 'ok', title: 'Answer at least 80% of live exercises', text: '95% answered' },
+  { state: 'ok', title: 'Study the modules taught so far', text: '8 of 8 studied' }, { state: 'ok', title: 'Answer at least 80% of the lesson quizzes', text: '95% answered' },
   { state: 'warn', title: 'Reach 70% in practice for each part', text: 'part 1: 82%, part 2: 64%' }, { state: 'bad', title: 'Individual project passes every check', text: '1 check failed' },
   { state: 'none', title: 'Tribunal submitted and passes every check', text: 'not submitted' }, { state: 'ok', title: 'Take at least 1 practice exam', text: '1 taken, score 72%' }];
 
 export function examPage(ctx) {
   if (!signedIn(ctx)) {
     return `<div class="wrap page">${head('exam --status', 'Exam finale', `Your program ends with a final exam. Before it, ${agS('examiner')} shows how ready you are, condition by condition, and runs practice exams on the modules taught so far.`, ag('examiner'))}
-     ${steps([['Follow your readiness', '@examiner checks your modules, live answers, practice results and projects against the conditions for the exam.'], ['Practice', 'Practice exams of about 20 questions show where you are weak. They never count towards the grade.'], ['Sit the exam', 'Part A has closed questions. In part B you direct an agent on a small task and submit the session record.'], ['Your teacher grades', '@examiner marks the closed questions. Your teacher reviews every exam and sets the mark.']])}
+     ${steps([['Follow your readiness', '@examiner checks your modules, quiz answers, practice results and projects against the conditions for the exam.'], ['Practice', 'Practice exams of about 20 questions show where you are weak. They never count towards the grade.'], ['Sit the exam', 'Part A has closed questions. In part B you direct an agent on a small task and submit the session record.'], ['Your teacher grades', '@examiner marks the closed questions. Your teacher reviews every exam and sets the mark.']])}
      <div class="cols section" style="align-items:flex-start"><div style="--b:440px;flex:999 1 440px">${exFrame('readiness for the exam', readyMarkup(SAMPLE_READY))}</div><div style="--b:320px">${examMarkup()}</div></div>
      ${signStrip('Sign in to see your readiness and take practice exams.', ['your readiness for the exam, condition by condition', 'practice exams on the modules taught so far', 'the date, format and rules of your exam'])}</div>`;
   }
@@ -384,12 +395,12 @@ export function examPage(ctx) {
 // ---------- My progress ----------
 export function progressPage(ctx) {
   if (!signedIn(ctx)) {
-    const ME = [80, 80, 100, 60, 80, 40, 80, 100], GRP = [78, 74, 81, 69, 72, 66, 75, 79];
-    const ex = tilesMarkup({ answered: '38<small> of 40</small>', answeredSub: '95% · group average 85%', score: '78%', scoreSub: 'group average 74%', practice: '75%', practiceSub: 'part 1: 82% · part 2: 64%', modules: '8<small> of 19</small>', modulesSub: 'module 9 in progress', projects: '0<small> of 2</small>', projectsSub: 'individual: 1 failed · tribunal: not yet', ready: '3<small> of 6</small>' }, hasExam('ase'))
-      + `<div class="card" style="margin-top:16px"><p class="ch">live exercise score by lesson <span class="r">you and your group</span></p><div class="legend"><span><i></i>You</span><span><i class="ref"></i>Group average</span></div>${scoreChart(ME, GRP, ME.map((_, i) => 'L' + (i + 1)))}</div>`;
+    const ME = [80, 70, 90, 60, 80, 50, 80, 90], BEF = [33, 33, 67, 0, 33, 33, 67, 33], GRP = [72, 68, 77, 61, 70, 58, 71, 75];
+    const ex = tilesMarkup({ answered: '99<small> of 104</small>', answeredSub: '95% · group average 85%', score: '75%', scoreSub: 'before lessons 37% · group average 69%', practice: '75%', practiceSub: 'part 1: 82% · part 2: 64%', modules: '8<small> of 19</small>', modulesSub: 'module 9 in progress', projects: '0<small> of 2</small>', projectsSub: 'individual: 1 failed · tribunal: not yet', ready: '3<small> of 6</small>' }, hasExam('ase'))
+      + `<div class="card" style="margin-top:16px"><p class="ch">quiz score by lesson <span class="r">before and after, you and your group</span></p>${scoreLegend}${scoreChart(ME, BEF, GRP, ME.map((_, i) => 'L' + (i + 1)))}</div>`;
     return `<div class="wrap page">${head('progress --me', 'My progress', 'This page shows how you are doing in your program, set against the average of your group. Only you see your own figures.', ag('analyst'))}
      ${exFrame('the progress of a student', ex)}
-     <div class="cols section"><div class="card" style="--b:300px"><p class="ch">what the page shows</p><div class="ticks" style="margin:0">${['your answers and scores in each lesson', 'the modules you have studied and your practice results', 'the checks of your projects', 'your readiness for the exam', 'messages from your agents on what to do next'].map(t => `<p>${I.check}<span>${t}</span></p>`).join('')}</div></div>
+     <div class="cols section"><div class="card" style="--b:300px"><p class="ch">what the page shows</p><div class="ticks" style="margin:0">${['your quiz scores before and after each lesson', 'the modules you have studied and your practice results', 'the checks of your projects', 'your readiness for the exam', 'messages from your agents on what to do next'].map(t => `<p>${I.check}<span>${t}</span></p>`).join('')}</div></div>
      <div class="card" style="--b:300px"><p class="ch">your ratings</p><h3 class="h3">Your ratings stay anonymous</h3><p class="fg2" style="margin:0;font-size:15px">You see your own lesson ratings beside the group average. Your teacher sees ratings only as totals from 5 or more students, and ratings never affect grades.</p></div></div>
      ${signStrip('Sign in to see your own progress.', [`your figures for every lesson, module and project${hasExam('ase') ? ' and practice exam' : ''}`, 'your figures set against the average of your group', 'suggestions from @tutor, @reviewer and @examiner'])}</div>`;
   }
@@ -405,7 +416,7 @@ export function progressPage(ctx) {
   const passing = [own, trib].filter(s => s === 'passed').length;
   const tilesHtml = tilesMarkup({
     answered: `${d.live.answered}<small> of ${d.live.opened}</small>`, answeredSub: d.live.eng == null ? 'no lessons held yet' : `${d.live.eng}%${groupEng == null ? '' : ` · group average ${Math.round(groupEng)}%`}`,
-    score: d.live.score == null ? '–' : `${d.live.score}%`, scoreSub: groupScore == null ? '' : `group average ${Math.round(groupScore)}%`,
+    score: d.live.score == null ? '–' : `${d.live.score}%`, scoreSub: [d.live.beforeScore == null ? '' : `before lessons ${d.live.beforeScore}%`, groupScore == null ? '' : `group average ${Math.round(groupScore)}%`].filter(Boolean).join(' · '),
     practice: prAcc == null ? '–' : `${Math.round(prAcc)}%`, practiceSub: Object.entries(pa).map(([k, v]) => `part ${k}: ${v}%`).join(' · '),
     modules: `${studied}<small> of ${d.prog.modules.length}</small>`, modulesSub: `${withContent.length} with study pages so far`,
     projects: `${passing}<small> of 2</small>`, projectsSub: `individual: ${own === 'none' ? 'not yet' : own} · tribunal: ${trib === 'none' ? 'not yet' : trib}`,
@@ -418,8 +429,10 @@ export function progressPage(ctx) {
   if (d.projs.own.last && d.projs.own.last.failed) msgs.push(['reviewer', `Your individual project has ${d.projs.own.last.failed} failed check${d.projs.own.last.failed > 1 ? 's' : ''}. Fix ${d.projs.own.last.failed > 1 ? 'them' : 'it'} and run the check again.`]);
   if (own === 'none') msgs.push(['reviewer', 'You have not submitted your individual project yet.']);
   if (hasExam(d.g.programme)) msgs.push(['examiner', `You meet ${d.ready.met} of ${d.ready.conds.length} exam conditions.`]);
-  const liveL = M.liveLesson(d.g.id);
-  if (liveL) msgs.push(['proctor', `Lesson ${liveL.number} is running now. Open Test your understanding.`]);
+  for (const o of Q.openQuizzes(d.g.id)) {
+    const done = Object.keys(Q.myQuizAnswers(ctx.user.id, o.lesson.id, o.kind)).length;
+    if (done < o.items.length) msgs.push(['proctor', `The quiz ${o.kind} lesson ${o.lesson.number} is open until ${dayLabel(new Date(o.closes).toISOString())}, ${timeLabel(new Date(o.closes).toISOString())}. You have answered ${done} of ${o.items.length} questions.`]);
+  }
   const toRate = M.lessonToRate(ctx.user);
   if (toRate && !toRate.mine) msgs.push(['analyst', `You have not rated lesson ${toRate.lesson.number} yet. It takes a few seconds and stays anonymous.`]);
   const mods = d.prog.modules.map(m => {
@@ -433,11 +446,11 @@ export function progressPage(ctx) {
   const rates = rated.map(r => { const mine = M.myLessonRating(ctx.user.id, r.id); return `<tr><td class="m">${r.number}</td><td>${esc(lessonTitle(d.g.programme, r))}</td><td class="m">${mine ? mine.rating + ' / 5' : '<a href="/class">rate now</a>'}</td><td class="m">${r.n >= M.MIN_GROUP ? r.avg.toFixed(1) + ' / 5' : 'fewer than 5 ratings'}</td></tr>`; }).join('');
   return `<div class="wrap page">${head('progress --me', 'My progress', `${esc(info.who)} · ${esc(d.prog.title)} · ${esc(info.instS)} · group ${esc(info.group)}`, ag('analyst'))}
    ${tilesHtml}
-   <div class="cols section" style="align-items:flex-start"><div class="card" style="--b:520px;flex:999 1 520px"><p class="ch">live exercise score by lesson <span class="r">you and your group</span></p>
-   ${labels.length ? `<div class="legend"><span><i></i>You</span><span><i class="ref"></i>Group average</span></div>${scoreChart(d.live.scores, d.avgs.map(a => a.score), labels)}<details class="data"><summary>show as a table</summary><div class="scroll"><table class="tbl"><thead><tr><th>lesson</th><th>you</th><th>group average</th></tr></thead><tbody>${d.matrix.lessons.map((l, i) => `<tr><td class="m">${l.number}</td><td class="m">${d.live.scores[i] == null ? '–' : d.live.scores[i] + '%'}</td><td class="m">${d.avgs[i].score == null ? '–' : d.avgs[i].score + '%'}</td></tr>`).join('')}</tbody></table></div></details>` : '<p class="fg2" style="margin:0">The chart appears after the first lesson.</p>'}</div>
+   <div class="cols section" style="align-items:flex-start"><div class="card" style="--b:520px;flex:999 1 520px"><p class="ch">quiz score by lesson <span class="r">before and after, you and your group</span></p>
+   ${labels.length ? `${scoreLegend}${scoreChart(d.live.scores, d.live.beforeScores, d.avgs.map(a => a.score), labels)}<details class="data"><summary>show as a table</summary><div class="scroll"><table class="tbl"><thead><tr><th>lesson</th><th>you before</th><th>you after</th><th>group after</th></tr></thead><tbody>${d.matrix.lessons.map((l, i) => `<tr><td class="m">${l.number}</td><td class="m">${d.live.beforeScores[i] == null ? '–' : d.live.beforeScores[i] + '%'}</td><td class="m">${d.live.scores[i] == null ? '–' : d.live.scores[i] + '%'}</td><td class="m">${d.avgs[i].score == null ? '–' : d.avgs[i].score + '%'}</td></tr>`).join('')}</tbody></table></div></details>` : '<p class="fg2" style="margin:0">The chart appears when the first quiz closes.</p>'}</div>
    <div class="card" style="flex:1 1 320px"><p class="ch">from your agents</p><div class="log">${msgs.map(x => `<div class="l"><span class="a">@${x[0]}</span><span class="x">${esc(x[1])}</span></div>`).join('')}</div></div></div>
    <div class="cols section" style="align-items:flex-start"><div class="card" style="--b:360px"><p class="ch">modules <span class="r">${d.prog.modules.length}</span></p><div class="mods">${mods}</div><div class="heatkey"><span><i style="background:var(--accent)"></i>studied</span><span><i style="border:2px solid var(--accent);box-sizing:border-box"></i>in progress</span><span><i style="border:1px solid var(--line);box-sizing:border-box"></i>not started</span></div></div>
-   <div class="card" style="--b:360px"><p class="ch">live exercises answered <span class="r">per lesson</span></p>${less || '<p class="fg2" style="margin:0">No lessons held yet.</p>'}</div></div>
+   <div class="card" style="--b:360px"><p class="ch">quiz questions answered <span class="r">per lesson</span></p>${less || '<p class="fg2" style="margin:0">No quiz has closed yet.</p>'}</div></div>
    ${rated.length ? `<div class="section card"><p class="ch">your lesson ratings <span class="r">visible only to you</span></p><p class="fg2" style="margin:0 0 12px;font-size:15px">Your ratings stay anonymous to the teacher. Here you can compare them with the average of your group, which appears once 5 students have rated a lesson.</p><div class="scroll"><table class="tbl" style="min-width:560px"><thead><tr><th>lesson</th><th>module</th><th>your rating</th><th>group average</th></tr></thead><tbody>${rates}</tbody></table></div></div>` : ''}
    </div>`;
 }

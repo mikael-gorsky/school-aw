@@ -3,17 +3,18 @@
 // enters under the demo login is gone the next day (decision of 31 October 2026).
 // The sample data is made from a fixed seed, so the demo looks the same each day.
 import { all, get, run, now, tx, voterKey, setting, setSetting, log, lastInitial } from './db.js';
-import { programme, lessonItems, moduleContent, modulesWithContent } from './content.js';
+import { programme, moduleContent, modulesWithContent } from './content.js';
+import { quizItemsFor, quizState, KINDS, SIZE } from './quiz.js';
 import { DIMENSIONS } from './model.js';
 import { israelDay, israelToIso } from './schedule.js';
 
 const DEMO = { institution: 'Demo', code: 'demo', programme: 'ase' };
 const SAMPLES = 33;
 const DEMO_LESSONS = [[1], [2, 3], [4, 6], [5, 7], [8, 9], [10], [11], [12, 13], [14, 15], [16, 17], [18, 19]].map((modules, i) => ({ n: i + 1, modules }));
-const HELPED = ['Live exercises', 'Examples', 'Slides', 'Pace', 'Questions and answers'];
+const HELPED = ['Quizzes', 'Examples', 'Slides', 'Pace', 'Questions and answers'];
 const BLOCKED = ['Too fast', 'Too slow', 'Unclear slides', 'Sound or video', 'Too much at once'];
 const COMMENTS = [
-  'The live exercises kept me awake and showed me what I had missed.',
+  'The quiz after the lesson showed me what I had missed.',
   'Too much material in the last block. I could not follow the pace.',
   'The examples from real projects helped most.',
   'Please share the slides before the lesson.',
@@ -24,7 +25,7 @@ const COMMENTS = [
   'More time for questions at the end, please.',
   'Clear explanation of the context file.',
   'Too many new terms in one lesson.',
-  'The warm-up quiz is a good way to start.',
+  'The quiz before the lesson is a good way to start.',
 ];
 
 function rng(seed) {
@@ -35,18 +36,13 @@ export function demoGroup() {
   return get('SELECT * FROM groups WHERE is_demo = 1 LIMIT 1');
 }
 
-// Generic items for lessons whose module has no exercises in the content yet.
-function itemsForLesson(modules) {
-  return modules.flatMap(n => itemsFor(n).map(it => (modules.length > 1 ? { ...it, label: `Module ${n} · ${it.label}` } : it)));
-}
-function itemsFor(moduleNo) {
-  const real = lessonItems(DEMO.programme, moduleNo);
+// The quiz of a demo lesson, with sample questions for a module whose question
+// bank is not written yet.
+function quizFor(modules, kind) {
+  const real = quizItemsFor(DEMO.programme, modules, kind);
   if (real.length) return real;
   const opts = [['a', 'The answer the lesson gave.'], ['b', 'A common mistake.'], ['c', 'A second common mistake.'], ['d', 'An answer outside the lesson.']];
-  return [
-    { label: 'Warm-up quiz', question: `Sample warm-up question on module ${moduleNo - 1}.`, options: opts, correct: 'a' },
-    ...[1, 2, 3, 4].map(b => ({ label: `After block ${b}`, question: `Sample question after block ${b} of module ${moduleNo}.`, options: opts, correct: 'a' })),
-  ];
+  return Array.from({ length: SIZE[kind] }, (_, i) => ({ kind, label: `Module ${modules[0]}`, question: `Sample question ${i + 1} ${kind} the lesson on module ${modules[0]}.`, options: opts, correct: 'a' }));
 }
 
 function clear() {
@@ -88,44 +84,50 @@ function build() {
   }
 
   // The demo groups its modules into 11 lessons, as a teacher might in a
-  // semester. The first 5 are over, lesson 6 is running, and the rest are planned.
+  // semester. Lessons are weekly, except that the last lesson held was 2 days
+  // ago and the next one is in 2 days, so that the demo has an open quiz of
+  // each kind to try: after the last lesson and before the next one
+  // (decision of 9 December 2026).
   const prog = programme(DEMO.programme);
   const plan = DEMO_LESSONS.filter(l => l.modules.every(n => prog.modules.some(m => m.n === n)));
   const LIVE = Math.ceil(plan.length / 2);
   const nowMs = Date.now();
   const lessons = [];
   for (const pl of plan) {
-    const starts = new Date(nowMs + (pl.n - LIVE) * 7 * 864e5 - 30 * 60000);
-    starts.setUTCMinutes(0, 0, 0);
-    const state = pl.n < LIVE ? 'ended' : pl.n === LIVE ? 'live' : 'planned';
-    // The calendar shows each lesson on its day at 10:00–13:00 Israel time, like
-    // a real class; the exercises keep their times around the reset, so that
-    // the demo lesson runs at any hour (decision of 1 November 2026).
-    const day = israelDay(starts);
+    const offset = pl.n < LIVE ? -2 - (LIVE - 1 - pl.n) * 7 : 2 + (pl.n - LIVE) * 7;
+    const day = israelDay(new Date(nowMs + offset * 864e5));
+    const state = pl.n < LIVE ? 'ended' : 'planned';
     run('INSERT INTO lessons(group_id, number, module, modules, starts_at, ends_at, state) VALUES(?, ?, ?, ?, ?, ?, ?)', g.id, pl.n, pl.modules[0], JSON.stringify(pl.modules), israelToIso(day, '10:00'), israelToIso(day, '13:00'), state);
     const l = get('SELECT * FROM lessons WHERE group_id = ? AND number = ?', g.id, pl.n);
     l.modules_list = pl.modules;
-    itemsForLesson(pl.modules).forEach((it, i) => {
-      const done = state === 'ended' || (state === 'live' && i < 2);
-      const at = new Date(starts.getTime() + (i * 15 + 5) * 60000).toISOString();
-      const closes = state === 'live' ? new Date(nowMs - (2 - i) * 300000).toISOString() : new Date(Date.parse(at) + 120000).toISOString();
-      run('INSERT INTO items(lesson_id, seq, label, question, options, correct, state, opened_at, closes_at) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)',
-        l.id, i + 1, it.label, it.question, JSON.stringify(it.options), it.correct, done ? 'shown' : 'ready', done ? at : null, done ? closes : null);
-    });
+    let seq = 0;
+    for (const kind of KINDS) {
+      for (const it of quizFor(pl.modules, kind)) {
+        run('INSERT INTO items(lesson_id, seq, label, question, options, correct, kind) VALUES(?, ?, ?, ?, ?, ?, ?)',
+          l.id, ++seq, it.label, it.question, JSON.stringify(it.options), it.correct, kind);
+      }
+    }
     lessons.push(l);
   }
 
-  // Answers to the live exercises.
-  for (const l of lessons.filter(x => x.state !== 'planned')) {
-    const items = all("SELECT * FROM items WHERE lesson_id = ? AND state != 'ready'", l.id);
-    for (const it of items) {
-      const opts = JSON.parse(it.options);
+  // Answers to the quizzes that are open or closed. The demo login has taken
+  // every closed quiz and leaves the open ones for the visitor to try.
+  for (const l of lessons) {
+    for (const kind of KINDS) {
+      const st = quizState(l, kind, nowMs);
+      if (st === 'coming') continue;
+      const items = all('SELECT * FROM items WHERE lesson_id = ? AND kind = ?', l.id, kind);
       for (const p of people) {
+        if (p.id === demo.id && st === 'open') continue;
         const prob = Math.max(0.15, p.p - p.fade * (l.number - 1));
         if (r() > prob) continue;
-        const right = it.correct && r() < p.q;
-        const choice = right ? it.correct : pick(opts.filter(o => o[0] !== it.correct))[0];
-        run('INSERT INTO answers(item_id, user_id, choice, at) VALUES(?, ?, ?, ?)', it.id, p.id, choice, it.opened_at);
+        // Before a lesson students know less than after it.
+        const q = kind === 'before' ? p.q * 0.55 : p.q;
+        for (const it of items) {
+          const opts = JSON.parse(it.options);
+          const choice = r() < q ? it.correct : pick(opts.filter(o => o[0] !== it.correct))[0];
+          run('INSERT INTO answers(item_id, user_id, choice, at) VALUES(?, ?, ?, ?)', it.id, p.id, choice, t0);
+        }
       }
     }
   }
@@ -219,7 +221,9 @@ export function resetDemo() {
 }
 
 export function ensureDemo() {
-  if (!demoGroup()) resetDemo();
+  // A demo built before 9 December 2026 has live exercises instead of quizzes.
+  const g = demoGroup();
+  if (!g || get('SELECT 1 FROM items i JOIN lessons l ON l.id = i.lesson_id WHERE l.group_id = ? AND i.kind IS NULL LIMIT 1', g.id)) resetDemo();
   // The site was renamed The Agentic Work on 28 November 2026; the demo group
   // kept its old institution name until then.
   run('UPDATE groups SET institution = ? WHERE is_demo = 1 AND institution != ?', DEMO.institution, DEMO.institution);

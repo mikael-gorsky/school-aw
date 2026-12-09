@@ -15,9 +15,9 @@ export const AGENTS = [
   { id: 'registrar', role: 'Access', where: 'Registration and sign-in',
     does: 'Checks each registration against the list of permitted addresses that the teacher keeps, and places each student in the right institution and group.',
     never: 'It never adds an address to the list. The teacher does that.' },
-  { id: 'proctor', role: 'Live lessons', where: 'Test your understanding',
-    does: 'Opens the warm-up quiz before the lecture, releases each exercise when the teacher says, times it, records the answers and shows the class results.',
-    never: 'It never releases an exercise without the teacher.' },
+  { id: 'proctor', role: 'Lesson quizzes', where: 'Test your understanding',
+    does: 'Opens the quiz before each lesson 3 days ahead and the quiz after it when the lesson ends, closes each one 3 days later, records the answers and shows the right answers when a quiz closes.',
+    never: 'It never writes or changes a quiz question. The teacher does that.' },
   { id: 'tutor', role: 'Self-study', where: 'Study alone',
     does: 'Guides students through study pages and practice exercises, answers questions about the course rules, the lessons and the site, and suggests what to review.',
     never: 'It never writes project code for a student and never sees grades.' },
@@ -35,9 +35,9 @@ export const AGENTS = [
 const signed = ctx => ctx.role === 'student' || ctx.role === 'demo';
 
 export function home(ctx) {
-  const log = [['proctor', 'opened the warm-up quiz for the lesson'], ['proctor', 'released the exercise after block 2'], ['tutor', 'answered 12 questions about the last module'], ['reviewer', 'checked 6 repositories and explained 9 failed checks'], ['analyst', 'sent the weekly satisfaction report'], ['steward', 'prepared the teacher’s daily brief']];
+  const log = [['proctor', 'opened the quiz before lesson 8'], ['proctor', 'closed the quiz after lesson 7, 29 of 34 took it'], ['tutor', 'answered 12 questions about the last module'], ['reviewer', 'checked 6 repositories and explained 9 failed checks'], ['analyst', 'sent the weekly satisfaction report'], ['steward', 'prepared the teacher’s daily brief']];
   const comp = [
-    ['class', 'klass', 'Test your understanding', 'In class or on Zoom, you test your understanding as the lesson goes: a warm-up quiz before the lecture and a short exercise after each 15-minute block, with the class results right after.', 'proctor'],
+    ['class', 'klass', 'Test your understanding', 'A short quiz before each lesson shows what you already know, and a quiz after it shows what you learned and remembered. You take both on your own time.', 'proctor'],
     ['study', 'study', 'Study alone', 'Each module has a study page and practice exercises, and a tutor answers your questions about the course and the site.', 'tutor'],
     ['projects', 'projects', 'Submit projects', 'You link the public repository of each project. The reviewer checks its structure and history and explains every failed check.', 'reviewer'],
     ['exam', 'exam', 'Exam finale', 'You follow your readiness for the final exam, take practice exams, and then sit the exam itself.', 'examiner'],
@@ -49,7 +49,7 @@ export function home(ctx) {
   return `<section class="hero"><div class="wrap in"><div class="txt">
    <p class="eyebrow"><span class="p">$</span> whoami</p>
    <h1 class="display">The Agentic Work</h1>
-   <p class="lede">This is where you work on your course, during lessons and between them. Your teacher teaches every lesson and sets every grade. A team of named agents runs the exercises, checks your projects, answers your questions and shows you your progress.</p>
+   <p class="lede">This is where you work on your course, before and after each lesson. Your teacher teaches every lesson and sets every grade. A team of named agents runs the exercises, checks your projects, answers your questions and shows you your progress.</p>
    <div class="row" style="margin-top:28px">${cta}</div>
    ${ctx.role === 'visitor' ? '<p class="small" style="margin-top:14px">First time here? Register with the email address you gave your course organizer. <a href="/class">See how a lesson runs</a>.</p>' : ''}
    </div><div class="term"><div class="top"><i></i><i></i><i></i><span style="margin-left:6px">site.log</span><span class="sample" style="margin-left:auto">example</span></div><div class="body log">${logLines(log)}</div></div>
@@ -81,7 +81,7 @@ export function agents() {
    <div class="card warnb" style="margin-bottom:20px;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:flex-start"><div style="flex:1 1 220px"><span class="human">teacher</span><p style="margin:8px 0 0;font-weight:800;font-size:19px">Mikael Gorsky</p></div><p class="fg2" style="flex:999 1 420px;margin:0;font-size:15.5px">Teaches the lessons, writes the exercises and the rules, keeps the list of addresses permitted to register and sets every grade. Each agent reports to him, and every decision about a person waits for his approval.</p></div>
    <div class="cols" style="--b:340px">${activeAgents().map(a => `<article class="card" style="display:flex;flex-direction:column;gap:12px"><div class="row" style="justify-content:space-between"><span class="agent" style="font-size:15px">@${a.id}</span><span class="chip">${a.role}</span></div><dl class="kv" style="margin:0"><dt>works in</dt><dd>${a.where}</dd><dt>does</dt><dd>${a.does}</dd><dt>never</dt><dd>${a.never}</dd></dl></article>`).join('')}</div>
    <div class="section"><div class="sechead"><h2 class="h2">A lesson day in the log</h2><span class="sample">example</span></div><div class="card log">
-   ${logLines([['steward', 'asked @proctor to prepare the lesson from the teacher’s plan'], ['proctor', 'opened the warm-up quiz, 33 of 34 students answered'], ['teacher', 'started the lecture on Zoom', true], ['proctor', 'released the exercise after block 1 on the teacher’s signal'], ['tutor', 'answered 7 questions about the module after the lesson'], ['reviewer', 'checked 4 repositories pushed after the lesson'], ['analyst', 'closed the lesson rating with 28 answers'], ['steward', 'put 2 messages from the Contact us page in the teacher’s brief']])}
+   ${logLines([['proctor', 'closed the quiz before the lesson, 31 of 34 students took it'], ['teacher', 'read what the class already knew and started the lecture', true], ['proctor', 'opened the quiz after the lesson when it ended'], ['tutor', 'answered 7 questions about the module after the lesson'], ['reviewer', 'checked 4 repositories pushed after the lesson'], ['analyst', 'closed the lesson rating with 28 answers'], ['steward', 'put 2 messages from the Contact us page in the teacher’s brief']])}
    </div></div></div>`;
 }
 

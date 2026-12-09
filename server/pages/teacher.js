@@ -9,6 +9,7 @@ import { aiAvailable } from '../ai.js';
 import { activeAgents } from './public.js';
 import { totalSpend, monthSpend, spendLimit, aiStopped } from '../spend.js';
 import * as M from '../model.js';
+import * as Q from '../quiz.js';
 import { retentionOf, NOTICE_MONTHS, NOTICE_DAYS } from '../retention.js';
 import { lessonPhase } from '../schedule.js';
 
@@ -63,94 +64,74 @@ export function fromLocalInput(s) {
   return new Date(guess - tzOffsetMinutes(new Date(guess)) * 60000).toISOString();
 }
 
-// ---------- Test your understanding: the lesson console ----------
-function activeCount(groupId) {
-  const since = new Date(Date.now() - 10 * 60000).toISOString();
-  return get("SELECT COUNT(*) AS n FROM users WHERE group_id = ? AND role IN ('student','demo','sample') AND last_seen >= ?", groupId, since).n;
+// ---------- Test your understanding: the lesson quizzes ----------
+// Since 9 December 2026 each lesson has a quiz before it (3 general questions)
+// and a quiz after it (10 specific ones). They open and close by the calendar,
+// so the teacher has nothing to start; this page shows how the class answers,
+// question by question, including while a quiz is open, so that the teacher can
+// see before a lesson what the class already knows.
+const QSTATE = { coming: '<span class="chip">coming</span>', open: '<span class="chip solid">open</span>', closed: stat('ok', 'closed') };
+
+function quizCell(l, kind, size) {
+  const items = Q.quizItems(l.id, kind);
+  if (!items.length) return '<span class="muted">–</span>';
+  const st = Q.quizState(l, kind);
+  const takers = get('SELECT COUNT(DISTINCT a.user_id) AS n FROM answers a JOIN items i ON i.id = a.item_id WHERE i.lesson_id = ? AND i.kind = ?', l.id, kind).n;
+  return `${QSTATE[st]}${st !== 'coming' ? ` <span class="mono small">${takers} of ${size}</span>` : ''}`;
 }
 
-export function consolePartial(ctx) {
-  const g = ctx.group;
-  const lesson = M.liveLesson(g.id);
-  if (!lesson) return { key: 'none', html: '' };
-  M.tick(lesson);
-  const items = M.itemsOf(lesson.id);
-  const item = items.find(i => i.state === 'open') || [...items].filter(i => i.opened_at).sort((a, b) => b.opened_at.localeCompare(a.opened_at))[0];
-  const size = M.members(g.id).length;
-  if (!item) {
-    return { key: `wait-${lesson.id}`, html: `<div class="card hl"><p class="ch">lesson ${lesson.number} is running</p><p class="fg2" style="margin:0 0 14px">No exercise is open. Release the warm-up quiz or the first exercise from the lesson plan.</p></div>` };
-  }
-  const counts = M.answerCounts(item.id);
-  const answered = Object.values(counts).reduce((s, x) => s + x, 0);
-  const opts = JSON.parse(item.options);
-  const max = Math.max(1, ...opts.map(([k]) => counts[k] || 0));
-  const dist = opts.map(([k, t]) => ({ l: `[${k.toUpperCase()}] ${t}`, v: counts[k] || 0, tip: `${k.toUpperCase()} · ${t}\n${counts[k] || 0} answers${item.correct === k ? ' · correct' : ''}` }));
-  const right = item.correct ? counts[item.correct] || 0 : null;
-  const timer = item.state === 'open' ? `<p class="mono timer" data-closes="${esc(item.closes_at || '')}" style="margin:0;font-size:38px;font-weight:700;color:var(--accent);line-height:1">--:--</p>` : `<p class="mono" style="margin:0;font-size:20px;font-weight:700;color:var(--muted);line-height:1">${item.state === 'shown' ? 'results shown' : 'closed'}</p>`;
-  const act = (a, label, cls = 'sec') => `<button type="submit" name="action" value="${a}" class="btn ${cls}">${label}</button>`;
-  const nextReady = items.find(i => i.state === 'ready');
-  const html = `<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start;margin-bottom:14px"><div style="flex:1 1 300px"><p class="mono small" style="margin:0 0 6px">${esc(item.label.toLowerCase())} · ${item.correct ? 'choose one' : 'no right answer'}</p><h2 class="h2" style="font-size:23px;margin:0">${esc(item.question)}</h2></div><div style="text-align:right">${timer}<p class="mono small" style="margin:6px 0 0">${answered} of ${size} answered</p></div></div>
-    <div style="border-top:1px solid var(--line);padding-top:16px">${hbars(dist, { max, fmt: v => v })}</div>
-    ${item.correct && answered ? `<p class="status small" style="margin-top:10px"><span style="color:var(--accent)">${I.check}</span>${item.correct.toUpperCase()} is the correct answer. ${M.pct(right, answered)}% of those who answered chose it.</p>` : ''}
-    <form method="post" action="/teacher/class/act" class="row" style="margin-top:18px;border-top:1px solid var(--line);padding-top:16px">${hidden(ctx)}<input type="hidden" name="item" value="${item.id}">
-    ${item.state !== 'shown' ? act('show', 'Show results to the class', 'pri') : ''}${item.state === 'open' ? act('close', 'Close now') + act('minute', 'Add 1 minute') : ''}${nextReady ? `<button type="submit" name="action" value="release-next" class="btn out">release next</button>` : ''}</form></div>`;
-  return { key: `${item.id}-${item.state}-${answered}`, html };
+function quizDetail(ctx, l, kind, size) {
+  const items = Q.quizItems(l.id, kind);
+  const w = Q.windowOf(l, kind);
+  const st = Q.quizState(l, kind);
+  const when = w ? `${fmtDate(new Date(w.opens).toISOString())} to ${fmtDate(new Date(w.closes).toISOString())}` : 'no date';
+  const qs = items.map((it, i) => {
+    const counts = M.answerCounts(it.id);
+    const answered = Object.values(counts).reduce((a, b) => a + b, 0);
+    const opts = JSON.parse(it.options);
+    const max = Math.max(1, ...opts.map(([k]) => counts[k] || 0));
+    const dist = opts.map(([k, t]) => ({ l: `[${k.toUpperCase()}] ${t}${it.correct === k ? ' ✓' : ''}`, v: counts[k] || 0, tip: `${k.toUpperCase()} · ${t}\n${counts[k] || 0} answers${it.correct === k ? ' · correct' : ''}` }));
+    const right = it.correct ? counts[it.correct] || 0 : 0;
+    return `<div style="padding:14px 0;border-top:1px solid var(--line)"><p class="mono small" style="margin:0 0 6px">question ${i + 1} · ${esc(it.label.toLowerCase())}${answered ? ` · ${M.pct(right, answered)}% right of ${answered}` : ''}</p><p style="margin:0 0 10px;font-weight:700">${esc(it.question)}</p>${hbars(dist, { max, fmt: v => v })}</div>`;
+  }).join('');
+  const add = st !== 'closed' ? `<details style="margin-top:12px"><summary class="btn sec wide" style="border-style:dashed;font-family:var(--mono);font-weight:500;font-size:13px;list-style:none">+ add a question to this quiz</summary>
+    <form method="post" action="/teacher/class/act" style="padding:12px 8px 4px">${hidden(ctx)}<input type="hidden" name="lesson" value="${l.id}"><input type="hidden" name="kind" value="${kind}"><input type="hidden" name="action" value="add-item">
+     <label class="f" for="iq${kind}">question</label><textarea class="inp" id="iq${kind}" name="question" rows="2" required maxlength="400"></textarea>
+     ${['a', 'b', 'c', 'd'].map(k => `<label class="f" for="io${kind}${k}" style="margin-top:8px">option ${k.toUpperCase()}</label><input class="inp" id="io${kind}${k}" name="opt_${k}" maxlength="200"${k < 'c' ? ' required' : ''}>`).join('')}
+     <label class="f" for="ic${kind}" style="margin-top:8px">correct answer</label><select class="inp" id="ic${kind}" name="correct" required><option>a</option><option>b</option><option>c</option><option>d</option></select>
+     <button class="btn pri" type="submit" style="margin-top:12px">Add the question</button></form></details>` : '';
+  return `<div class="card" style="--b:420px"><p class="ch">quiz ${kind} lesson ${l.number} ${QSTATE[st]} <span class="r">${esc(when)}</span></p>${items.length ? qs : '<p class="fg2" style="margin:0">This quiz has no questions.</p>'}${add}</div>`;
 }
 
 export function tClass(ctx) {
   const g = ctx.group;
   if (!g) return noGroup();
-  const lesson = M.liveLesson(g.id);
   const size = M.members(g.id).length;
-  if (!lesson) {
-    const lessons = M.lessonsOf(g.id);
-    const nextNo = lessons.length ? Math.max(...lessons.map(l => l.number)) + 1 : 1;
-    const prog = programme(g.programme);
-    // Suggest the first module that no lesson covers yet.
-    const covered = new Set(lessons.flatMap(l => lessonModules(l)));
-    const nextMod = (prog.modules.find(m => !covered.has(m.n)) || prog.modules[0]).n;
-    // A lesson whose day has passed cannot be started any more, even if the
-    // teacher never ran it on the site (decision of 19 November 2026).
-    const passed = l => l.state === 'planned' && lessonPhase(l) === 'held';
-    const rows = lessons.map(l => `<tr><td class="m">${l.number}</td><td><span class="mono small" style="display:block">${esc(lessonModulesLabel(l))}</span>${esc(lessonTitle(g.programme, l))}</td><td class="m">${esc(fmtDate(l.starts_at))}</td><td>${l.state === 'ended' ? stat('ok', 'held') : passed(l) ? stat('none', 'past, not run on the site') : '<span class="chip">planned</span>'}</td><td>${l.state === 'planned' && !passed(l) ? `<form method="post" action="/teacher/class/act" class="inline">${hidden(ctx)}<input type="hidden" name="lesson" value="${l.id}"><button class="btn pri" style="min-height:38px" name="action" value="start">Start lesson</button></form>` : ''}</td></tr>`).join('');
-    return `<div class="wrap page">${head('proctor --live', 'Test your understanding', `No lesson is running · ${scope(ctx)}`, groupSwitch(ctx) + ag('proctor'))}
-     <div class="cols" style="align-items:flex-start"><div class="card" style="--b:520px;flex:999 1 520px;padding:6px 0"><p class="ch" style="padding:16px 20px 0">lessons of this group</p>${lessons.length ? `<div class="scroll"><table class="tbl"><thead><tr><th>lesson</th><th>modules</th><th>starts</th><th>state</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="fg2" style="padding:0 20px 16px;margin:0">No lessons yet. Add the first lesson.</p>'}</div>
-     <form method="post" action="/teacher/class/act" class="card" style="flex:1 1 320px">${hidden(ctx)}<input type="hidden" name="action" value="add-lesson"><p class="ch">add a lesson</p>
+  const lessons = M.lessonsOf(g.id);
+  const nextNo = lessons.length ? Math.max(...lessons.map(l => l.number)) + 1 : 1;
+  const prog = programme(g.programme);
+  // Suggest the first module that no lesson covers yet.
+  const covered = new Set(lessons.flatMap(l => lessonModules(l)));
+  const nextMod = (prog.modules.find(m => !covered.has(m.n)) || prog.modules[0]).n;
+  // The lesson in view: the one asked for, or one with an open quiz, or the
+  // last one whose quiz has closed, or the next one.
+  const has = l => Q.KINDS.some(k => Q.quizItems(l.id, k).length);
+  const pickL = lessons.find(l => l.id === Number(ctx.query.lesson))
+    || lessons.find(l => Q.KINDS.some(k => Q.quizState(l, k) === 'open') && has(l))
+    || [...lessons].reverse().find(l => Q.KINDS.some(k => Q.quizState(l, k) === 'closed') && has(l))
+    || lessons.find(l => has(l));
+  const rows = lessons.map(l => `<tr${pickL && l.id === pickL.id ? ' style="background:var(--accent-wash)"' : ''}><td class="m">${l.number}</td><td><span class="mono small" style="display:block">${esc(lessonModulesLabel(l))}</span>${esc(lessonTitle(g.programme, l))}</td><td class="m">${esc(fmtDate(l.starts_at))}</td><td>${quizCell(l, 'before', size)}</td><td>${quizCell(l, 'after', size)}</td><td>${has(l) ? `<a class="mono small" href="/teacher/class${gq(ctx)}${gq(ctx) ? '&' : '?'}lesson=${l.id}">answers</a>` : ''}</td></tr>`).join('');
+  const detail = pickL ? `<div class="section"><div class="sechead"><h2 class="h2">Lesson ${pickL.number} · ${esc(lessonTitle(g.programme, pickL))}</h2><p class="small">You see the answers while a quiz is open. Students see the right answers when it closes.</p></div><div class="cols" style="align-items:flex-start">${Q.KINDS.map(k => quizDetail(ctx, pickL, k, size)).join('')}</div></div>` : '';
+  return `<div class="wrap page">${head('proctor --quiz', 'Test your understanding', `Quizzes before and after each lesson · ${scope(ctx)}`, groupSwitch(ctx) + ag('proctor'))}
+   <div class="cols" style="align-items:flex-start"><div class="card" style="--b:520px;flex:999 1 520px;padding:6px 0"><p class="ch" style="padding:16px 20px 0">lessons of this group <span class="r">students who answered</span></p>${lessons.length ? `<div class="scroll"><table class="tbl"><thead><tr><th>lesson</th><th>modules</th><th>starts</th><th>before</th><th>after</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="fg2" style="padding:0 20px 16px;margin:0">No lessons yet. Add the first lesson.</p>'}
+    <p class="note" style="padding:0 20px 12px">The quiz before a lesson opens 3 days before it and closes when it starts. The quiz after it opens when it ends and stays open for 3 days. ${agS('proctor')} opens and closes them; nothing needs your signal.</p></div>
+    <form method="post" action="/teacher/class/act" class="card" style="flex:1 1 320px">${hidden(ctx)}<input type="hidden" name="action" value="add-lesson"><p class="ch">add a lesson</p>
       <div class="cols" style="--b:120px;gap:12px"><div style="flex:0 1 110px"><label class="f" for="ln">lesson</label><input class="inp" id="ln" name="number" type="number" min="1" max="99" value="${nextNo}" required></div><div><label class="f" for="lm">module</label><select class="inp" id="lm" name="module">${prog.modules.map(m => `<option value="${m.n}"${m.n === nextMod ? ' selected' : ''}>${pad(m.n)} ${esc(m.title)}</option>`).join('')}</select></div></div>
       <label class="f" for="lm2" style="margin-top:12px">second module in the same lesson (optional)</label><select class="inp" id="lm2" name="module2"><option value="">none</option>${prog.modules.map(m => `<option value="${m.n}">${pad(m.n)} ${esc(m.title)}</option>`).join('')}</select>
       <label class="f" for="ls" style="margin-top:12px">starts (Israel time)</label><input class="inp" id="ls" name="starts" type="datetime-local">
       <label class="f" for="lz" style="margin-top:12px">Zoom link</label><input class="inp" id="lz" name="zoom" type="url" placeholder="https://zoom.us/j/...">
-      <button class="btn pri" type="submit" style="margin-top:14px">Add the lesson</button><p class="note">@proctor copies the warm-up quiz and the exercises of the module into the lesson plan. You can add items during the lesson.</p></form></div></div>`;
-  }
-  M.tick(lesson);
-  const items = M.itemsOf(lesson.id);
-  const counts = new Map(all('SELECT item_id, COUNT(*) AS n FROM answers WHERE item_id IN (SELECT id FROM items WHERE lesson_id = ?) GROUP BY item_id', lesson.id).map(r => [r.item_id, r.n]));
-  const plan = items.map(it => {
-    const on = it.state === 'open';
-    const right = it.state === 'ready'
-      ? `<form method="post" action="/teacher/class/act" class="inline">${hidden(ctx)}<input type="hidden" name="item" value="${it.id}"><button class="linkbtn mono" style="font-size:12.5px;color:var(--accent)" name="action" value="release">release</button></form>`
-      : `<span class="mono" style="font-size:12.5px;color:${on ? 'var(--accent)' : 'var(--muted)'}">${it.state} · ${counts.get(it.id) || 0}</span>`;
-    return `<div class="row" style="justify-content:space-between;flex-wrap:nowrap;padding:10px 8px;border-radius:8px;${on ? 'background:var(--accent-wash);border:1px solid var(--accent-line)' : ''}"><span style="font-weight:${on ? 800 : 600};font-size:14.5px">${esc(it.label)}</span>${right}</div>`;
-  }).join('');
-  const partial = consolePartial(ctx);
-  const rated = M.ratingsByLesson(g.id).filter(r => r.n >= M.MIN_GROUP).pop();
-  const active = activeCount(g.id);
-  return `<div class="wrap page">${head('proctor --live', 'Test your understanding', `Lesson ${lesson.number} · ${esc(lessonTitle(g.programme, lesson))} · ${scope(ctx)}`, `<span class="chip solid">live</span><span class="chip">${active} of ${size} active in the last 10 minutes</span>${groupSwitch(ctx)}${ag('proctor')}`)}
-   <div class="cols" style="align-items:flex-start">
-   <div class="card" style="--b:240px;flex:1 1 240px;padding:16px 12px"><p class="ch" style="padding:0 8px">lesson plan</p>${plan}
-    <details style="margin-top:10px"><summary class="btn sec wide" style="border-style:dashed;font-family:var(--mono);font-weight:500;font-size:13px;list-style:none">+ add an item</summary>
-    <form method="post" action="/teacher/class/act" style="padding:12px 8px 4px">${hidden(ctx)}<input type="hidden" name="lesson" value="${lesson.id}"><input type="hidden" name="action" value="add-item">
-     <label class="f" for="iq">question</label><textarea class="inp" id="iq" name="question" rows="2" required maxlength="400"></textarea>
-     ${['a', 'b', 'c', 'd'].map(k => `<label class="f" for="io${k}" style="margin-top:8px">option ${k.toUpperCase()}</label><input class="inp" id="io${k}" name="opt_${k}" maxlength="200"${k < 'c' ? ' required' : ''}>`).join('')}
-     <label class="f" for="ic" style="margin-top:8px">correct answer</label><select class="inp" id="ic" name="correct"><option value="">none (an opinion question)</option><option>a</option><option>b</option><option>c</option><option>d</option></select>
-     <button class="btn pri" type="submit" style="margin-top:12px">Add the item</button></form></details></div>
-   <div style="--b:480px;flex:999 1 480px"><div data-live="/teacher/class/live${gq(ctx)}" data-key="${esc(partial.key)}">${partial.html}</div></div>
-   <div class="stack" style="flex:1 1 260px">
-    <div class="card"><p class="ch">what the class sees</p><p class="fg2" style="margin:0;font-size:14.5px">The question, the options and the timer. The results appear when you show them.</p></div>
-    <div class="card"><p class="ch">after the lesson</p><p class="fg2" style="margin:0 0 10px;font-size:14.5px">${agS('analyst')} opens the lesson rating when you end the lesson.${rated ? ` Lesson ${rated.number} got ${r1(rated.avg)} of 5 from ${rated.n} students.` : ''}</p>
-     <form method="post" action="/teacher/class/act">${hidden(ctx)}<input type="hidden" name="lesson" value="${lesson.id}"><button class="btn sec wide" name="action" value="end">End the lesson</button></form>
-     <a class="mono" href="/teacher/satisfaction${gq(ctx)}" style="font-size:13px;min-height:40px;display:inline-flex;align-items:center">open the satisfaction report</a></div>
-   </div></div></div>`;
+      <button class="btn pri" type="submit" style="margin-top:14px">Add the lesson</button><p class="note">@proctor takes the quiz questions of the modules from the question bank.</p></form></div>
+   ${detail}</div>`;
 }
 
 // ---------- Study alone ----------
@@ -232,7 +213,7 @@ export function tExam(ctx) {
    <div class="card" style="--b:380px"><p class="ch">conditions <span class="r">students who meet each</span></p>${conds.map(c => `<div class="li"><div class="t"><b style="font-size:15px">${esc(c.title)}</b></div><span class="mono small">${c.met} of ${n}</span></div>`).join('') || '<p class="fg2" style="margin:0">No students yet.</p>'}<p class="note">These are the draft conditions of the specification. Changing them from this page is not built yet.</p></div></div>
    <div class="cols section" style="align-items:flex-start"><form method="post" action="/teacher/exam/settings" class="card" style="--b:420px">${hidden(ctx)}<p class="ch">exam settings <span class="r">students see these on the exam page</span></p><div class="cols" style="--b:200px;gap:14px">
     ${field('exam_date', 'ed', 'date and time', '[date and time]')}${field('exam_length', 'el', 'length', '[duration]')}${field('exam_where', 'ew', 'where', '[in class or online]')}${field('exam_weightA', 'ea', 'part A weight', '[%]')}${field('exam_weightB', 'eb', 'part B weight', '[%]')}</div>
-    <p class="ch" style="margin-top:18px">parts of the grade <span class="r">shown on My program</span></p><div class="cols" style="--b:150px;gap:14px">${field('weight_live', 'wl', 'live exercises', '[%]')}${field('weight_own', 'wo', 'individual project', '[%]')}${field('weight_tribunal', 'wt', 'tribunal', '[%]')}${field('weight_exam', 'wx', 'final exam', '[%]')}</div>
+    <p class="ch" style="margin-top:18px">parts of the grade <span class="r">shown on My program</span></p><div class="cols" style="--b:150px;gap:14px">${field('weight_live', 'wl', 'class engagement', '[%]')}${field('weight_own', 'wo', 'individual project', '[%]')}${field('weight_tribunal', 'wt', 'tribunal', '[%]')}${field('weight_exam', 'wx', 'final exam', '[%]')}</div>
     <button class="btn pri" type="submit" style="margin-top:16px">Save settings</button></form>
    <div class="stack" style="--b:340px"><div class="card dash"><p class="ch">part A and practice exams</p><p class="fg2" style="margin:0">${agS('examiner')} will draft the closed questions of part A for your review and run practice exams on the modules taught so far. This part of the site is not built yet, so students see "practice exams open later".</p></div></div></div></div>`;
 }
@@ -248,6 +229,7 @@ export function tProgress(ctx) {
   const engs = rows.map(r => r.live.eng).filter(v => v != null);
   const avgs = M.groupLessonAverages(cr.matrix);
   const score = M.avg(avgs.map(a => a.score));
+  const bscore = M.avg(avgs.map(a => a.beforeScore));
   const sorted = rows.map(r => r.studied).sort((a, b) => a - b);
   const med = sorted.length ? sorted[Math.floor(sorted.length / 2)] : 0;
   const ownPass = rows.filter(r => r.own === 'passed').length, ready = rows.filter(r => r.ready.met >= 5).length;
@@ -255,7 +237,7 @@ export function tProgress(ctx) {
   const flagged = rows.filter(r => r.flag);
   const labels = cr.matrix.lessons.map(l => `L${l.number}`);
   const tips = cr.matrix.lessons.map(l => `Lesson ${l.number}, ${lessonTitle(g.programme, l)}`);
-  const bands = [['under 50%', 0, 49], ['50–69%', 50, 69], ['70–84%', 70, 84], ['85–100%', 85, 100]].map((b, i) => { const k = engs.filter(e => e >= b[1] && e <= b[2]).length; return { l: b[0], v: k, tip: `${b[0]} of live exercises answered\n${k} students`, c: ['var(--seq2)', 'var(--seq3)', 'var(--seq4)', 'var(--seq5)'][i] }; });
+  const bands = [['under 50%', 0, 49], ['50–69%', 50, 69], ['70–84%', 70, 84], ['85–100%', 85, 100]].map((b, i) => { const k = engs.filter(e => e >= b[1] && e <= b[2]).length; return { l: b[0], v: k, tip: `${b[0]} of quiz questions answered\n${k} students`, c: ['var(--seq2)', 'var(--seq3)', 'var(--seq4)', 'var(--seq5)'][i] }; });
   const mc = prog.modules.map(m => {
     const has = moduleContent(g.programme, m.n);
     const k = rows.filter(r => r.prac[m.n] && r.prac[m.n].studied).length;
@@ -263,22 +245,22 @@ export function tProgress(ctx) {
   });
   const onlyFlagged = ctx.query.flagged === '1';
   const list = onlyFlagged ? flagged : rows;
-  const tr = list.map(r => `<tr><td>${who(r.user)}${r.flag ? ' <span class="chip warn" style="margin-left:6px">flag</span>' : ''}</td><td>${r.live.eng == null ? '–' : `<span class="mini"><i><b style="width:${r.live.eng}%"></b></i><span class="mono" style="font-size:13px">${r.live.eng}%</span></span>`}</td><td class="m">${r.live.score == null ? '–' : r.live.score + '%'}</td><td class="m">${r.practice == null ? '–' : Math.round(r.practice) + '%'}</td><td class="m">${r.studied} / ${prog.modules.length}</td><td>${projStat(r.own, r.projs.own)}</td><td>${projStat(r.trib, r.projs.tribunal)}</td>${exam ? `<td class="m">${r.ready.met} / ${r.ready.conds.length}</td>` : ''}<td>${trendIc(r.trend)}</td></tr>`).join('')
-    + (onlyFlagged ? '' : cr.notRegistered.map(p => `<tr><td>${who(p, null)}</td><td colspan="${exam ? 8 : 7}" class="muted" style="font-size:14px">Not registered on the site yet</td></tr>`).join(''));
+  const tr = list.map(r => `<tr><td>${who(r.user)}${r.flag ? ' <span class="chip warn" style="margin-left:6px">flag</span>' : ''}</td><td>${r.live.eng == null ? '–' : `<span class="mini"><i><b style="width:${r.live.eng}%"></b></i><span class="mono" style="font-size:13px">${r.live.eng}%</span></span>`}</td><td class="m">${r.live.beforeScore == null ? '–' : r.live.beforeScore + '%'}</td><td class="m">${r.live.score == null ? '–' : r.live.score + '%'}</td><td class="m">${r.practice == null ? '–' : Math.round(r.practice) + '%'}</td><td class="m">${r.studied} / ${prog.modules.length}</td><td>${projStat(r.own, r.projs.own)}</td><td>${projStat(r.trib, r.projs.tribunal)}</td>${exam ? `<td class="m">${r.ready.met} / ${r.ready.conds.length}</td>` : ''}<td>${trendIc(r.trend)}</td></tr>`).join('')
+    + (onlyFlagged ? '' : cr.notRegistered.map(p => `<tr><td>${who(p, null)}</td><td colspan="${exam ? 9 : 8}" class="muted" style="font-size:14px">Not registered on the site yet</td></tr>`).join(''));
   const pctFmt = { type: 'line', labels, tips, min: 0, max: 100, ticks: [0, 25, 50, 75, 100], fmt: 'pct' };
   return `<div class="wrap page">${head('analyst --class', 'Class progress', `${scope(ctx)} · ${n} students · ${cr.held} lesson${cr.held === 1 ? '' : 's'} held`, groupSwitch(ctx) + ag('analyst'))}
-   ${tiles([['live exercises answered', engs.length ? Math.round(M.avg(engs)) + '%' : '–', 'average of registered students'], ['live exercise score', score == null ? '–' : Math.round(score) + '%', labels.length ? `lessons ${cr.matrix.lessons[0].number} to ${cr.matrix.lessons[cr.matrix.lessons.length - 1].number}` : 'no lessons yet'], ['modules studied', `${med}<small> of ${prog.modules.length}</small>`, 'median student'], ['individual projects passing', `${ownPass}<small> of ${n}</small>`],  ...(exam ? [['exam ready', `${ready}<small> of ${n}</small>`, '5 or 6 conditions met']] : []), ['flagged by @analyst', String(flagged.length), 'need your attention', flagged.length ? 'down' : '']])}
-   ${labels.length ? `<div class="cols section"><div class="card" style="--b:380px"><p class="ch">live exercises answered <span class="r">per lesson</span></p>${chart({ ...pctFmt, aria: 'Share of live exercises answered by the class, per lesson.', series: [{ name: 'Answered', values: avgs.map(a => a.answeredRate), color: '#3DDC97' }] }, 210)}</div><div class="card" style="--b:380px"><p class="ch">live exercise score <span class="r">per lesson</span></p>${chart({ ...pctFmt, aria: 'Average live exercise score of the class, per lesson.', series: [{ name: 'Average score', values: avgs.map(a => a.score), color: '#3DDC97' }] }, 210)}</div></div>` : ''}
-   <div class="cols section"><div class="card" style="--b:300px"><p class="ch">students by live engagement</p>${cols(bands, { h: 180, aria: 'Students by share of live exercises answered' })}</div><div class="card" style="--b:440px;flex:999 1 440px"><p class="ch">modules studied by the class <span class="r">% of students</span></p>${cols(mc, { h: 180, max: 100, aria: 'Share of students who studied each module' })}<p class="note">A module counts as studied when every practice exercise on its study page is done.</p></div></div>
+   ${tiles([['quiz questions answered', engs.length ? Math.round(M.avg(engs)) + '%' : '–', 'average of registered students'], ['quiz score after lessons', score == null ? '–' : Math.round(score) + '%', bscore == null ? (labels.length ? `lessons ${cr.matrix.lessons[0].number} to ${cr.matrix.lessons[cr.matrix.lessons.length - 1].number}` : 'no quiz closed yet') : `before lessons ${Math.round(bscore)}%`], ['modules studied', `${med}<small> of ${prog.modules.length}</small>`, 'median student'], ['individual projects passing', `${ownPass}<small> of ${n}</small>`],  ...(exam ? [['exam ready', `${ready}<small> of ${n}</small>`, '5 or 6 conditions met']] : []), ['flagged by @analyst', String(flagged.length), 'need your attention', flagged.length ? 'down' : '']])}
+   ${labels.length ? `<div class="cols section"><div class="card" style="--b:380px"><p class="ch">quiz questions answered <span class="r">per lesson</span></p>${chart({ ...pctFmt, aria: 'Share of quiz questions answered by the class, per lesson.', series: [{ name: 'Answered', values: avgs.map(a => a.answeredRate), color: '#3DDC97' }] }, 210)}</div><div class="card" style="--b:380px"><p class="ch">quiz score of the class <span class="r">before and after each lesson</span></p><div class="legend"><span><i></i>after</span><span><i style="background:#E3B341"></i>before</span></div>${chart({ ...pctFmt, aria: 'Average quiz score of the class before and after each lesson.', series: [{ name: 'After', values: avgs.map(a => a.score), color: '#3DDC97' }, { name: 'Before', values: avgs.map(a => a.beforeScore), color: '#E3B341' }] }, 210)}</div></div>` : ''}
+   <div class="cols section"><div class="card" style="--b:300px"><p class="ch">students by quiz engagement</p>${cols(bands, { h: 180, aria: 'Students by share of quiz questions answered' })}</div><div class="card" style="--b:440px;flex:999 1 440px"><p class="ch">modules studied by the class <span class="r">% of students</span></p>${cols(mc, { h: 180, max: 100, aria: 'Share of students who studied each module' })}<p class="note">A module counts as studied when every practice exercise on its study page is done.</p></div></div>
    <div class="section card"><p class="ch">flags from @analyst <span class="r">${flagged.length} students</span></p>${flagged.slice(0, 8).map(r => `<div class="li"><div class="t"><b style="font-size:14px">${who(r.user)}</b><span>${esc(r.flag)}</span></div>${r.user.role === 'student' ? `<a class="btn sec" style="min-height:40px;font-size:14px" href="mailto:${esc(r.user.email)}?subject=${encodeURIComponent(prog.title)}">Write</a>` : ''}</div>`).join('') || '<p class="fg2" style="margin:0">No student is flagged.</p>'}</div>
-   <div class="section"><div class="sechead"><h2 class="h2">Students</h2><div class="row"><a class="tog" aria-pressed="${onlyFlagged}" href="/teacher/progress${gq(ctx)}${onlyFlagged ? '' : '&flagged=1'}">show flagged only</a><a class="btn out" href="/teacher/export.csv${gq(ctx)}">export CSV for Moodle</a></div></div><div class="card" style="padding:6px 0"><div class="scroll"><table class="tbl" style="min-width:940px"><thead><tr><th>student</th><th>answered</th><th>score</th><th>practice</th><th>modules</th><th>individual project</th><th>tribunal</th>${exam ? '<th>exam</th>' : ''}<th>trend</th></tr></thead><tbody>${tr || '<tr><td colspan="9" class="muted">No students to show.</td></tr>'}</tbody></table></div></div></div></div>`;
+   <div class="section"><div class="sechead"><h2 class="h2">Students</h2><div class="row"><a class="tog" aria-pressed="${onlyFlagged}" href="/teacher/progress${gq(ctx)}${onlyFlagged ? '' : '&flagged=1'}">show flagged only</a><a class="btn out" href="/teacher/export.csv${gq(ctx)}">export CSV for Moodle</a></div></div><div class="card" style="padding:6px 0"><div class="scroll"><table class="tbl" style="min-width:940px"><thead><tr><th>student</th><th>answered</th><th>before</th><th>after</th><th>practice</th><th>modules</th><th>individual project</th><th>tribunal</th>${exam ? '<th>exam</th>' : ''}<th>trend</th></tr></thead><tbody>${tr || '<tr><td colspan="10" class="muted">No students to show.</td></tr>'}</tbody></table></div></div></div></div>`;
 }
 
 // The Moodle export has 2 columns, and Moodle matches each row by email.
 export function exportCsv(ctx) {
   const cr = M.classRows(ctx.group.id);
   const q = s => `"${String(s).replace(/"/g, '""')}"`;
-  const lines = ['email,engagement', ...cr.rows.filter(r => r.user.role === 'student').map(r => `${q(r.user.email)},${r.live.eng == null ? '' : r.live.eng}`)];
+  const lines = ['email,engagement,quiz_before,quiz_after', ...cr.rows.filter(r => r.user.role === 'student').map(r => `${q(r.user.email)},${r.live.eng == null ? '' : r.live.eng},${r.live.beforeScore == null ? '' : r.live.beforeScore},${r.live.score == null ? '' : r.live.score}`)];
   return lines.join('\r\n') + '\r\n';
 }
 
@@ -423,7 +405,7 @@ export function tAccess(ctx) {
 const PERMS = {
   steward: ['assign tasks, pass on messages, write the daily brief', 'nothing; it only reports'],
   registrar: ['check registrations, place students in groups', 'add an address to the list'],
-  proctor: ['open and time exercises in the demo group, record answers', 'release an exercise, show results'],
+  proctor: ['open and close the lesson quizzes by the calendar, record answers', 'change a quiz question or a quiz time'],
   tutor: ['answer from the rules and the materials', 'answer a question outside the rules'],
   reviewer: ['run checks, write feedback', 'nothing; it never grades'],
   examiner: ['track readiness against the conditions', 'publish an exam, change the conditions'],

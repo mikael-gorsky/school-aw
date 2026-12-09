@@ -1,6 +1,7 @@
 // Queries and figures shared by the student and teacher pages.
 import { all, get, run, now, log, voterKey } from './db.js';
-import { programme, moduleContent, lessonItems, modulesWithContent, partOf } from './content.js';
+import { programme, moduleContent, modulesWithContent, partOf } from './content.js';
+import { ensureLessonQuizzes, quizState, KINDS } from './quiz.js';
 
 export const MIN_GROUP = 5; // ratings are shown only from 5 or more answers (decision of 29 October 2026)
 
@@ -25,79 +26,27 @@ export function groupLabel(g) {
   return g ? `${instShort(g.institution)} · group ${g.code}` : '';
 }
 
-// ---------- lessons and live items ----------
+// ---------- lessons and their quizzes ----------
 export const lessonsOf = groupId => all('SELECT * FROM lessons WHERE group_id = ? ORDER BY number', groupId);
 export const itemsOf = lessonId => all('SELECT * FROM items WHERE lesson_id = ? ORDER BY seq', lessonId);
-export const liveLesson = groupId => get("SELECT * FROM lessons WHERE group_id = ? AND state = 'live' ORDER BY number DESC LIMIT 1", groupId);
+// The lesson in progress by the calendar, if any. Nobody starts a lesson on the
+// site since 9 December 2026: the quizzes open and close by the calendar.
+export const liveLesson = groupId => get(`SELECT * FROM lessons WHERE group_id = ? AND starts_at <= ?
+  AND COALESCE(ends_at, starts_at) > ? ORDER BY number DESC LIMIT 1`, groupId, now(), now());
 // A planned lesson whose day has passed is not the next one, even if the
 // teacher never ran it on the site (decision of 1 November 2026).
 export const nextLesson = groupId => get(`SELECT * FROM lessons WHERE group_id = ? AND state != 'ended'
-  AND (state = 'live' OR starts_at IS NULL OR COALESCE(ends_at, substr(starts_at, 1, 10) || 'T23:59:59.999Z') >= ?) ORDER BY number LIMIT 1`, groupId, now());
+  AND (starts_at IS NULL OR COALESCE(ends_at, substr(starts_at, 1, 10) || 'T23:59:59.999Z') >= ?) ORDER BY number LIMIT 1`, groupId, now());
 export const lastEnded = groupId => get("SELECT * FROM lessons WHERE group_id = ? AND state = 'ended' ORDER BY number DESC LIMIT 1", groupId);
 
-// A lesson covers the modules the teacher chose, and copies the live
-// exercises of each module in turn.
+// A lesson covers the modules the teacher chose. Its quizzes come from the
+// question banks of those modules (decision of 9 December 2026).
 export function addLesson(groupId, number, modules, startsAt, zoomUrl, extra = {}) {
   const g = groupById(groupId);
   run('INSERT INTO lessons(group_id, number, module, modules, starts_at, zoom_url, ends_at, note, room) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)', groupId, number, modules[0] || 0, JSON.stringify(modules), startsAt || null, zoomUrl || null, extra.endsAt || null, extra.note || null, extra.room || null);
   const lesson = get('SELECT * FROM lessons WHERE group_id = ? AND number = ?', groupId, number);
-  lessonItemsFor(g.programme, modules).forEach((it, i) => {
-    run('INSERT INTO items(lesson_id, seq, label, question, options, correct) VALUES(?, ?, ?, ?, ?, ?)',
-      lesson.id, i + 1, it.label, it.question, JSON.stringify(it.options), it.correct);
-  });
+  ensureLessonQuizzes(lesson, g.programme);
   return lesson;
-}
-// With 2 modules in a lesson, each label says which module the item is from.
-export function lessonItemsFor(progId, modules) {
-  return modules.flatMap(n => lessonItems(progId, n).map(it => (modules.length > 1 ? { ...it, label: `Module ${n} · ${it.label}` } : it)));
-}
-
-// The proctor closes items whose time has run out. In the demo group nobody
-// teaches, so the proctor opens the next item by itself and starts again at the
-// first item when the lesson runs out.
-export function tick(lesson) {
-  if (!lesson) return;
-  const t = now();
-  const expired = all("SELECT id FROM items WHERE lesson_id = ? AND state = 'open' AND closes_at IS NOT NULL AND closes_at < ?", lesson.id, t);
-  for (const e of expired) run("UPDATE items SET state = 'shown' WHERE id = ?", e.id);
-  const g = groupById(lesson.group_id);
-  if (g && g.is_demo && lesson.state === 'live') {
-    const open = get("SELECT id FROM items WHERE lesson_id = ? AND state = 'open'", lesson.id);
-    const lastShown = get("SELECT closes_at FROM items WHERE lesson_id = ? AND state = 'shown' ORDER BY closes_at DESC LIMIT 1", lesson.id);
-    const pause = lastShown && lastShown.closes_at && (Date.now() - Date.parse(lastShown.closes_at) < 20000);
-    if (!open && !pause) {
-      let next = get("SELECT * FROM items WHERE lesson_id = ? AND state = 'ready' ORDER BY seq LIMIT 1", lesson.id);
-      if (!next) {
-        run('DELETE FROM answers WHERE item_id IN (SELECT id FROM items WHERE lesson_id = ?)', lesson.id);
-        run("UPDATE items SET state = 'ready', opened_at = NULL, closes_at = NULL WHERE lesson_id = ?", lesson.id);
-        next = get("SELECT * FROM items WHERE lesson_id = ? ORDER BY seq LIMIT 1", lesson.id);
-      }
-      if (next) {
-        openItem(next.id, 120);
-        sampleAnswers(next, g.id);
-      }
-    }
-  }
-}
-
-// The sample students of the demo group answer as soon as an item opens, so
-// that the demo shows a class at work.
-function sampleAnswers(item, groupId) {
-  const opts = JSON.parse(item.options).map(o => o[0]);
-  const t = now();
-  for (const s of all("SELECT id FROM users WHERE role = 'sample' AND group_id = ?", groupId)) {
-    if (Math.random() > 0.85) continue;
-    const choice = item.correct && Math.random() < 0.75 ? item.correct : opts[Math.floor(Math.random() * opts.length)];
-    run('INSERT OR IGNORE INTO answers(item_id, user_id, choice, at) VALUES(?, ?, ?, ?)', item.id, s.id, choice, t);
-  }
-}
-
-export function openItem(itemId, seconds = 120) {
-  const it = get('SELECT * FROM items WHERE id = ?', itemId);
-  if (!it) return;
-  run("UPDATE items SET state = 'closed' WHERE lesson_id = ? AND state = 'open'", it.lesson_id);
-  const t = new Date();
-  run("UPDATE items SET state = 'open', opened_at = ?, closes_at = ? WHERE id = ?", t.toISOString(), new Date(t.getTime() + seconds * 1000).toISOString(), itemId);
 }
 
 export function answerCounts(itemId) {
@@ -106,60 +55,71 @@ export function answerCounts(itemId) {
   return m;
 }
 
-// ---------- the live-exercise figures of a group ----------
-// For each member and each lesson held: items opened, answered, and correct.
-export function groupMatrix(groupId) {
-  const lessons = all("SELECT * FROM lessons WHERE group_id = ? AND state != 'planned' ORDER BY number", groupId);
-  const items = all(`SELECT i.* FROM items i JOIN lessons l ON l.id = i.lesson_id
-                     WHERE l.group_id = ? AND l.state != 'planned' AND i.state != 'ready'`, groupId);
+// ---------- the quiz figures of a group ----------
+// For each member and each lesson with a closed quiz: questions asked, answered
+// and correct, before and after the lesson. Only closed quizzes count, since a
+// student may still be answering an open one and sees no score until it closes.
+export function groupMatrix(groupId, t = Date.now()) {
+  const all_ = all('SELECT * FROM lessons WHERE group_id = ? ORDER BY number', groupId);
+  const items = all(`SELECT i.* FROM items i JOIN lessons l ON l.id = i.lesson_id WHERE l.group_id = ? AND i.kind IS NOT NULL`, groupId);
   const answers = all(`SELECT a.* FROM answers a JOIN items i ON i.id = a.item_id JOIN lessons l ON l.id = i.lesson_id
-                       WHERE l.group_id = ?`, groupId);
+                       WHERE l.group_id = ? AND i.kind IS NOT NULL`, groupId);
+  const L = [];
+  for (const l of all_) {
+    const k = {};
+    for (const kind of KINDS) {
+      const its = items.filter(i => i.lesson_id === l.id && i.kind === kind);
+      const closed = its.length > 0 && quizState(l, kind, t) === 'closed';
+      k[kind] = { n: closed ? its.length : 0, scored: closed ? its.filter(i => i.correct).length : 0, ids: new Set(closed ? its.map(i => i.id) : []) };
+    }
+    const opened = k.before.n + k.after.n;
+    if (opened) L.push({ ...l, kinds: k, opened, scored: k.before.scored + k.after.scored });
+  }
   const itemById = new Map(items.map(i => [i.id, i]));
   const people = members(groupId);
-  const L = lessons.map(l => {
-    const its = items.filter(i => i.lesson_id === l.id);
-    return { ...l, opened: its.length, scored: its.filter(i => i.correct).length };
-  });
-  const per = new Map(people.map(p => [p.id, L.map(() => ({ answered: 0, correct: 0 }))]));
+  const blank = () => ({ answered: 0, correct: 0, before: { answered: 0, correct: 0 }, after: { answered: 0, correct: 0 } });
+  const per = new Map(people.map(p => [p.id, L.map(blank)]));
   for (const a of answers) {
     const it = itemById.get(a.item_id);
     if (!it || !per.has(a.user_id)) continue;
     const li = L.findIndex(l => l.id === it.lesson_id);
-    if (li < 0) continue;
+    if (li < 0 || !L[li].kinds[it.kind].ids.has(it.id)) continue;
     const cell = per.get(a.user_id)[li];
-    cell.answered++;
-    if (it.correct && a.choice === it.correct) cell.correct++;
+    const ok = it.correct && a.choice === it.correct;
+    cell.answered++; cell[it.kind].answered++;
+    if (ok) { cell.correct++; cell[it.kind].correct++; }
   }
   return { lessons: L, people, per };
 }
 
+// A student's figures. "eng" is the share of quiz questions answered; "scores"
+// and "score" are for the quizzes after the lessons, and "beforeScores" and
+// "beforeScore" for the quizzes before them.
 export function personLive(matrix, userId) {
   const cells = matrix.per.get(userId) || [];
   const opened = matrix.lessons.reduce((s, l) => s + l.opened, 0);
   const answered = cells.reduce((s, c) => s + c.answered, 0);
-  const scores = matrix.lessons.map((l, i) => (l.scored && cells[i] ? pct(cells[i].correct, l.scored) : null));
-  const totalScored = matrix.lessons.reduce((s, l) => s + l.scored, 0);
-  const totalCorrect = cells.reduce((s, c) => s + c.correct, 0);
-  return { cells, opened, answered, eng: pct(answered, opened), scores, score: pct(totalCorrect, totalScored) };
+  const kindScores = kind => matrix.lessons.map((l, i) => (l.kinds[kind].scored && cells[i] ? pct(cells[i][kind].correct, l.kinds[kind].scored) : null));
+  const kindTotal = kind => pct(cells.reduce((s, c) => s + c[kind].correct, 0), matrix.lessons.reduce((s, l) => s + l.kinds[kind].scored, 0));
+  return { cells, opened, answered, eng: pct(answered, opened), scores: kindScores('after'), score: kindTotal('after'), beforeScores: kindScores('before'), beforeScore: kindTotal('before') };
 }
 
 export function groupLessonAverages(matrix) {
   return matrix.lessons.map((l, i) => {
-    const vals = matrix.people.map(p => {
-      const c = matrix.per.get(p.id)[i];
-      return c.answered && l.scored ? pct(c.correct, l.scored) : null;
-    });
+    const kindAvg = kind => {
+      const vals = matrix.people.map(p => { const c = matrix.per.get(p.id)[i][kind]; return c.answered && l.kinds[kind].scored ? pct(c.correct, l.kinds[kind].scored) : null; });
+      return avg(vals) == null ? null : Math.round(avg(vals));
+    };
     const answered = matrix.people.map(p => matrix.per.get(p.id)[i].answered);
     const active = matrix.people.length;
     return {
-      score: avg(vals) == null ? null : Math.round(avg(vals)),
+      score: kindAvg('after'), beforeScore: kindAvg('before'),
       answeredRate: l.opened && active ? Math.round((answered.reduce((s, x) => s + x, 0) / (l.opened * active)) * 100) : null,
       avgAnswered: active ? answered.reduce((s, x) => s + x, 0) / active : 0,
     };
   });
 }
 
-// ---------- practice and modules ----------
 export function practiceOf(userId, progId) {
   const rows = all('SELECT * FROM practice WHERE user_id = ?', userId);
   const out = {};
@@ -241,7 +201,7 @@ export function readiness(user, ctx) {
   const own = projectState(projs.own), trib = projectState(projs.tribunal);
   const conds = [
     { title: 'Study the modules taught so far', state: !withPage.length ? 'none' : studied === withPage.length ? 'ok' : 'warn', text: withPage.length ? `${studied} of ${withPage.length} studied` : 'no study pages for the modules taught yet' },
-    { title: 'Answer at least 80% of live exercises', state: live.eng == null ? 'none' : live.eng >= 80 ? 'ok' : 'bad', text: live.eng == null ? 'no lessons held yet' : `${live.eng}% answered` },
+    { title: 'Answer at least 80% of the lesson quizzes', state: live.eng == null ? 'none' : live.eng >= 80 ? 'ok' : 'bad', text: live.eng == null ? 'no quiz has closed yet' : `${live.eng}% answered` },
     { title: 'Reach 70% in practice for each part', state: !partVals.length ? 'none' : partVals.every(v => v >= 70) ? 'ok' : 'warn', text: partVals.length ? Object.entries(parts).map(([k, v]) => `part ${k}: ${v}%`).join(', ') : 'no practice yet' },
     { title: 'Own project passes every check', state: own === 'passed' ? 'ok' : own === 'none' ? 'none' : 'bad', text: { passed: 'every check passed', none: 'not submitted', submitted: 'not checked yet', failed: `${projs.own.last ? projs.own.last.failed : 0} check failed`, warning: `${projs.own.last ? projs.own.last.warnings : 0} warning` }[own] },
     { title: 'Tribunal submitted and passes every check', state: trib === 'passed' ? 'ok' : trib === 'none' ? 'none' : 'bad', text: { passed: 'every check passed', none: 'not submitted', submitted: 'not checked yet', failed: `${projs.tribunal.last ? projs.tribunal.last.failed : 0} check failed`, warning: `${projs.tribunal.last ? projs.tribunal.last.warnings : 0} warning` }[trib] },
@@ -383,7 +343,7 @@ export function trendOf(live, lessons) {
 
 export function flagFor(person, live, prac, projs, lessons) {
   const held = lessons.filter(l => l.state === 'ended').length;
-  if (held >= 2 && live.eng != null && live.eng < 60) return 'Answers fewer than 60% of live exercises';
+  if (held >= 2 && live.eng != null && live.eng < 60) return 'Answers fewer than 60% of the lesson quizzes';
   if (trendOf(live, lessons) === 'down' && projectState(projs.own) !== 'passed') return 'Engagement falling and individual project not passing';
   const studied = Object.values(prac).filter(p => p.studied).length;
   if (held >= 6 && projectState(projs.own) === 'none' && studied === 0) return 'No project submitted and no module studied';
@@ -439,7 +399,7 @@ export function myData(user) {
     site: 'The Agentic Work',
     you: { email: user.email, first_name: user.first_name, last_name: user.last_name, comment: user.comment, registered: user.registered_at, last_seen: user.last_seen },
     group: g && { institution: g.institution, group: g.code, program: g.programme },
-    lesson_answers: all(`SELECT l.number AS lesson, i.label, i.question, a.choice AS your_answer, i.correct, a.at
+    lesson_answers: all(`SELECT l.number AS lesson, i.kind AS quiz, i.label, i.question, a.choice AS your_answer, i.correct, a.at
       FROM answers a JOIN items i ON i.id = a.item_id JOIN lessons l ON l.id = i.lesson_id WHERE a.user_id = ? ORDER BY l.number, i.seq`, user.id),
     practice: all('SELECT module, exercise, answer, correct, at FROM practice WHERE user_id = ? ORDER BY module, exercise', user.id),
     projects: all('SELECT id, kind, repo, submitted_at FROM projects WHERE user_id = ? ORDER BY kind', user.id).map(p => ({

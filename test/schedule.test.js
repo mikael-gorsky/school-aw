@@ -37,12 +37,12 @@ test('the schedule is imported into the group, can run again, and keeps answers'
   assert.equal(db.get('SELECT starts_at FROM lessons WHERE id = ?', ls[2].id).starts_at, '2026-11-15T08:00:00.000Z');
 });
 
-test('a lesson is held, today or coming by the date in Israel', () => {
+test('a lesson is held, live, today or coming by the calendar in Israel', () => {
   const l = { state: 'planned', starts_at: '2026-11-01T08:00:00.000Z', ends_at: '2026-11-01T11:00:00.000Z' };
   assert.equal(lessonPhase(l, new Date('2026-10-31T12:00:00Z')), 'coming');
   assert.equal(lessonPhase(l, new Date('2026-11-01T06:00:00Z')), 'today');
   assert.equal(lessonPhase(l, new Date('2026-11-01T12:00:00Z')), 'held');
-  assert.equal(lessonPhase({ ...l, state: 'live' }, new Date('2026-11-01T12:00:00Z')), 'live');
+  assert.equal(lessonPhase(l, new Date('2026-11-01T09:00:00Z')), 'live');
 });
 
 test('the Teaching Assistant gets the date and the group schedule, without names', () => {

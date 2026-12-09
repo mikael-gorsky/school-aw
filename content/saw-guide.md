@@ -1,6 +1,6 @@
 # How The Agentic Work website works
 
-The Agentic Work is the website that supports students of Mikael Gorsky's programs during live lessons and between them. A team of named AI agents runs parts of the work, and the teacher directs them and sets every grade.
+The Agentic Work is the website that supports students of Mikael Gorsky's programs before, after and between lessons. A team of named AI agents runs parts of the work, and the teacher directs them and sets every grade.
 
 ## Signing in and registering
 
@@ -9,10 +9,10 @@ A student registers once with Google, using the email address they gave their co
 ## The parts of the site
 
 - **My program** is the page a student sees after signing in. It shows the next lesson with its room on campus and its Zoom link, the student's group, the schedule of the group's meetings in Israel time with the room (each marked held, today or coming), the description of the program, what the student will be able to do, the parts of the grade and how work is graded, the curriculum part by part and module by module, the projects and their rules, the course policies, the textbook and reading, and the documents.
-- **Test your understanding** (formerly Learn in class) is open beside the lecture, in class or on Zoom. Before the lecture a warm-up quiz opens; after each block of the lecture a short exercise opens with a timer. The student answers on a phone or laptop, and the teacher shows the class results. Answers count towards class engagement. After the lesson the student may rate it anonymously.
+- **Test your understanding** (formerly Learn in class) has 2 quizzes for each lesson, taken on the student's own time, never during the lecture. The quiz before the lesson has 3 general questions on what the student already knows; it opens 3 days before the lesson and closes when the lesson starts. The quiz after the lesson has 10 specific questions on what was taught; it opens when the lesson ends and closes 3 days later. The student may change answers until a quiz closes, and then sees the right answers and the score. Taking the quizzes counts towards class engagement. After the lesson the student may also rate it anonymously.
 - **Study alone** lists the modules. Each module has a study page with an introduction, the key ideas, the reading in the textbook and practice exercises. Practice answers count towards no grade. The page also has @tutor, which answers questions from the course rules only, and passes a question it cannot answer to the teacher without the student's name.
 - **Submit projects** is where the student links the public GitHub repository of each project. @reviewer checks the repository's structure and history: public access, a context file, commits spread over time, clear commit messages, tests, a record of the work with the agent, and a README. It explains every failed check. The check never grades; the teacher grades the work itself.
-- **My progress** shows the student's own figures set against the average of the group: live exercises answered and their score, practice accuracy, modules studied and projects passing. Only the student sees their own figures.
+- **My progress** shows the student's own figures set against the average of the group: quiz questions answered, the quiz score before and after each lesson, practice accuracy, modules studied and projects passing. Only the student sees their own figures.
 - **My account** opens from the student's name at the top right. It shows the first name and the first letter of the last name, which the student can correct, the email, institution, group and program, a comment that only the student and the teacher see, Download my data, which gives one file with everything the site keeps about the student, and Sign out.
 - **Contact us** sends a message to the teacher, who answers by email.
 
@@ -22,7 +22,7 @@ On every page a student sees a round button in the lower right corner, labeled "
 
 ## The agents
 
-- @proctor runs the live lessons: it opens the warm-up quiz and the exercises after each block.
+- @proctor runs the lesson quizzes: it opens and closes the quiz before and the quiz after each lesson by the calendar.
 - @tutor answers questions about the course rules on Study alone.
 - @reviewer checks project repositories on Submit projects.
 - @analyst prepares the progress figures and the anonymous lesson ratings.

@@ -66,9 +66,9 @@ test('moving an address to another group moves the student', async () => {
 
 test('removing an address from the list ends the access at once', async () => {
   const { jar } = await signInDev('student.one@gmail.com');
-  assert.equal((await req('GET', '/class/live', { jar })).status, 200);
+  assert.equal((await req('GET', '/account/data.json', { jar })).status, 200);
   await req('POST', '/teacher/access/remove', { jar: teacher.jar, form: { email: 'student.one@gmail.com' } });
-  assert.equal((await req('GET', '/class/live', { jar })).status, 401);
+  assert.equal((await req('GET', '/account/data.json', { jar })).status, 401);
   const again = await signInDev('student.one@gmail.com');
   assert.match(again.r.location, /^\/register\?e=refused&r=/);
 });
