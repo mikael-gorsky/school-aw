@@ -1,0 +1,27 @@
+// A student never learns of other groups on the site (owner's question of
+// 9 December 2026): no page a signed-in student opens names another group,
+// institution or program.
+import test, { after } from 'node:test';
+import assert from 'node:assert/strict';
+import { req, signInDev, stop } from './helpers.js';
+
+after(stop);
+const teacher = await signInDev('teacher@example.com');
+await req('POST', '/teacher/access/permit', { jar: teacher.jar, form: { emails: 'hit.a@gmail.com', institution: 'Holon Institute of Technology', code: '62121-2', programme: 'ase' } });
+await req('POST', '/teacher/access/permit', { jar: teacher.jar, form: { emails: 'pk.a@gmail.com', institution: 'Plaksha University', code: 'MSAI 2026/27', programme: 'ase-plaksha' } });
+
+const PAGES = ['/', '/program', '/class', '/study', '/study/1', '/projects', '/progress', '/account', '/onboarding', '/agents', '/contact', '/privacy'];
+
+for (const [email, others] of [
+  ['pk.a@gmail.com', [/Holon/, /62121/, /\bHIT\b/, /Israel time/]],
+  ['hit.a@gmail.com', [/Plaksha/, /MSAI/, /India time/]],
+]) {
+  test(`${email} sees no other group on any page`, async () => {
+    const s = await signInDev(email);
+    for (const p of PAGES) {
+      const r = await req('GET', p, { jar: s.jar });
+      assert.equal(r.status, 200, p);
+      for (const re of others) assert.doesNotMatch(r.text, re, `${p} shows ${re}`);
+    }
+  });
+}
