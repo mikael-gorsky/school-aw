@@ -140,15 +140,13 @@ CREATE TABLE IF NOT EXISTS survey_answers(
   at TEXT NOT NULL,
   UNIQUE(survey_id, voter)
 );
--- The onboarding questionnaire (decision of 9 December 2026): anonymous, with
--- a one-way voter key like the surveys, and the answers as JSON.
-CREATE TABLE IF NOT EXISTS onboarding_answers(
-  id INTEGER PRIMARY KEY,
-  group_id INTEGER NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
-  voter TEXT NOT NULL,
+-- The onboarding questionnaire (decision of 9 December 2026): recorded with
+-- the student, since the teacher uses it to analyze progress; the answers as
+-- JSON. It goes with the student when the group's data is deleted.
+CREATE TABLE IF NOT EXISTS onboarding(
+  user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
   answers TEXT NOT NULL,
-  at TEXT NOT NULL,
-  UNIQUE(group_id, voter)
+  at TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS practice(
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -250,6 +248,9 @@ export function minimizeNames() {
 }
 
 function migrate() {
+  // The first, anonymous form of the onboarding answers was replaced on the day
+  // it shipped, before any student answered (decision of 9 December 2026).
+  db.exec('DROP TABLE IF EXISTS onboarding_answers');
   const have = new Set(db.prepare('PRAGMA table_info(users)').all().map(c => c.name));
   for (const col of ['first_name', 'last_name', 'comment']) {
     if (!have.has(col)) db.exec(`ALTER TABLE users ADD COLUMN ${col} TEXT`);

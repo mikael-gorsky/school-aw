@@ -491,7 +491,7 @@ export function questionnaireMarkup({ prev = {}, readOnly = false } = {}) {
     const opts = q.options.map(o => `<label class="opt"><input type="${type}" name="${q.id}" value="${esc(o)}"${was(o) ? ' checked' : ''}${readOnly ? ' disabled' : ''}><span>${esc(o)}</span></label>`).join('');
     return `${sec}<fieldset class="qz"><legend>${label}</legend>${opts}</fieldset>`;
   }).join('');
-  const body = `<p class="ch">onboarding questionnaire · anonymous <span class="r">@analyst</span></p><h2 class="h2" style="font-size:24px">${esc(qn.title)}</h2><p class="fg2" style="margin:0 0 8px">${esc(qn.intro)}</p>${qs}
+  const body = `<p class="ch">onboarding questionnaire <span class="r">@analyst</span></p><h2 class="h2" style="font-size:24px">${esc(qn.title)}</h2><p class="fg2" style="margin:0 0 8px">${esc(qn.intro)}</p>${qs}
    <div class="row" style="margin-top:6px"><button type="${readOnly ? 'button' : 'submit'}" class="btn pri"${readOnly ? ' disabled' : ''}>Send my answers</button></div>`;
   return readOnly ? `<div class="card hl">${body}</div>` : `<form method="post" action="/onboarding" class="card hl">${body}</form>`;
 }
@@ -503,5 +503,5 @@ export function onboardingPage(ctx, prev = {}, err = '') {
 
 // The card at the top of every student page until the questionnaire is answered.
 export function onboardingCard() {
-  return `<div class="wrap" style="padding-top:20px"><div class="card hl row" style="justify-content:space-between;gap:14px"><div style="flex:1 1 320px"><p class="ch" style="margin:0 0 6px">onboarding questionnaire</p><p class="fg2" style="margin:0">Your teacher asks every new student 16 short questions, to shape the course for your group. It takes about 5 minutes, and your answers are anonymous.</p></div><a class="btn pri" href="/onboarding">Answer the questions</a></div></div>`;
+  return `<div class="wrap" style="padding-top:20px"><div class="card hl row" style="justify-content:space-between;gap:14px"><div style="flex:1 1 320px"><p class="ch" style="margin:0 0 6px">onboarding questionnaire</p><p class="fg2" style="margin:0">Your teacher asks every new student 16 short questions, to shape the course for your group. It takes about 5 minutes.</p></div><a class="btn pri" href="/onboarding">Answer the questions</a></div></div>`;
 }

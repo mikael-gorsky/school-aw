@@ -1,6 +1,6 @@
 // The onboarding questionnaire (decision of 9 December 2026): every student
-// answers it once, anonymously; the teacher sees it read-only and the totals
-// of a group only from 5 or more answers.
+// answers it once; the answers are recorded with the student, and the teacher
+// sees them with names and the questionnaire read-only.
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { req, signInDev, db, stop } from './helpers.js';
@@ -31,17 +31,10 @@ test('a student sees the card on every page until answering, then never again', 
   assert.doesNotMatch((await req('GET', '/program', { jar: s.jar })).text, /Answer the questions/);
   // A second answer is not recorded.
   await answer(s.jar);
-  assert.equal(db.get('SELECT COUNT(*) AS n FROM onboarding_answers WHERE group_id = ?', g.id).n, 1);
-  const saved = JSON.parse(db.get('SELECT answers FROM onboarding_answers WHERE group_id = ?', g.id).answers);
-  assert.deepEqual(saved.besides, [qs[0].options[0], qs[0].options[1]]);
-});
-
-test('the answers carry no user id, name or email', () => {
-  const row = db.get('SELECT * FROM onboarding_answers WHERE group_id = ?', g.id);
-  assert.deepEqual(Object.keys(row).sort(), ['answers', 'at', 'group_id', 'id', 'voter']);
   const u = db.get('SELECT * FROM users WHERE email = ?', emails[0]);
-  assert.notEqual(row.voter, String(u.id));
-  assert.doesNotMatch(row.answers + row.voter, /onb\.1|gmail/);
+  assert.equal(db.get('SELECT COUNT(*) AS n FROM onboarding').n, 1);
+  const saved = JSON.parse(db.get('SELECT answers FROM onboarding WHERE user_id = ?', u.id).answers);
+  assert.deepEqual(saved.besides, [qs[0].options[0], qs[0].options[1]]);
 });
 
 test('a choice question left empty, or an answer that is not an option, is refused', async () => {
@@ -50,22 +43,29 @@ test('a choice question left empty, or an answer that is not an option, is refus
   assert.equal(r.status, 200);
   assert.match(r.text, /Please answer every question with options/);
   await answer(s.jar, pairs().map(([k, v]) => [k, k === 'web' ? 'Something made up' : v]));
-  assert.equal(db.get('SELECT COUNT(*) AS n FROM onboarding_answers WHERE group_id = ?', g.id).n, 1);
+  assert.equal(db.get('SELECT COUNT(*) AS n FROM onboarding').n, 1);
 });
 
-test('the teacher sees the questionnaire read-only, and the totals only from 5 answers', async () => {
+test('the teacher sees each student by name, the totals, and the questionnaire read-only', async () => {
+  await req('POST', '/account', { jar: (await signInDev(emails[0])).jar, form: { first_name: 'Ravi', last_name: 'P' } });
   let page = (await req('GET', `/teacher/onboarding?group=${g.id}`, { jar: teacher.jar })).text;
   assert.match(page, /1 <span[^>]*>of 2 answered/);
-  assert.match(page, /appear when 5 or more/);
-  assert.doesNotMatch(page, /I like building things/);
+  assert.match(page, /Not answered yet: onb\.2@gmail\.com/);
+  assert.match(page, /<summary>[^<]*<\/summary>/);
+  assert.match(page, /I like building things/);
   assert.doesNotMatch(page, /<form method="post" action="\/onboarding"/);
   assert.match(page, /disabled/);
-  for (const e of emails.slice(1, 5)) await answer((await signInDev(e)).jar);
-  page = (await req('GET', `/teacher/onboarding?group=${g.id}`, { jar: teacher.jar })).text;
-  assert.match(page, /5 of 5 students answered/);
-  assert.match(page, /I like building things/);
   // The teacher cannot fill it in.
   assert.equal((await req('POST', '/onboarding', { jar: teacher.jar, form: pairs() })).status, 403);
+});
+
+test('the answers go with the student when the student is deleted', async () => {
+  const s6 = await signInDev(emails[5]);
+  await answer(s6.jar);
+  const u = db.get('SELECT * FROM users WHERE email = ?', emails[5]);
+  assert.equal(db.get('SELECT COUNT(*) AS n FROM onboarding WHERE user_id = ?', u.id).n, 1);
+  db.run('DELETE FROM users WHERE id = ?', u.id);
+  assert.equal(db.get('SELECT COUNT(*) AS n FROM onboarding WHERE user_id = ?', u.id).n, 0);
 });
 
 test('the student finds their own answers in Download my data', async () => {

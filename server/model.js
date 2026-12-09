@@ -419,7 +419,7 @@ export function myData(user) {
     lesson_ratings: lessonRatings,
     module_ratings: moduleRatings,
     survey_answers: surveys,
-    onboarding_answers: (r => (r ? { ...JSON.parse(r.answers), at: r.at } : null))(g ? get('SELECT answers, at FROM onboarding_answers WHERE group_id = ? AND voter = ?', g.id, voterKey(user.id, 'onboarding')) : null),
+    onboarding_answers: (r => (r ? { ...JSON.parse(r.answers), at: r.at } : null))(get('SELECT answers, at FROM onboarding WHERE user_id = ?', user.id)),
     messages: all('SELECT topic, body, at FROM messages WHERE email = ? ORDER BY at', user.email),
   };
 }

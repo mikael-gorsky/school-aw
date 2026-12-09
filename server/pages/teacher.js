@@ -476,19 +476,26 @@ export function tAgents(ctx) {
 }
 
 // ---------- The onboarding questionnaire ----------
-// Decision of 9 December 2026: the teacher sees the questionnaire read-only,
-// and the answers of a group only as totals from 5 or more students.
+// Decision of 9 December 2026: the teacher sees each student's answers with
+// the student's name, the totals of the group, and the questionnaire itself
+// read-only; the teacher never fills it in.
+const nameOf = u => [u.first_name, u.last_name].filter(Boolean).join(' ') || u.email;
+const ansText = a => (a == null ? '–' : Array.isArray(a) ? a.join('; ') : a);
+const ONB_KEY = ['web', 'env', 'opencode', 'openrouter', 'aim'];
 export function tOnboarding(ctx) {
   const g = ctx.group;
   if (!g) return noGroup();
-  const size = M.members(g.id).length;
   const r = O.results(g.id);
-  const res = !r.shown
-    ? `<div class="card"><p class="ch">answers of this group</p><p style="margin:0 0 6px;font-size:28px;font-weight:800;line-height:1">${r.n} <span style="font-size:16px;color:var(--muted);font-weight:600">of ${size} answered</span></p><p class="fg2" style="margin:0;font-size:15px">The totals appear when 5 or more students of the group have answered. Answers are anonymous.</p></div>`
-    : `<p class="fg2" style="margin:0 0 14px">${r.n} of ${size} students answered. Answers are anonymous.</p><div class="cols" style="--b:420px">${r.questions.map(q => q.type === 'text'
-      ? `<div class="card"><p class="ch">${esc(q.text)} <span class="r">${q.texts.length} answers</span></p>${q.texts.length ? q.texts.map(t => `<p class="fg2" style="margin:0 0 8px;font-size:14.5px">“${esc(t)}”</p>`).join('') : '<p class="fg2" style="margin:0">No answers.</p>'}</div>`
-      : `<div class="card"><p class="ch">${esc(q.text)} <span class="r">${q.type === 'many' ? 'several answers' : 'one answer'}</span></p>${hbars(q.options.map((o, i) => ({ l: o, v: q.counts[i], tip: `${o}: ${q.counts[i]} of ${r.n}` })), { max: r.n, fmt: v => String(v) })}</div>`).join('')}</div>`;
+  const qOf = Object.fromEntries(r.questions.map(q => [q.id, q]));
+  const table = r.rows.length
+    ? `<div class="section card" style="padding:6px 0"><p class="ch" style="padding:16px 20px 0">each student <span class="r">${r.n} answered</span></p><div class="scroll"><table class="tbl" style="min-width:980px"><thead><tr><th>student</th>${ONB_KEY.map(k => `<th>${esc(qOf[k].text.replace(/\?$/, ''))}</th>`).join('')}</tr></thead><tbody>${r.rows.map(x => `<tr><td style="font-weight:700"><details><summary>${esc(nameOf(x.person))}</summary><dl class="kv" style="margin:10px 0 0;font-size:14px;font-weight:400">${r.questions.map(q => `<dt>${esc(q.text)}</dt><dd>${esc(ansText(x.answers[q.id]))}</dd>`).join('')}</dl></details></td>${ONB_KEY.map(k => `<td class="fg2" style="font-size:14px">${esc(ansText(x.answers[k]))}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="small" style="padding:10px 20px">Open a name to see all of that student's answers.</p></div>`
+    : '';
+  const waiting = r.waiting.length ? `<p class="fg2" style="margin:12px 0 0;font-size:14.5px">Not answered yet: ${r.waiting.map(p => esc(nameOf(p))).join(', ')}.</p>` : '';
+  const totals = r.n ? `<div class="cols section" style="--b:420px">${r.questions.map(q => q.type === 'text'
+      ? `<div class="card"><p class="ch">${esc(q.text)}</p>${r.rows.filter(x => x.answers[q.id]).map(x => `<p class="fg2" style="margin:0 0 8px;font-size:14.5px"><b>${esc(nameOf(x.person))}:</b> ${esc(x.answers[q.id])}</p>`).join('') || '<p class="fg2" style="margin:0">No answers.</p>'}</div>`
+      : `<div class="card"><p class="ch">${esc(q.text)} <span class="r">${q.type === 'many' ? 'several answers' : 'one answer'}</span></p>${hbars(q.options.map((o, i) => ({ l: o, v: q.counts[i], tip: `${o}: ${q.counts[i]} of ${r.n}` })), { max: r.n, fmt: v => String(v) })}</div>`).join('')}</div>` : '';
   return `<div class="wrap page">${head('analyst --onboarding', 'Onboarding questionnaire', `${scope(ctx)}. Every new student answers it once, after the first sign-in.`, groupSwitch(ctx) + ag('analyst'))}
-   <div class="section">${res}</div>
+   <div class="section card"><p class="ch">answers of this group</p><p style="margin:0 0 6px;font-size:28px;font-weight:800;line-height:1">${r.n} <span style="font-size:16px;color:var(--muted);font-weight:600">of ${r.size} answered</span></p>${waiting}</div>
+   ${table}${totals}
    <div class="section"><p class="ch">the questionnaire as students see it</p>${questionnaireMarkup({ readOnly: true })}</div></div>`;
 }

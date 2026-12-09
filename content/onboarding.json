@@ -1,7 +1,7 @@
 {
-  "_note": "The onboarding questionnaire (decision of 9 December 2026). Every student of every program answers it once, after the first sign-in. Answers are anonymous, like the surveys: the teacher sees them only as totals from 5 or more students of a group. Types: one (a single answer), many (several answers), text (free text, optional).",
+  "_note": "The onboarding questionnaire (decision of 9 December 2026). Every student of every program answers it once, after the first sign-in. The answers are recorded with the student, for the teacher to use when analyzing progress. Types: one (a single answer), many (several answers), text (free text, optional).",
   "title": "Getting to know you",
-  "intro": "16 short questions on what you have done so far and where you are heading. They help your teacher shape the course for your group. It takes about 5 minutes. Your answers are anonymous.",
+  "intro": "16 short questions on what you have done so far and where you are heading. They help your teacher shape the course for your group. It takes about 5 minutes.",
   "questions": [
     { "id": "besides", "type": "many", "section": "What you do besides your studies",
       "text": "Besides your studies, which of these do you do or have you done?",

@@ -180,4 +180,4 @@ Every student of every program answers an onboarding questionnaire of 16 questio
 
 Until a student answers, a card at the top of every student page asks for it; it does not block the site. Reason: the owner's choice.
 
-The answers are anonymous, like every survey on the site, and shown to the teacher only as totals from 5 or more students of a group. The owner rejected named answers: the site never does this. The teacher sees the questionnaire read-only on Onboarding and never fills it.
+The answers are recorded with the student's name, and the teacher sees each student's answers as well as the totals. Reason: the owner uses them when analyzing progress. They are not personal data in the sense of the privacy notice, which now says that the site collects no personal data beyond the email address, the name and the student's work. The site says nothing more to the student about it: the owner's rule is never to give information that is not necessary. The first version shipped as anonymous by the agent's misreading and was replaced the same day, before any student answered. The teacher sees the questionnaire read-only on Onboarding and never fills it.

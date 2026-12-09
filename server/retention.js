@@ -75,7 +75,6 @@ export function purgeGroup(groupId) {
     run("UPDATE lesson_ratings SET voter = 'gone:' || id WHERE lesson_id IN (SELECT id FROM lessons WHERE group_id = ?)", g.id);
     run("UPDATE module_ratings SET voter = 'gone:' || id WHERE group_id = ?", g.id);
     run("UPDATE survey_answers SET voter = 'gone:' || id WHERE survey_id IN (SELECT id FROM surveys WHERE group_id = ?)", g.id);
-    run("UPDATE onboarding_answers SET voter = 'gone:' || id WHERE group_id = ?", g.id);
     run('UPDATE groups SET purged_at = ? WHERE id = ?', now(), g.id);
   });
   log('steward', `deleted the personal data of group ${g.code}, 4 months after its course and 7 days after the notice`);
