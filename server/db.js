@@ -148,6 +148,27 @@ CREATE TABLE IF NOT EXISTS onboarding(
   answers TEXT NOT NULL,
   at TEXT NOT NULL
 );
+-- Course files for each group (decision of 9 December 2026): an uploaded file
+-- kept in DATA_DIR/files, or a link to a file kept elsewhere.
+CREATE TABLE IF NOT EXISTS files(
+  id INTEGER PRIMARY KEY,
+  kind TEXT NOT NULL CHECK(kind IN ('file','link')),
+  name TEXT NOT NULL,
+  description TEXT,
+  stored TEXT, size INTEGER, type TEXT,
+  url TEXT,
+  created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS file_groups(
+  file_id INTEGER NOT NULL REFERENCES files(id) ON DELETE CASCADE,
+  group_id INTEGER NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
+  PRIMARY KEY(file_id, group_id)
+);
+CREATE TABLE IF NOT EXISTS downloads(
+  file_id INTEGER NOT NULL REFERENCES files(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS practice(
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   module INTEGER NOT NULL,

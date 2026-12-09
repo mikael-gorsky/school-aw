@@ -419,6 +419,7 @@ export function myData(user) {
     lesson_ratings: lessonRatings,
     module_ratings: moduleRatings,
     survey_answers: surveys,
+    file_downloads: all('SELECT f.name, d.at FROM downloads d JOIN files f ON f.id = d.file_id WHERE d.user_id = ? ORDER BY d.at', user.id),
     onboarding_answers: (r => (r ? { ...JSON.parse(r.answers), at: r.at } : null))(get('SELECT answers, at FROM onboarding WHERE user_id = ?', user.id)),
     messages: all('SELECT topic, body, at FROM messages WHERE email = ? ORDER BY at', user.email),
   };

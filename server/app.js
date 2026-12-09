@@ -1,5 +1,6 @@
 // The request handler: sessions, the routes and the security rules that apply
 // to every request. server/main.js starts it; the tests start it on a free port.
+import fs from 'node:fs';
 import { config, secureCookies } from './config.js';
 import { all, get, run, now, log, setting, setSetting, lastInitial } from './db.js';
 import { COOKIE, createSession, sessionUser, endSession, admit, demoLogin, googleStart, googleFinish, applyProfile, normEmail, claimListed } from './auth.js';
@@ -25,6 +26,7 @@ import { useZone, zoneOfProgramme } from './tz.js';
 import { scheduleContext, importSchedule } from './schedule.js';
 import { mailConfigured, sendMail } from './mail.js';
 import { isSpam } from './spam.js';
+import * as F from './files.js';
 import crypto from 'node:crypto';
 
 export const MOVED_FROM = ['school.mgorsky.net', 'www.theagentic.work'];
@@ -562,6 +564,25 @@ on('POST', '/teacher/ai', { roles: TEACHER }, ctx => {
   return { redirect: '/teacher/agents', flash: `The Teaching Assistant and @tutor are running again, with another $${dollars} allowed.` };
 });
 on('POST', '/teacher/ai/seen', { roles: TEACHER }, () => { dismissAlerts(); return { redirect: '/teacher/agents' }; });
+// ---------- course files (decision of 9 December 2026) ----------
+const groupList = v => [...new Set([].concat(v || []).join(',').split(',').map(Number).filter(n => n > 0 && M.groupById(n)))];
+on('GET', '/teacher/files', { roles: TEACHER, title: 'Files' }, ctx => T.tFiles(ctx));
+on('POST', '/teacher/files/upload', { roles: TEACHER, raw: true }, async ctx => {
+  const q = ctx.query;
+  const r = await F.saveUpload(ctx.req, { name: q.name, description: q.description, groups: groupList(q.groups), type: ctx.req.headers['content-type'], filename: q.filename });
+  return { status: r.ok ? 200 : 400, json: r.ok ? { ok: true } : { error: r.error } };
+});
+on('POST', '/teacher/files/link', { roles: TEACHER }, ctx => {
+  const r = F.addLink({ name: ctx.form.name, description: ctx.form.description, url: ctx.form.url, groups: groupList(ctx.form.groups) });
+  return { redirect: '/teacher/files', flash: r.ok ? 'The link is added. The students of the chosen groups see it on My program.' : r.error };
+});
+on('POST', '/teacher/files/delete', { roles: TEACHER }, ctx => ({ redirect: '/teacher/files', flash: F.removeFile(Number(one(ctx.form.id))) ? 'The file is deleted.' : 'This file was already deleted.' }));
+on('GET', '/files/(\\d+)', { roles: ['student', 'demo', 'teacher'] }, (ctx, id) => {
+  const f = ctx.role === 'teacher' ? F.fileById(Number(id)) : F.openForStudent(ctx.user, Number(id));
+  if (!f) return null;
+  if (f.kind === 'link') return { redirect: f.url };
+  return { file: { path: F.storedPath(f), name: F.downloadName(f), type: f.type, size: f.size } };
+});
 on('POST', '/teacher/access/notspam', { roles: TEACHER }, ctx => {
   const m = get('SELECT * FROM messages WHERE id = ? AND spam = 1', Number(one(ctx.form.id)));
   if (!m) return back(ctx, '/teacher/access', 'This message is no longer in the spam list.');
@@ -634,7 +655,8 @@ export async function handle(req, res) {
   try {
     if (req.method === 'POST') {
       if (!sameOrigin(req)) return send(res, 403, 'This form must be sent from the site itself.', { 'content-type': 'text/plain; charset=utf-8' });
-      const text = await readBody(req);
+      // An upload streams its body to disk in its route (server/files.js).
+      const text = route && route.opts.raw ? '' : await readBody(req);
       form = String(req.headers['content-type'] || '').includes('application/json') ? (JSON.parse(text || '{}') || {}) : parseForm(text);
     }
     const ctx = contextFor(req, url, form, cookies);
@@ -661,6 +683,16 @@ export async function handle(req, res) {
     let status = out.status || 200;
     if (out.redirect) { status = 303; headers.location = out.redirect; send(res, status, '', headers); }
     else if (out.json) { headers['content-type'] = 'application/json; charset=utf-8'; headers['cache-control'] = 'no-store'; send(res, status, JSON.stringify(out.json), headers); }
+    else if (out.file) {
+      // A course file, as a download (decision of 9 December 2026).
+      const f = out.file;
+      headers['content-type'] = f.type || 'application/octet-stream';
+      headers['content-length'] = String(f.size);
+      headers['content-disposition'] = `attachment; filename="${f.name.replace(/[^\x20-\x7e]/g, '_')}"; filename*=UTF-8''${encodeURIComponent(f.name)}`;
+      headers['cache-control'] = 'private, no-store';
+      res.writeHead(200, { ...SECURITY, ...headers });
+      if (req.method === 'HEAD') res.end(); else fs.createReadStream(f.path).on('error', () => res.destroy()).pipe(res);
+    }
     else if (out.text != null) { headers['content-type'] = out.type || 'text/plain; charset=utf-8'; Object.assign(headers, out.headers || {}); send(res, status, out.text, headers); }
     else {
       if (ctx.role === 'demo' && req.method === 'GET') run('INSERT INTO demo_visits(path, at) VALUES(?, ?)', p, now());

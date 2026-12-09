@@ -17,6 +17,7 @@ import { currentZone, zoneName } from '../tz.js';
 import { retentionOf, NOTICE_MONTHS, NOTICE_DAYS } from '../retention.js';
 import { lessonPhase } from '../schedule.js';
 import * as O from '../onboarding.js';
+import * as F from '../files.js';
 import { questionnaireMarkup } from './student.js';
 
 const r1 = v => (v == null ? '–' : (Math.round(v * 10) / 10).toFixed(1));
@@ -500,4 +501,40 @@ export function tOnboarding(ctx) {
    <div class="section card"><p class="ch">answers of this group</p><p style="margin:0 0 6px;font-size:28px;font-weight:800;line-height:1">${r.n} <span style="font-size:16px;color:var(--muted);font-weight:600">of ${r.size} answered</span></p>${waiting}</div>
    ${table}${totals}
    <div class="section"><p class="ch">the questionnaire as students see it</p>${questionnaireMarkup({ readOnly: true })}</div></div>`;
+}
+
+// ---------- Files ----------
+// Decision of 9 December 2026: the teacher uploads a file or adds a link for
+// one or several groups, and sees who downloaded each one.
+export function tFiles(ctx) {
+  const groups = M.groupsAll().filter(g => !g.is_demo);
+  const boxes = prefix => groups.map(g => `<label class="tog"><input type="checkbox" name="groups" value="${g.id}"><span>${esc(M.groupLabel(g))}</span></label>`).join('');
+  const desc = id => `<label class="f" for="${id}">description <span class="mono small">(at most ${F.DESC_MAX} characters)</span></label><textarea class="inp" id="${id}" name="description" rows="2" maxlength="${F.DESC_MAX}"></textarea>`;
+  const upload = `<form class="card" data-upload style="--b:380px"><p class="ch">upload a file <span class="r">up to 100 MB</span></p>
+    <label class="f" for="uf">file</label><input class="inp" id="uf" type="file" name="file" required>
+    <label class="f" for="un" style="margin-top:12px">name</label><input class="inp" id="un" name="name" maxlength="160" required>
+    <div style="margin-top:12px">${desc('ud')}</div>
+    <p class="mono small" style="margin:14px 0 8px">groups</p><div class="row">${boxes('u')}</div>
+    <div class="row" style="margin-top:16px"><button class="btn pri" type="submit">Upload</button><span class="small" data-upload-status></span></div></form>`;
+  const link = `<form method="post" action="/teacher/files/link" class="card" style="--b:380px"><p class="ch">add a link <span class="r">for example to pCloud</span></p>
+    <label class="f" for="lu">address of the file</label><input class="inp" id="lu" name="url" type="url" placeholder="https://" required>
+    <label class="f" for="ln" style="margin-top:12px">name</label><input class="inp" id="ln" name="name" maxlength="160" required>
+    <div style="margin-top:12px">${desc('ld')}</div>
+    <p class="mono small" style="margin:14px 0 8px">groups</p><div class="row">${boxes('l')}</div>
+    <div class="row" style="margin-top:16px"><button class="btn pri" type="submit">Add the link</button></div>
+    <p class="note">The site records who clicked Download. A link works for anyone who has it.</p></form>`;
+  const list = F.allFiles().map(f => {
+    const per = f.groups.map(gid => {
+      const g = M.groupById(gid); if (!g) return '';
+      const rows = F.downloadsOf(f.id, gid);
+      const done = rows.filter(r => r.n > 0);
+      const who = rows.map(r => `<tr><td>${esc([r.first_name, r.last_name].filter(Boolean).join(' ') || r.email)}</td><td class="m">${r.n ? esc(fmtDate(r.first)) : '–'}</td><td class="m">${r.n || ''}</td></tr>`).join('');
+      return `<details style="margin-top:8px"><summary class="fg2" style="font-size:14.5px">${esc(M.groupLabel(g))} · downloaded by ${done.length} of ${rows.length}</summary>${rows.length ? `<div class="scroll"><table class="tbl" style="min-width:420px;margin-top:8px"><thead><tr><th>student</th><th>first download</th><th>times</th></tr></thead><tbody>${who}</tbody></table></div>` : '<p class="small">No students have registered in this group yet.</p>'}</details>`;
+    }).join('');
+    return `<article class="card"><div class="row" style="justify-content:space-between;gap:10px 20px;align-items:flex-start"><div style="flex:999 1 380px;min-width:0"><p class="row" style="gap:6px 12px;margin:0 0 4px"><b style="font-size:16px">${esc(f.name)}</b><span class="chip">${f.kind === 'link' ? 'link' : esc(F.sizeText(f.size))}</span><span class="mono small">${esc(fmtDay(f.created_at))}</span></p>${f.description ? `<p class="fg2" style="margin:0;font-size:15px">${esc(f.description)}</p>` : ''}${per}</div>
+      <div class="row"><a class="btn sec" style="min-height:38px;font-size:14px" href="/files/${f.id}">Open</a><form method="post" action="/teacher/files/delete" class="inline" data-confirm="Delete ${esc(f.name)} for every group?"><input type="hidden" name="id" value="${f.id}"><button class="btn out" style="min-height:38px;font-size:14px">Delete</button></form></div></div></article>`;
+  }).join('');
+  return `<div class="wrap page">${head('steward --files', 'Files', 'Presentations and documents for your groups. The students of each group see them on My program.')}
+   <div class="cols section">${upload}${link}</div>
+   <div class="section"><div class="sechead"><h2 class="h2">Files of your groups</h2></div><div class="stack" style="gap:12px">${list || '<p class="fg2">No files yet.</p>'}</div></div></div>`;
 }

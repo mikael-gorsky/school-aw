@@ -16,6 +16,8 @@ const { mkdtempSync } = await import('node:fs');
 const { tmpdir } = await import('node:os');
 const { join } = await import('node:path');
 process.env.BACKUP_DIR = mkdtempSync(join(tmpdir(), 'saw-test-backups-'));
+// Uploaded course files go to a throwaway folder too.
+process.env.DATA_DIR = mkdtempSync(join(tmpdir(), 'saw-test-data-'));
 
 const http = await import('node:http');
 const db = await import('../server/db.js');

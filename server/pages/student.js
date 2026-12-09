@@ -7,6 +7,7 @@ import { setting } from '../db.js';
 import { aiAvailable } from '../ai.js';
 import * as M from '../model.js';
 import * as Q from '../quiz.js';
+import * as F from '../files.js';
 import { lessonPhase, dayLabel, timeLabel, israelToIso } from '../schedule.js';
 import { zoneName } from '../tz.js';
 
@@ -145,8 +146,16 @@ function programmeBody(prog, info, lessons, interactive, ctx) {
    <div class="cols section" style="--b:260px;gap:14px">${prog.grade.map(a => `<div class="card" style="padding:16px 18px"><p class="ch" style="margin-bottom:6px">${esc(a.title)} <span class="r">${weight(a.key)} of the grade</span></p><p style="margin:0;font-size:15px" class="fg2">${esc(a.text)}</p></div>`).join('')}</div>
    ${interactive ? scheduleCard(prog, lessons, phase) : ''}
    <h2 class="h2 section">Curriculum</h2>${parts}${after}
+   ${interactive && ctx ? filesCard(ctx) : ''}
    <div class="cols section"><div class="card" style="--b:320px"><p class="ch">documents</p>${docs}</div>
    <div class="card" style="--b:320px"><p class="ch">teacher</p><p style="margin:0 0 6px;font-weight:800;font-size:18px">Mikael Gorsky</p><p class="fg2" style="margin:0 0 14px;font-size:15px">Questions about the program go to your teacher through the Contact us page. Questions about the rules can also go to ${agS('tutor')}.</p><a class="btn sec" href="/contact">Contact us</a></div></div>`;
+}
+
+// The files the teacher shares with the group (decision of 9 December 2026).
+function filesCard(ctx) {
+  const fs_ = F.filesOfGroup(ctx.group.id);
+  const rows = fs_.map(f => `<div class="li" style="align-items:center;gap:10px 18px"><div class="t" style="flex:1 1 260px;min-width:0"><b style="font-size:15.5px">${esc(f.name)}</b>${f.description ? `<span>${esc(f.description)}</span>` : ''}</div><span class="mono small">${f.kind === 'link' ? 'link' : esc(F.sizeText(f.size))}</span><a class="btn sec" style="min-height:38px;font-size:14px" href="/files/${f.id}"${f.kind === 'link' ? ' rel="noopener" target="_blank"' : ''}>Download</a></div>`).join('');
+  return `<div class="section card"><p class="ch">course files <span class="r">from your teacher</span></p>${rows || '<p class="fg2" style="margin:0">Your teacher has not shared any files with your group yet.</p>'}</div>`;
 }
 
 // The meetings of the student's own group, from the semester schedule.
@@ -168,7 +177,7 @@ export function programmePage(ctx) {
     return `<div class="wrap page">${head('cat program', 'My program', 'This page gives you the overview of the program you are enrolled in: its curriculum, your lesson calendar, the parts of your grade, the rules and the documents.')}
      ${steps([['Register once', 'Register with the email address you gave your course organizer.'], ['The site finds your group', 'The site reads your institution and group from the list your teacher keeps.'], ['Your program opens', 'This page shows your program, and the 4 sections show your lessons, modules, projects and exam.']])}
      <div class="section">${exFrame('the overview of a program', ex)}</div>
-     ${signStrip('Sign in to see your program.', ['the curriculum, part by part and module by module', 'your lesson calendar and the Zoom link', `the parts of your grade and the rules for projects${hasExam('ase') ? ' and the exam' : ''}`, 'the program documents'])}</div>`;
+     ${signStrip('Sign in to see your program.', ['the curriculum, part by part and module by module', 'your lesson calendar and the Zoom link', `the parts of your grade and the rules for projects${hasExam('ase') ? ' and the exam' : ''}`, 'the program documents and the files your teacher shares'])}</div>`;
   }
   const g = ctx.group, p = programme(g.programme);
   return `<div class="wrap page">${head('cat program', esc(p.title), `${esc(g.institution)} · group ${esc(g.code)} · teacher Mikael Gorsky`, `<span class="chip">${p.modules.length} modules · ${p.parts.length} parts</span>`)}

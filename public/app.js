@@ -281,3 +281,35 @@ document.addEventListener('change', async e => {
     box.disabled = false; box.focus();
   });
 })();
+
+// ---------- course files: upload (teacher) ----------
+// The file goes as the body of the request, so a large presentation is
+// streamed to the server's disk (decision of 9 December 2026).
+for (const form of $$('form[data-upload]')) {
+  const file = form.querySelector('input[type=file]');
+  const name = form.querySelector('input[name=name]');
+  const status = form.querySelector('[data-upload-status]');
+  file.addEventListener('change', () => { if (file.files[0] && !name.value) name.value = file.files[0].name.replace(/\.[^.]+$/, ''); });
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const f = file.files[0];
+    if (!f) return;
+    if (f.size > 100 * 1024 * 1024) { status.textContent = 'The file is larger than 100 MB. Put it in pCloud and add a link instead.'; return; }
+    const groups = $$('input[name=groups]:checked', form).map(i => i.value).join(',');
+    if (!groups) { status.textContent = 'Choose at least 1 group.'; return; }
+    const q = new URLSearchParams({ name: name.value, description: form.querySelector('[name=description]').value, groups, filename: f.name });
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `/teacher/files/upload?${q}`);
+    xhr.setRequestHeader('content-type', f.type || 'application/octet-stream');
+    xhr.upload.onprogress = ev => { if (ev.lengthComputable) status.textContent = `Uploading: ${Math.round((ev.loaded / ev.total) * 100)}%`; };
+    xhr.onload = () => {
+      let r = {}; try { r = JSON.parse(xhr.responseText); } catch {}
+      if (xhr.status === 200 && r.ok) location.reload();
+      else status.textContent = r.error || 'The upload failed. Please try again.';
+    };
+    xhr.onerror = () => { status.textContent = 'The upload failed. Please try again.'; };
+    form.querySelector('button[type=submit]').disabled = true;
+    xhr.onloadend = () => { form.querySelector('button[type=submit]').disabled = false; };
+    xhr.send(f);
+  });
+}
