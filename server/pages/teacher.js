@@ -10,6 +10,9 @@ import { activeAgents } from './public.js';
 import { totalSpend, monthSpend, spendLimit, aiStopped } from '../spend.js';
 import * as M from '../model.js';
 import * as Q from '../quiz.js';
+import * as J from '../join.js';
+import { mailConfigured } from '../mail.js';
+import { config } from '../config.js';
 import { retentionOf, NOTICE_MONTHS, NOTICE_DAYS } from '../retention.js';
 import { lessonPhase } from '../schedule.js';
 
@@ -256,7 +259,8 @@ export function tProgress(ctx) {
    <div class="section"><div class="sechead"><h2 class="h2">Students</h2><div class="row"><a class="tog" aria-pressed="${onlyFlagged}" href="/teacher/progress${gq(ctx)}${onlyFlagged ? '' : '&flagged=1'}">show flagged only</a><a class="btn out" href="/teacher/export.csv${gq(ctx)}">export CSV for Moodle</a></div></div><div class="card" style="padding:6px 0"><div class="scroll"><table class="tbl" style="min-width:940px"><thead><tr><th>student</th><th>answered</th><th>before</th><th>after</th><th>practice</th><th>modules</th><th>individual project</th><th>tribunal</th>${exam ? '<th>exam</th>' : ''}<th>trend</th></tr></thead><tbody>${tr || '<tr><td colspan="10" class="muted">No students to show.</td></tr>'}</tbody></table></div></div></div></div>`;
 }
 
-// The Moodle export has 2 columns, and Moodle matches each row by email.
+// The Moodle export has the email, the engagement figure and the quiz scores
+// before and after lessons; Moodle matches each row by email.
 export function exportCsv(ctx) {
   const cr = M.classRows(ctx.group.id);
   const q = s => `"${String(s).replace(/"/g, '""')}"`;
@@ -353,6 +357,26 @@ export function tSatisfaction(ctx) {
 }
 
 // ---------- Groups and access ----------
+// Registration by request (decision of 9 December 2026): a link for a group
+// whose addresses the teacher does not have, and the requests that wait for
+// the teacher's decision. The mail job tells the teacher which students have
+// sent their "Registration" email.
+function joinCards(ctx, g) {
+  const reqs = J.waitingRequests();
+  const links = g && !g.is_demo ? J.linksOf(g.id) : [];
+  const reqRows = reqs.map(r => `<div class="li" style="align-items:flex-start"><div class="t"><b class="mono" style="font-size:14px">${esc(r.email)}</b><span>${esc([r.first_name, r.last_name].filter(Boolean).join(' ') || 'no name from Google')} · ${esc(r.institution)} · group ${esc(r.group_code)} · asked ${esc(fmtDay(r.at))}${r.emailed ? '' : ' · not emailed'}</span></div>
+    <form method="post" action="/teacher/access/request" class="row" style="gap:8px">${hidden(ctx)}<input type="hidden" name="id" value="${r.id}"><button class="btn pri" style="min-height:38px" name="do" value="confirm">Confirm</button><button class="btn sec" style="min-height:38px" name="do" value="decline">Decline</button></form></div>`).join('');
+  return `<div class="cols section" style="align-items:flex-start">
+   <div class="card${reqs.length ? ' hl' : ''}" style="--b:420px;flex:999 1 420px"><p class="ch">registration requests <span class="r">${reqs.length} waiting</span></p>${reqRows || '<p class="fg2" style="margin:0">No request is waiting.</p>'}
+    <p class="note">Confirm a student once they have sent an email from the same address to info@theagentic.work with the subject "Registration", their name and their group. Confirming puts the address on the group's list${mailConfigured() ? ' and emails the student to sign in' : '. The site cannot send email yet, so tell the student to sign in'}.</p></div>
+   <form method="post" action="/teacher/access/join-link" class="card" style="--b:340px">${hidden(ctx)}<p class="ch">registration link <span class="r">for a group without a list</span></p>
+    ${links.length ? `<p class="fg2" style="margin:0 0 12px;font-size:15px">${links.map(l => `<span class="mono">${esc(config.baseUrl)}/join/${esc(l.code)}</span>`).join('<br>')}</p>` : ''}
+    <div class="cols" style="--b:140px;gap:12px"><div><label class="f" for="ji">institution</label><input class="inp" id="ji" name="institution" maxlength="120" value="${esc(g && !g.is_demo ? g.institution : '')}" required></div><div><label class="f" for="jc">group</label><input class="inp" id="jc" name="code" maxlength="40" value="${esc(g && !g.is_demo ? g.code : '')}" required></div></div>
+    <input type="hidden" name="programme" value="${esc(g && !g.is_demo ? g.programme : 'ase')}">
+    <label class="f" for="jw" style="margin-top:12px">link word</label><input class="inp" id="jw" name="word" maxlength="32" pattern="[a-z0-9][a-z0-9-]{2,31}" placeholder="plaksha" required>
+    <button class="btn pri" type="submit" style="margin-top:14px">Make the link</button><p class="note">Students who register through the link file a request that waits for you. Others still need an address on a list.</p></form></div>`;
+}
+
 export function tAccess(ctx) {
   const groups = M.groupsAll();
   const g = ctx.group;
@@ -388,7 +412,8 @@ export function tAccess(ctx) {
     <div class="stack" style="--b:280px;gap:14px"><div><label class="f" for="pi">institution</label><input class="inp" id="pi" name="institution" maxlength="120" value="${esc(g && !g.is_demo ? g.institution : 'Holon Institute of Technology')}"></div><div><label class="f" for="pg">group</label><input class="inp" id="pg" name="code" maxlength="40" placeholder="62121-31" value="${esc(g && !g.is_demo ? g.code : '')}"></div><div><label class="f" for="pp">program</label><select class="inp" id="pp" name="programme">${progs.map(p => `<option value="${p}">${esc(programme(p).title)}</option>`).join('')}</select></div></div></div>
     <div class="row" style="margin-top:16px"><button type="submit" class="btn pri">Add to the list</button><label class="btn sec" for="pf" style="cursor:pointer">Upload a CSV</label><input type="file" id="pf" accept=".csv,text/csv" class="sr" data-csv-file><span class="small">From a CSV file the site reads only 5 columns: first name, last name, email, group and institution. It never imports ID numbers. A group or institution in the file overrides the one above. Where a name is missing, it comes from the student’s Google account, and each student can change their name on My account.</span></div></form>
    ${g && !g.is_demo ? `<div class="card section" style="padding:0"><div class="row" style="justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line)"><h2 class="h3" style="margin:0">Permitted addresses · ${esc(M.groupLabel(g))}</h2><a class="btn out" href="/teacher/export.csv${gq(ctx)}">export CSV for Moodle</a></div>
-    <div class="scroll"><table class="tbl" style="min-width:640px"><thead><tr><th>email</th><th>status</th><th>last sign-in</th><th></th></tr></thead><tbody>${rows || '<tr><td colspan="4" class="muted">No addresses yet.</td></tr>'}</tbody></table></div><p class="small" style="padding:12px 20px">${permitted.length} addresses. The Moodle export has 2 columns, the email address and the engagement figure, and Moodle matches each row by email.</p></div>` : ''}
+    <div class="scroll"><table class="tbl" style="min-width:640px"><thead><tr><th>email</th><th>status</th><th>last sign-in</th><th></th></tr></thead><tbody>${rows || '<tr><td colspan="4" class="muted">No addresses yet.</td></tr>'}</tbody></table></div><p class="small" style="padding:12px 20px">${permitted.length} addresses. The Moodle export has 4 columns, the email address, the engagement figure and the quiz scores before and after lessons, and Moodle matches each row by email.</p></div>` : ''}
+   ${joinCards(ctx, g)}
    ${keepCard}
    <div class="cols section" style="align-items:flex-start">
    <div class="card warnb" style="--b:380px"><p class="ch" style="color:var(--warn)">refused registrations <span class="r">not on any list</span></p>${refused.map(x => `<div class="li"><div class="t"><b class="mono" style="font-size:14px">${esc(x.email)}</b><span>tried ${x.n > 1 ? `${x.n} times, last ` : ''}${esc(fmtDate(x.at))}</span></div><form method="post" action="/teacher/access/refused" class="row">${hidden(ctx)}<input type="hidden" name="email" value="${esc(x.email)}">${real.length ? `<label class="sr" for="rg${x.at}">group</label><select class="inp" name="to" style="min-height:38px;width:auto;font-size:13.5px">${groupOptions}</select><button class="btn out" style="min-height:38px" name="action" value="add">add to the group</button>` : ''}<button class="btn sec" style="min-height:38px;font-size:14px" name="action" value="ignore">Ignore</button></form></div>`).join('') || '<p class="fg2" style="margin:0">No refused registrations wait for you.</p>'}</div>

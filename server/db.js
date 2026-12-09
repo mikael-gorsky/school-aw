@@ -45,6 +45,26 @@ CREATE TABLE IF NOT EXISTS oauth_states(
   intent TEXT NOT NULL,
   created_at TEXT NOT NULL
 );
+-- A registration link lets students whose addresses the teacher does not have
+-- ask to join a group; each request waits until the teacher confirms it
+-- (decision of 9 December 2026).
+CREATE TABLE IF NOT EXISTS join_links(
+  code TEXT PRIMARY KEY,
+  group_id INTEGER NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS join_requests(
+  id INTEGER PRIMARY KEY,
+  email TEXT NOT NULL,
+  group_id INTEGER NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
+  first_name TEXT,
+  last_name TEXT,
+  at TEXT NOT NULL,
+  state TEXT NOT NULL DEFAULT 'waiting' CHECK(state IN ('waiting','confirmed','declined')),
+  decided_at TEXT,
+  emailed INTEGER NOT NULL DEFAULT 0,
+  UNIQUE(email, group_id)
+);
 CREATE TABLE IF NOT EXISTS refused(
   id INTEGER PRIMARY KEY,
   email TEXT NOT NULL,

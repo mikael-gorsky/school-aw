@@ -3,7 +3,7 @@ import { esc, I, ag, agS, head, logLines, steps } from '../html.js';
 import { asset } from '../assets.js';
 import { config, googleConfigured } from '../config.js';
 import { groupLabel } from '../model.js';
-import { hasExam } from '../content.js';
+import { hasExam, programme } from '../content.js';
 
 // @examiner works only in a program with a final exam, and ASE has none
 // (decision of 31 October 2026).
@@ -171,6 +171,29 @@ export function register(ctx) {
    <div class="card warnb"><p class="ch" style="color:var(--warn)">use the right address</p><p class="fg2" style="margin:0 0 10px">Register with the email address you gave your course organizer. If it is a Gmail address, register with Google.</p><p class="fg2" style="margin:0">The site accepts only addresses that your teacher has put on a group list. It reads your institution and group from that list, so you do not enter them yourself.</p></div></div>
    <div class="stack" style="--b:380px">${err}<div class="card" style="padding:26px">${googleButton('register', 'Register with Google')}
    <div style="margin-top:22px;border-top:1px solid var(--line);padding-top:18px"><p class="ch">if your address is not a Google address</p><p class="fg2" style="margin:0;font-size:15px">Registration by an email link is not available yet. Write to us through the <a href="/contact">Contact us</a> page, and say which program and group you are in.</p></div>${devForm('register')}</div>
+   <div class="card flat"><p class="ch">what the site keeps</p><p class="fg2" style="margin:0 0 6px;font-size:15px">Only what your course needs: your email address, your work, and your first name with the first letter of your last name. Ratings are anonymous and never affect grades.</p><a href="/privacy" style="min-height:44px;display:inline-flex;align-items:center">Read the privacy notice</a><p class="small" style="font-size:13px">By registering, you confirm that you have read the privacy notice.</p></div>
+   </div></div></div>`;
+}
+
+// The page of a registration link (decision of 9 December 2026). After the
+// Google sign-in it shows what the student must do next, the same text the
+// student gets by email.
+export function joinPage(ctx, g, code, r, lines, emailed) {
+  const prog = programme(g.programme);
+  if (r) {
+    const done = r.state === 'confirmed';
+    return `<div class="wrap page"><div class="card hl" style="max-width:720px;margin:20px auto 0"><p class="eyebrow"><span class="p">$</span> register</p>
+     <h1 class="h2">${done ? 'Your registration is confirmed' : 'Your registration waits for your teacher'}</h1>
+     ${done ? `<p class="fg2" style="margin:0 0 18px">Your teacher has confirmed your registration. Sign in with Google, using ${esc(r.email)}.</p><a class="btn pri" href="/signin">Sign in</a>`
+      : `${lines.map(t => (t.startsWith('- ') ? '' : `<p class="fg2" style="margin:0 0 10px">${esc(t)}</p>`)).slice(0, 2).join('')}
+     <div class="card flat" style="margin:6px 0 16px"><dl class="kv" style="margin:0"><dt>from</dt><dd>${esc(r.email)}</dd><dt>to</dt><dd><a href="mailto:info@theagentic.work?subject=Registration">info@theagentic.work</a></dd><dt>subject</dt><dd>Registration</dd><dt>message</dt><dd>your full name and your group number</dd></dl></div>
+     <p class="fg2" style="margin:0 0 10px">${esc(lines[lines.length - 1])}</p>
+     <p class="small" style="margin:0">${emailed ? `We have also sent these steps to ${esc(r.email)}.` : 'Keep these steps: the site could not email them to you.'}</p>`}</div></div>`;
+  }
+  return `<div class="wrap page"><div class="cols" style="align-items:flex-start;gap:32px;max-width:1080px;margin-inline:auto">
+   <div style="--b:360px"><p class="eyebrow"><span class="p">$</span> register</p><h1 class="h1">Register for ${esc(prog ? prog.title : 'your program')}</h1><p class="lede" style="margin-bottom:22px">${esc(g.institution)}. Register with your main email address.</p>
+   <div class="card warnb"><p class="ch" style="color:var(--warn)">how registration works</p><p class="fg2" style="margin:0 0 10px">1. Register with Google, using your main email address.</p><p class="fg2" style="margin:0 0 10px">2. Send an email from the same address to info@theagentic.work, with the subject "Registration" and your full name and group number in the message. The site shows you these steps again after you register.</p><p class="fg2" style="margin:0">3. Your teacher confirms your registration, and you get an email. Then you sign in.</p></div></div>
+   <div class="stack" style="--b:380px"><div class="card" style="padding:26px">${googleButton(`join:${code}`, 'Register with Google')}${devForm(`join:${code}`)}</div>
    <div class="card flat"><p class="ch">what the site keeps</p><p class="fg2" style="margin:0 0 6px;font-size:15px">Only what your course needs: your email address, your work, and your first name with the first letter of your last name. Ratings are anonymous and never affect grades.</p><a href="/privacy" style="min-height:44px;display:inline-flex;align-items:center">Read the privacy notice</a><p class="small" style="font-size:13px">By registering, you confirm that you have read the privacy notice.</p></div>
    </div></div></div>`;
 }

@@ -35,6 +35,8 @@ export const config = {
   // helper and @tutor stop until the teacher allows more.
   aiSpendLimit: Number(env.AI_SPEND_LIMIT_USD || 20),
   githubToken: env.GITHUB_TOKEN || '',
+  // The site's email goes out through this Gmail account (decision of 9 December 2026).
+  gmail: { user: env.GMAIL_USER || '', password: (env.GMAIL_APP_PASSWORD || '').replace(/\s+/g, '') },
   devLogin: env.DEV_LOGIN === '1',
 };
 

@@ -89,7 +89,10 @@ export function demoLogin(login, password) {
 export function googleStart(intent) {
   if (!googleConfigured()) return null;
   const state = crypto.randomBytes(24).toString('base64url');
-  run('INSERT INTO oauth_states(state, intent, created_at) VALUES(?, ?, ?)', state, intent === 'register' ? 'register' : 'signin', now());
+  // A registration link carries its word through Google as "join:<word>"
+  // (decision of 9 December 2026).
+  const kept = intent === 'register' ? 'register' : /^join:[a-z0-9][a-z0-9-]{2,31}$/.test(String(intent || '')) ? intent : 'signin';
+  run('INSERT INTO oauth_states(state, intent, created_at) VALUES(?, ?, ?)', state, kept, now());
   const p = new URLSearchParams({
     client_id: config.google.clientId,
     redirect_uri: `${config.baseUrl}/auth/google/callback`,

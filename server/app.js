@@ -20,6 +20,9 @@ import { scheduleContext } from './schedule.js';
 import { overBudget, allowMore, stopAi, dismissAlerts } from './spend.js';
 import { markNoticeSent, cancelNotice } from './retention.js';
 import { serveAsset } from './assets.js';
+import * as J from './join.js';
+import { mailConfigured } from './mail.js';
+import crypto from 'node:crypto';
 
 export const MOVED_FROM = ['school.mgorsky.net', 'www.theagentic.work'];
 const STU = ['student', 'demo'];
@@ -116,9 +119,32 @@ on('GET', '/register', { title: 'Register' }, ctx => {
   return ctx.role === 'visitor' ? P.register(ctx) : { redirect: HOME[ctx.role] };
 });
 on('GET', '/healthz', {}, () => ({ text: 'ok' }));
+on('GET', /^\/join\/([a-z0-9-]{3,32})$/, { title: 'Register' }, (ctx, code) => {
+  const g = J.linkOf(code);
+  if (!g) return { status: 404, title: 'Not found', body: P.notFound() };
+  if (ctx.role !== 'visitor') return { redirect: HOME[ctx.role] };
+  const id = Number(ctx.query.q);
+  const r = id && str(ctx.query.k, 40) === reqKey(id) ? get('SELECT * FROM join_requests WHERE id = ? AND group_id = ?', id, g.id) : null;
+  return P.joinPage(ctx, g, code, r, r ? J.waitingText(g, r.email) : null, Boolean(ctx.query.m));
+});
 
 // ---------- sign-in ----------
+// The page after a registration request names the request with a signed key,
+// so that nobody can read another student's request by changing a number.
+const reqKey = id => crypto.createHmac('sha256', config.sessionSecret).update(`join:${id}`).digest('hex').slice(0, 24);
 async function signInAs(ctx, email, intent, profile) {
+  // Through a registration link, an address on no list files a request that
+  // waits for the teacher (decision of 9 December 2026). An address that is on
+  // a list, a registered student or the teacher signs in as usual.
+  if (String(intent || '').startsWith('join:')) {
+    const code = intent.slice(5);
+    const e = normEmail(email);
+    const known = config.teacherEmails.includes(e) || get('SELECT 1 FROM permitted WHERE email = ?', e);
+    if (!known && J.linkOf(code)) {
+      const r = await J.requestJoin(e, code, profile);
+      return { redirect: `/join/${code}?q=${r.request.id}&k=${reqKey(r.request.id)}${r.emailed ? '&m=1' : ''}` };
+    }
+  }
   const a = admit(email);
   if (a.refused) return { redirect: `/${intent === 'register' ? 'register' : 'signin'}?e=refused${a.token ? `&r=${a.token}` : ''}` };
   // The profile is stored only for an address that was admitted.
@@ -443,6 +469,25 @@ on('POST', '/teacher/access/permit', { roles: TEACHER }, ctx => {
 });
 // The teacher marks that the students were told their data will be deleted;
 // the site deletes it 7 days later (decision of 20 November 2026).
+// A registration link for a group whose addresses the teacher does not have
+// (decision of 9 December 2026). The group is made if it does not exist yet.
+on('POST', '/teacher/access/join-link', { roles: TEACHER }, ctx => {
+  const institution = str(ctx.form.institution, 120), code = str(ctx.form.code, 40), word = str(ctx.form.word, 40).toLowerCase();
+  const prog = str(ctx.form.programme, 20) || 'ase';
+  if (!programme(prog)) return back(ctx, '/teacher/access', 'Choose a program.');
+  if (!institution || !code) return back(ctx, '/teacher/access', 'Write the institution and the group.');
+  run('INSERT OR IGNORE INTO groups(institution, code, programme, created_at) VALUES(?, ?, ?, ?)', institution, code, prog, now());
+  const g = get('SELECT * FROM groups WHERE institution = ? AND code = ? AND programme = ?', institution, code, prog);
+  const err = J.addLink(g.id, word);
+  return { redirect: `/teacher/access?group=${g.id}`, flash: err || `The registration link ${config.baseUrl}/join/${word} is ready. Send it to the students of this group.` };
+});
+on('POST', '/teacher/access/request', { roles: TEACHER }, async ctx => {
+  const confirm = str(ctx.form.do) === 'confirm';
+  const r = await J.decide(Number(one(ctx.form.id)), confirm);
+  if (!r) return back(ctx, '/teacher/access', 'This request was already decided.');
+  if (r.error) return back(ctx, '/teacher/access', r.error);
+  return back(ctx, '/teacher/access', confirm ? `${r.request.email} is on the list of group ${r.group.code}.${r.emailed ? ' The student got an email to sign in.' : ' No email was sent, because the site cannot send email yet. Tell the student to sign in.'}` : `The request of ${r.request.email} is declined.`);
+});
 on('POST', '/teacher/access/notice', { roles: TEACHER }, ctx => {
   const g = ctx.group;
   if (!g) return { redirect: '/teacher/access' };

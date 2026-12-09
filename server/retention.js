@@ -65,6 +65,7 @@ export function purgeGroup(groupId) {
     // Answers, practice, projects, checks, photos and sessions go with the user.
     run("DELETE FROM users WHERE group_id = ? AND role = 'student'", g.id);
     run('DELETE FROM permitted WHERE group_id = ?', g.id);
+    run('DELETE FROM join_requests WHERE group_id = ?', g.id);
     for (const e of emails) {
       run('DELETE FROM refused WHERE email = ? OR claimed = ?', e, e);
       run('DELETE FROM messages WHERE email = ?', e);
