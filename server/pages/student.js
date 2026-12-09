@@ -2,7 +2,7 @@
 // Each page has a general form for visitors, with example screens that cannot
 // be used, and a form with the student's own data (decision of 31 October 2026).
 import { esc, pad, I, stat, ag, agS, head, squares, exFrame, steps, signStrip, tiles, hbars, chart, fmtDate } from '../html.js';
-import { programme, moduleContent, moduleTitle, hasExam, lessonTitle, lessonModules } from '../content.js';
+import { programme, moduleContent, moduleTitle, hasExam, lessonTitle, lessonModules, questionnaire } from '../content.js';
 import { setting } from '../db.js';
 import { aiAvailable } from '../ai.js';
 import * as M from '../model.js';
@@ -470,4 +470,38 @@ export function progressPage(ctx) {
    <div class="card" style="--b:360px"><p class="ch">quiz questions answered <span class="r">per lesson</span></p>${less || '<p class="fg2" style="margin:0">No quiz has closed yet.</p>'}</div></div>
    ${rated.length ? `<div class="section card"><p class="ch">your lesson ratings <span class="r">visible only to you</span></p><p class="fg2" style="margin:0 0 12px;font-size:15px">Your ratings stay anonymous to the teacher. Here you can compare them with the average of your group, which appears once 5 students have rated a lesson.</p><div class="scroll"><table class="tbl" style="min-width:560px"><thead><tr><th>lesson</th><th>module</th><th>your rating</th><th>group average</th></tr></thead><tbody>${rates}</tbody></table></div></div>` : ''}
    </div>`;
+}
+
+// ---------- The onboarding questionnaire ----------
+// Decision of 9 December 2026. The same markup serves the student, who fills
+// it in, and the teacher, who sees it read-only and never fills it.
+
+export function questionnaireMarkup({ prev = {}, readOnly = false } = {}) {
+  const qn = questionnaire();
+  let n = 0;
+  const qs = qn.questions.map(q => {
+    n++;
+    const sec = q.section ? `<p class="ch" style="margin:26px 0 12px">${esc(q.section)}</p>` : '';
+    const label = `<span class="mono small" style="display:block;margin:0 0 6px">question ${n} of ${qn.questions.length}${q.type === 'many' ? ' · choose all that apply' : q.type === 'text' ? ' · optional' : ''}</span><b>${esc(q.text)}</b>`;
+    if (q.type === 'text') {
+      return `${sec}<fieldset class="qz"><legend>${label}</legend><textarea class="inp" name="${q.id}" rows="3" maxlength="1000" aria-label="${esc(q.text)}"${readOnly ? ' disabled' : ''}>${esc(prev[q.id] || '')}</textarea></fieldset>`;
+    }
+    const type = q.type === 'one' ? 'radio' : 'checkbox';
+    const was = v => (q.type === 'one' ? prev[q.id] === v : (prev[q.id] || []).includes(v));
+    const opts = q.options.map(o => `<label class="opt"><input type="${type}" name="${q.id}" value="${esc(o)}"${was(o) ? ' checked' : ''}${readOnly ? ' disabled' : ''}><span>${esc(o)}</span></label>`).join('');
+    return `${sec}<fieldset class="qz"><legend>${label}</legend>${opts}</fieldset>`;
+  }).join('');
+  const body = `<p class="ch">onboarding questionnaire · anonymous <span class="r">@analyst</span></p><h2 class="h2" style="font-size:24px">${esc(qn.title)}</h2><p class="fg2" style="margin:0 0 8px">${esc(qn.intro)}</p>${qs}
+   <div class="row" style="margin-top:6px"><button type="${readOnly ? 'button' : 'submit'}" class="btn pri"${readOnly ? ' disabled' : ''}>Send my answers</button></div>`;
+  return readOnly ? `<div class="card hl">${body}</div>` : `<form method="post" action="/onboarding" class="card hl">${body}</form>`;
+}
+
+export function onboardingPage(ctx, prev = {}, err = '') {
+  return `<div class="wrap page">${head('analyst --onboarding', 'Getting to know you', 'Your teacher asks every new student these questions once, to shape the course for the group.', ag('analyst'))}
+   ${err ? `<p class="flash" role="alert">${esc(err)}</p>` : ''}<div class="section">${questionnaireMarkup({ prev })}</div></div>`;
+}
+
+// The card at the top of every student page until the questionnaire is answered.
+export function onboardingCard() {
+  return `<div class="wrap" style="padding-top:20px"><div class="card hl row" style="justify-content:space-between;gap:14px"><div style="flex:1 1 320px"><p class="ch" style="margin:0 0 6px">onboarding questionnaire</p><p class="fg2" style="margin:0">Your teacher asks every new student 16 short questions, to shape the course for your group. It takes about 5 minutes, and your answers are anonymous.</p></div><a class="btn pri" href="/onboarding">Answer the questions</a></div></div>`;
 }

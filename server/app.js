@@ -11,6 +11,7 @@ import * as P from './pages/public.js';
 import * as S from './pages/student.js';
 import * as T from './pages/teacher.js';
 import * as A from './pages/account.js';
+import * as O from './onboarding.js';
 import { resetDemo } from './demo.js';
 import { readPermitCsv, readPermitList, isEmail } from './csv.js';
 import { parseRepo, checkRepository } from './reviewer.js';
@@ -347,6 +348,16 @@ on('GET', '/teacher/projects', { roles: TEACHER, title: 'Submit projects' }, ctx
 on('GET', '/teacher/exam', { roles: TEACHER, title: 'Exam finale' }, ctx => (hasExam(examProg(ctx)) ? T.tExam(ctx) : S.noExamPage(ctx)));
 on('GET', '/teacher/progress', { roles: TEACHER, title: 'Class progress' }, ctx => T.tProgress(ctx));
 on('GET', '/teacher/satisfaction', { roles: TEACHER, title: 'Satisfaction' }, ctx => T.tSatisfaction(ctx));
+// The onboarding questionnaire (decision of 9 December 2026): students answer
+// it once, anonymously; the teacher sees it read-only, with the group's totals.
+on('GET', '/onboarding', { roles: STU, title: 'Getting to know you' }, ctx => (O.hasAnswered(ctx.user) ? { redirect: '/program', flash: 'You have already answered the questionnaire. Thank you.' } : S.onboardingPage(ctx)));
+on('POST', '/onboarding', { roles: STU }, ctx => {
+  if (O.hasAnswered(ctx.user)) return { redirect: '/program' };
+  const r = O.save(ctx.user, ctx.form);
+  if (r.error) return { title: 'Getting to know you', body: S.onboardingPage(ctx, r.answers, r.error) };
+  return { redirect: '/program', flash: 'Thank you. Your answers are recorded, and they are anonymous.' };
+});
+on('GET', '/teacher/onboarding', { roles: TEACHER, title: 'Onboarding questionnaire' }, ctx => T.tOnboarding(ctx));
 on('GET', '/teacher/access', { roles: TEACHER, title: 'Groups and access' }, ctx => T.tAccess(ctx));
 on('GET', '/teacher/agents', { roles: TEACHER, title: 'Agents' }, ctx => T.tAgents(ctx));
 on('GET', /^\/teacher\/student\/(\d+)$/, { roles: TEACHER, title: 'Student' }, (ctx, id) => A.teacherStudentPage(ctx, Number(id)));
@@ -629,6 +640,9 @@ export async function handle(req, res) {
       if (ctx.role === 'demo' && req.method === 'GET') run('INSERT INTO demo_visits(path, at) VALUES(?, ?)', p, now());
       headers['content-type'] = 'text/html; charset=utf-8';
       headers['cache-control'] = 'no-store';
+      // Until a student answers the onboarding questionnaire, every page starts
+      // with a card that asks for it (decision of 9 December 2026).
+      if ((ctx.role === 'student' || ctx.role === 'demo') && status === 200 && !p.startsWith('/onboarding') && !O.hasAnswered(ctx.user)) out.body = S.onboardingCard() + out.body;
       send(res, status, layout(ctx, out.title || 'The Agentic Work', out.body, ctx.flash && !out.flash ? ctx.flash : ''), headers);
     }
     if (process.env.SAW_LOG !== '0') console.log(`${req.method} ${p} ${status} ${Date.now() - started}ms`);

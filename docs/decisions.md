@@ -173,3 +173,11 @@ The Plaksha course has a quiz before each session after all: 3 general questions
 ### 9 December 2026: on a day with 2 Plaksha sessions, both quizzes before them open together; Plaksha keeps tests as 30%
 
 On 21 and 22 December the quiz before the second session opens together with the quiz before the first, when the previous day's session ends, instead of in the 15-minute break between the sessions. Reason: the owner's choice; 15 minutes in a break is too short. Plaksha keeps the outline's grade part of 30% for the tests after the sessions; the quizzes before the sessions stay outside any grade.
+
+### 9 December 2026: an onboarding questionnaire for every new student
+
+Every student of every program answers an onboarding questionnaire of 16 questions once, after the first sign-in: what they do besides their studies and how much work in software they have, their competence in building hosted web applications (asked as what they have done, not as a self-rating), the AI coding environments they use, their experience with OpenCode and OpenRouter, their paid AI plans, the role they aim for in 3 to 5 years and why, and 2 free-text questions. Most questions are multiple choice, so the teacher can count; 3 are free text. Reason: the owner wants to understand each group before teaching it, and to know how many students know OpenCode and OpenRouter, which the Tribunal uses.
+
+Until a student answers, a card at the top of every student page asks for it; it does not block the site. Reason: the owner's choice.
+
+The answers are anonymous, like every survey on the site, and shown to the teacher only as totals from 5 or more students of a group. The owner rejected named answers: the site never does this. The teacher sees the questionnaire read-only on Onboarding and never fills it.

@@ -140,6 +140,16 @@ CREATE TABLE IF NOT EXISTS survey_answers(
   at TEXT NOT NULL,
   UNIQUE(survey_id, voter)
 );
+-- The onboarding questionnaire (decision of 9 December 2026): anonymous, with
+-- a one-way voter key like the surveys, and the answers as JSON.
+CREATE TABLE IF NOT EXISTS onboarding_answers(
+  id INTEGER PRIMARY KEY,
+  group_id INTEGER NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
+  voter TEXT NOT NULL,
+  answers TEXT NOT NULL,
+  at TEXT NOT NULL,
+  UNIQUE(group_id, voter)
+);
 CREATE TABLE IF NOT EXISTS practice(
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   module INTEGER NOT NULL,

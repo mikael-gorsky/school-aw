@@ -89,7 +89,7 @@ export function privacy() {
   // The owner wants this page very short and generic (30 November 2026).
   return `<div class="wrap page" style="max-width:820px">${head('cat privacy.txt', 'Privacy notice', 'What The Agentic Work keeps about you.')}<div class="stack">
    <div class="card"><p class="fg2" style="margin:0 0 12px">The site keeps only what your course needs: your email address, your work, and your first name with the first letter of your last name. Only you and your teacher see it. It is never sold or shared.</p>
-   <p class="fg2" style="margin:0 0 12px">Lesson ratings and surveys are anonymous and never affect any grade.</p>
+   <p class="fg2" style="margin:0 0 12px">Lesson ratings, surveys and the onboarding questionnaire are anonymous and never affect any grade.</p>
    <p class="fg2" style="margin:0 0 12px">Your data is deleted some time after your course ends. You can download it at any time on My account.</p>
    <p class="fg2" style="margin:0">Questions about your data: <a href="/contact">Contact us</a>.</p></div>
    </div></div>`;

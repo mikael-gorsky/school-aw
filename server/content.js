@@ -91,3 +91,7 @@ export function modulesWithContent(id) {
   const p = programme(id);
   return p ? p.modules.filter(m => moduleContent(id, m.n)).map(m => m.n) : [];
 }
+
+// The onboarding questionnaire, the same for every program (decision of
+// 9 December 2026).
+export const questionnaire = () => readJson(path.join(ROOT, 'onboarding.json'));

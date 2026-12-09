@@ -16,6 +16,8 @@ import { config } from '../config.js';
 import { currentZone, zoneName } from '../tz.js';
 import { retentionOf, NOTICE_MONTHS, NOTICE_DAYS } from '../retention.js';
 import { lessonPhase } from '../schedule.js';
+import * as O from '../onboarding.js';
+import { questionnaireMarkup } from './student.js';
 
 const r1 = v => (v == null ? '–' : (Math.round(v * 10) / 10).toFixed(1));
 const gq = ctx => `?group=${ctx.group.id}`;
@@ -346,7 +348,7 @@ export function tSatisfaction(ctx) {
 
   return `<div class="wrap page">${head('analyst --satisfaction', 'Student satisfaction', `${rangeTxt} · ${scope(ctx)} · ${s.size} students. Ratings are anonymous and shown only for groups of 5 or more.`, groupSwitch(ctx) + ag('analyst'))}
    ${tiles([['satisfaction index', s.index == null ? '–' : `${s.index}<small> of 100</small>`, 'from lesson ratings'], ['average lesson rating', s.avgRating == null ? '–' : `${r1(s.avgRating)}<small> of 5</small>`, avgTxt, s.last != null && s.last < s.first ? 'down' : ''], ['response rate', s.responseRate == null ? '–' : `${s.responseRate}%`, 'of possible lesson ratings'], ['recommend score', s.recommend ? `${s.recommend.score > 0 ? '+' : ''}${s.recommend.score}` : '–', s.recommend ? `${s.recommend.prom}% promoters · ${s.recommend.det}% detractors` : 'from the latest survey'], ['weakest dimension', weakest ? esc(weakest.label) : '–', weakest ? `${r1(weakest.v)} of 5${weakest.prev != null ? `, ${weakest.v < weakest.prev ? 'down' : 'up'} from ${r1(weakest.prev)}` : ''}` : 'from the latest survey', weakest && weakest.prev != null && weakest.v < weakest.prev ? 'down' : ''], ['written comments', String(s.commentCount), themesSaved && themesSaved.themes ? `${themesSaved.themes.length} themes found by @analyst` : '']])}
-   <div class="cols section" style="align-items:flex-start"><div class="card hl" style="--b:460px;flex:999 1 460px"><p class="ch">what @analyst found</p><div class="stack" style="gap:10px">${findings(s, g).map((t, i) => `<p class="row" style="flex-wrap:nowrap;align-items:flex-start;margin:0;font-size:15.5px"><span class="chip" style="flex:0 0 auto">${i + 1}</span><span class="fg2">${esc(t)}</span></p>`).join('')}</div></div><div style="flex:1 1 300px">${surveyCard}</div></div>
+   <div class="cols section" style="align-items:flex-start"><div class="card hl" style="--b:460px;flex:999 1 460px"><p class="ch">what @analyst found</p><div class="stack" style="gap:10px">${findings(s, g).map((t, i) => `<p class="row" style="flex-wrap:nowrap;align-items:flex-start;margin:0;font-size:15.5px"><span class="chip" style="flex:0 0 auto">${i + 1}</span><span class="fg2">${esc(t)}</span></p>`).join('')}</div></div><div style="flex:1 1 300px" class="stack">${surveyCard}<div class="card"><p class="ch">onboarding questionnaire</p><p style="margin:0 0 6px;font-size:28px;font-weight:800;line-height:1">${O.results(g.id).n} <span style="font-size:16px;color:var(--muted);font-weight:600">of ${s.size} answered</span></p><p class="fg2" style="margin:0 0 14px;font-size:15px">Each new student answers it once, after the first sign-in.</p><a class="btn sec" href="/teacher/onboarding${ctx.groupQuery}">See the questionnaire and the totals</a></div></div></div>
    <div class="cols section"><div class="card" style="--b:440px;flex:999 1 440px"><p class="ch">lesson rating <span class="r">average of 1 to 5</span></p>${shown.length ? `<div class="legend"><span><i></i>Lesson rating</span><span><i class="ref"></i>Course average ${r1(s.avgRating)}</span></div>` : ''}${trend}
     ${s.lessons.length ? `<details class="data"><summary>show as a table</summary><div class="scroll"><table class="tbl"><thead><tr><th>lesson</th><th>rating</th><th>answers</th></tr></thead><tbody>${s.lessons.map(l => `<tr><td class="m">${l.number}</td><td class="m">${l.shown ? r1(l.avg) : 'fewer than 5'}</td><td class="m">${l.n} of ${s.size}</td></tr>`).join('')}</tbody></table></div></details>` : ''}</div>
    <div class="card" style="flex:1 1 320px"><p class="ch">response rate <span class="r">% of the class</span></p>${s.lessons.length ? resp : '<p class="fg2" style="margin:0">No lessons held yet.</p>'}<p class="note">Below 60% a lesson's rating is uncertain.</p></div></div>
@@ -356,7 +358,7 @@ export function tSatisfaction(ctx) {
    <div class="card" style="flex:1 1 320px"><p class="ch">would recommend the course <span class="r">0 to 10${s.recommend ? ` · ${s.recommend.n} answers` : ''}</span></p>${rec}</div></div>
    <div class="section card" style="padding:6px 0"><p class="ch" style="padding:16px 20px 0">${themesSaved && themesSaved.themes && s.comments.length >= M.MIN_GROUP ? 'themes in written comments' : 'written comments'} <span class="r">${s.commentCount} comments${themesSaved && themesSaved.themes ? ' · grouped by @analyst' : ''}</span></p>${themes}${themeBtn}</div>
    <div class="section card flat"><p class="ch">how satisfaction is measured</p><div class="cols" style="--b:220px;gap:18px">
-   ${[['After each lesson', 'A rating from 1 to 5, what helped, what got in the way, and an optional comment. It takes about 20 seconds.'], ['After each module', 'A clarity rating from 1 to 5 at the end of the study page.'], ['Twice per course', 'A survey of 6 dimensions and the question whether the student would recommend the course.'], ['Privacy', 'All answers are anonymous. You see results only from 5 or more students, and no answer affects a grade.']].map(x => `<div><p style="margin:0 0 4px;font-weight:800">${x[0]}</p><p class="fg2" style="margin:0;font-size:14.5px">${x[1]}</p></div>`).join('')}
+   ${[['After each lesson', 'A rating from 1 to 5, what helped, what got in the way, and an optional comment. It takes about 20 seconds.'], ['After each module', 'A clarity rating from 1 to 5 at the end of the study page.'], ['Twice per course', 'A survey of 6 dimensions and the question whether the student would recommend the course.'], ['Once, at the start', 'The <a href="/teacher/onboarding' + (ctx.groupQuery || '') + '">onboarding questionnaire</a>: what each student has done so far and where they are heading.'], ['Privacy', 'All answers are anonymous. You see results only from 5 or more students, and no answer affects a grade.']].map(x => `<div><p style="margin:0 0 4px;font-weight:800">${x[0]}</p><p class="fg2" style="margin:0;font-size:14.5px">${x[1]}</p></div>`).join('')}
    </div></div></div>`;
 }
 
@@ -471,4 +473,22 @@ export function tAgents(ctx) {
    <div class="card hl"><p class="ch">waiting for you <span class="r">daily brief by @steward</span></p>${wait.map(w => `<div class="li"><span class="agent" style="flex:0 0 110px">@${w[0]}</span><span class="t" style="flex:999 1 240px">${esc(w[1])}</span><a class="btn out" href="${w[2]}">open</a></div>`).join('') || '<p class="fg2" style="margin:0">Nothing waits for your decision.</p>'}</div>
    <div class="cols section" style="--b:300px">${activeAgents().map(a => { const p = PERMS[a.id]; return `<article class="card" style="display:flex;flex-direction:column;gap:10px"><div class="row" style="justify-content:space-between"><span class="agent" style="font-size:15px">@${a.id}</span><span class="chip ok"><span class="dot"></span>running</span></div><p class="mono small" style="margin:0">${esc(a.role.toLowerCase())} · ${today[a.id] || 0} action${today[a.id] === 1 ? "" : "s"} today</p><dl class="kv" style="margin:0;font-size:14px"><dt>does alone</dt><dd>${p[0]}</dd><dt>asks you first</dt><dd>${p[1]}</dd></dl></article>`; }).join('')}</div>
    <div class="section card"><p class="ch">activity <span class="r">latest 30 actions</span></p><div class="log">${log.length ? logLines(log.map(l => [l.agent, `${fmtDate(l.at)} · ${l.text}`])) : '<p class="fg2" style="margin:0">No activity yet.</p>'}</div></div></div>`;
+}
+
+// ---------- The onboarding questionnaire ----------
+// Decision of 9 December 2026: the teacher sees the questionnaire read-only,
+// and the answers of a group only as totals from 5 or more students.
+export function tOnboarding(ctx) {
+  const g = ctx.group;
+  if (!g) return noGroup();
+  const size = M.members(g.id).length;
+  const r = O.results(g.id);
+  const res = !r.shown
+    ? `<div class="card"><p class="ch">answers of this group</p><p style="margin:0 0 6px;font-size:28px;font-weight:800;line-height:1">${r.n} <span style="font-size:16px;color:var(--muted);font-weight:600">of ${size} answered</span></p><p class="fg2" style="margin:0;font-size:15px">The totals appear when 5 or more students of the group have answered. Answers are anonymous.</p></div>`
+    : `<p class="fg2" style="margin:0 0 14px">${r.n} of ${size} students answered. Answers are anonymous.</p><div class="cols" style="--b:420px">${r.questions.map(q => q.type === 'text'
+      ? `<div class="card"><p class="ch">${esc(q.text)} <span class="r">${q.texts.length} answers</span></p>${q.texts.length ? q.texts.map(t => `<p class="fg2" style="margin:0 0 8px;font-size:14.5px">“${esc(t)}”</p>`).join('') : '<p class="fg2" style="margin:0">No answers.</p>'}</div>`
+      : `<div class="card"><p class="ch">${esc(q.text)} <span class="r">${q.type === 'many' ? 'several answers' : 'one answer'}</span></p>${hbars(q.options.map((o, i) => ({ l: o, v: q.counts[i], tip: `${o}: ${q.counts[i]} of ${r.n}` })), { max: r.n, fmt: v => String(v) })}</div>`).join('')}</div>`;
+  return `<div class="wrap page">${head('analyst --onboarding', 'Onboarding questionnaire', `${scope(ctx)}. Every new student answers it once, after the first sign-in.`, groupSwitch(ctx) + ag('analyst'))}
+   <div class="section">${res}</div>
+   <div class="section"><p class="ch">the questionnaire as students see it</p>${questionnaireMarkup({ readOnly: true })}</div></div>`;
 }
