@@ -88,7 +88,10 @@ test('scores count only when a quiz has closed, before and after apart', () => {
   const right = before.filter(it => ({ [before[0].id]: 'c', [before[1].id]: 'b' })[it.id] === it.correct).length;
   assert.equal(me.beforeScores[0], Math.round((right / 3) * 100));
   assert.equal(me.scores[0], null);
-  assert.equal(me.eng, Math.round((2 / 3) * 100));
+  // The quiz before a lesson is never part of any grade, so it does not count
+  // towards engagement (decision of 9 December 2026).
+  assert.equal(me.eng, null);
+  assert.equal(me.answered, 0);
 });
 
 test('the teacher sees the quizzes and the answers of the class; nobody starts a lesson any more', async () => {

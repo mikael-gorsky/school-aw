@@ -72,8 +72,11 @@ export function groupMatrix(groupId, t = Date.now()) {
       const closed = its.length > 0 && quizState(l, kind, t) === 'closed';
       k[kind] = { n: closed ? its.length : 0, scored: closed ? its.filter(i => i.correct).length : 0, ids: new Set(closed ? its.map(i => i.id) : []) };
     }
-    const opened = k.before.n + k.after.n;
-    if (opened) L.push({ ...l, kinds: k, opened, scored: k.before.scored + k.after.scored });
+    // Only the quiz after a lesson counts towards engagement; the quiz before it
+    // is never part of any grade (decision of 9 December 2026). A lesson whose
+    // only closed quiz is the one before it still shows its before score.
+    const opened = k.after.n;
+    if (k.before.n || k.after.n) L.push({ ...l, kinds: k, opened, scored: k.after.scored });
   }
   const itemById = new Map(items.map(i => [i.id, i]));
   const people = members(groupId);
@@ -86,13 +89,15 @@ export function groupMatrix(groupId, t = Date.now()) {
     if (li < 0 || !L[li].kinds[it.kind].ids.has(it.id)) continue;
     const cell = per.get(a.user_id)[li];
     const ok = it.correct && a.choice === it.correct;
-    cell.answered++; cell[it.kind].answered++;
-    if (ok) { cell.correct++; cell[it.kind].correct++; }
+    cell[it.kind].answered++;
+    if (ok) cell[it.kind].correct++;
+    if (it.kind === 'after') { cell.answered++; if (ok) cell.correct++; }
   }
   return { lessons: L, people, per };
 }
 
-// A student's figures. "eng" is the share of quiz questions answered; "scores"
+// A student's figures. "eng" is the share of the questions of the quizzes
+// after the lessons that were answered; "scores"
 // and "score" are for the quizzes after the lessons, and "beforeScores" and
 // "beforeScore" for the quizzes before them.
 export function personLive(matrix, userId) {
@@ -206,7 +211,7 @@ export function readiness(user, ctx) {
   const own = projectState(projs.own), trib = projectState(projs.tribunal);
   const conds = [
     { title: 'Study the modules taught so far', state: !withPage.length ? 'none' : studied === withPage.length ? 'ok' : 'warn', text: withPage.length ? `${studied} of ${withPage.length} studied` : 'no study pages for the modules taught yet' },
-    { title: 'Answer at least 80% of the lesson quizzes', state: live.eng == null ? 'none' : live.eng >= 80 ? 'ok' : 'bad', text: live.eng == null ? 'no quiz has closed yet' : `${live.eng}% answered` },
+    { title: 'Answer at least 80% of the quizzes after the lessons', state: live.eng == null ? 'none' : live.eng >= 80 ? 'ok' : 'bad', text: live.eng == null ? 'no quiz has closed yet' : `${live.eng}% answered` },
     { title: 'Reach 70% in practice for each part', state: !partVals.length ? 'none' : partVals.every(v => v >= 70) ? 'ok' : 'warn', text: partVals.length ? Object.entries(parts).map(([k, v]) => `part ${k}: ${v}%`).join(', ') : 'no practice yet' },
     { title: 'Own project passes every check', state: own === 'passed' ? 'ok' : own === 'none' ? 'none' : 'bad', text: { passed: 'every check passed', none: 'not submitted', submitted: 'not checked yet', failed: `${projs.own.last ? projs.own.last.failed : 0} check failed`, warning: `${projs.own.last ? projs.own.last.warnings : 0} warning` }[own] },
     { title: 'Tribunal submitted and passes every check', state: trib === 'passed' ? 'ok' : trib === 'none' ? 'none' : 'bad', text: { passed: 'every check passed', none: 'not submitted', submitted: 'not checked yet', failed: `${projs.tribunal.last ? projs.tribunal.last.failed : 0} check failed`, warning: `${projs.tribunal.last ? projs.tribunal.last.warnings : 0} warning` }[trib] },
@@ -348,7 +353,7 @@ export function trendOf(live, lessons) {
 
 export function flagFor(person, live, prac, projs, lessons, main = 'own') {
   const held = lessons.filter(l => l.state === 'ended').length;
-  if (held >= 2 && live.eng != null && live.eng < 60) return 'Answers fewer than 60% of the lesson quizzes';
+  if (held >= 2 && live.eng != null && live.eng < 60) return 'Answers fewer than 60% of the quizzes after the lessons';
   if (trendOf(live, lessons) === 'down' && projectState(projs[main]) !== 'passed') return `Engagement falling and ${main === 'own' ? 'individual project' : 'Tribunal'} not passing`;
   const studied = Object.values(prac).filter(p => p.studied).length;
   if (held >= 6 && projectState(projs[main]) === 'none' && studied === 0) return 'No project submitted and no module studied';

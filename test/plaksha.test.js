@@ -22,12 +22,20 @@ test('the new group gets its 10 sessions in India time', () => {
   assert.deepEqual(JSON.parse(ls[0].modules), [1, 2, 4, 5]);
 });
 
-test('each session has a test after it of 10 questions and none before it', () => {
+test('each session has a test of 3 questions before it and 10 after it', () => {
   for (const l of lessons()) {
-    assert.equal(db.get("SELECT COUNT(*) AS n FROM items WHERE lesson_id = ? AND kind = 'before'", l.id).n, 0);
+    assert.equal(db.get("SELECT COUNT(*) AS n FROM items WHERE lesson_id = ? AND kind = 'before'", l.id).n, 3);
     assert.equal(db.get("SELECT COUNT(*) AS n FROM items WHERE lesson_id = ? AND kind = 'after'", l.id).n, 10);
-    assert.equal(windowOf(l, 'before'), null);
   }
+});
+
+test('the test before a session opens when the previous session ends and closes when it starts', () => {
+  const ls = lessons();
+  const w = n => windowOf(ls[n - 1], 'before');
+  assert.equal(w(1).opens, Date.parse(ls[0].starts_at) - 3 * 864e5);   // session 1: 3 days before
+  assert.equal(w(2).opens, Date.parse(ls[0].ends_at));                // 15 Dec: when the session on 14 Dec ends
+  assert.equal(w(6).opens, Date.parse(ls[4].ends_at));                // second on 21 Dec: when the first ends
+  for (let n = 1; n <= 10; n++) assert.equal(w(n).closes, Date.parse(ls[n - 1].starts_at));
 });
 
 test('each test closes at the session the course outline names', () => {

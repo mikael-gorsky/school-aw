@@ -20,8 +20,9 @@ const DAY = 864e5;
 export const lessonEnd = l => (l.ends_at ? Date.parse(l.ends_at) : l.starts_at ? Date.parse(l.starts_at) + 3 * 36e5 : null);
 
 // A program may change the quiz rules in programme.json, under "quiz"
-// (decision of 9 December 2026). The Plaksha course has no quiz before a
-// session ("before": false), and its quiz after a session closes at the next
+// (decision of 9 December 2026). In the Plaksha course the quiz before a
+// session opens when the previous session ends ("before": "previous-session"),
+// and its quiz after a session closes at the next
 // session ("after": "next-session-day"), as its course outline sets.
 export function rulesOf(l) {
   const g = l && l.group_id ? get('SELECT programme FROM groups WHERE id = ?', l.group_id) : null;
@@ -53,7 +54,15 @@ export function windowOf(l, kind) {
   const rules = rulesOf(l);
   if (kind === 'before') {
     if (rules.before === false) return null;
-    const s = Date.parse(l.starts_at); return { opens: s - QUIZ_DAYS * DAY, closes: s };
+    const s = Date.parse(l.starts_at);
+    // "previous-session": the quiz opens when the group's previous session ends,
+    // so that sessions on back-to-back days do not overlap (decision of
+    // 9 December 2026). The first session's quiz opens 3 days before it.
+    if (rules.before === 'previous-session') {
+      const prev = get('SELECT * FROM lessons WHERE group_id = ? AND starts_at IS NOT NULL AND starts_at < ? ORDER BY starts_at DESC LIMIT 1', l.group_id, l.starts_at);
+      return { opens: prev ? lessonEnd(prev) : s - QUIZ_DAYS * DAY, closes: s };
+    }
+    return { opens: s - QUIZ_DAYS * DAY, closes: s };
   }
   const e = lessonEnd(l);
   return { opens: e, closes: rules.after === 'next-session-day' ? nextSessionDue(l) : e + QUIZ_DAYS * DAY };
