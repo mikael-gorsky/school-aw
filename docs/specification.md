@@ -44,6 +44,10 @@ A demo user sees only the student side. A line under the header says that the us
 People ask for the demo login through Contact SAW.
 
 ### 2.3 Contact SAW
+### Course files
+
+The teacher shares presentations and documents on the Files page, either by uploading a file of up to 100 MB or by adding an https link, for example to pCloud, for 1 or several groups. Students of those groups see each file on My program, with its name, a description of at most 200 characters and a Download button. The site records every download with the student, and the teacher sees per file and group who downloaded it and when. Files are kept on the pod in DATA_DIR/files, never in the repository.
+
 
 Contact SAW is a form with a name, an email address, a topic and a message. The topics are "Registration and signing in", "My program" and "Something else". The steward agent passes each message to the teacher's Groups and access page, where the teacher replies by email or sends the demo login. The form asks people not to send ID numbers or other personal documents.
 
