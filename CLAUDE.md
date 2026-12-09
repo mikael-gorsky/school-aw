@@ -22,7 +22,7 @@ The demo login is a sample student. It sees only the student side, it can never 
 
 The site never asks for, imports or stores an ID number. When it reads a CSV file of students, such as a Moodle export, it reads only 5 columns: first name, last name, email, group and institution. Names may be left out, and then they come from the student's Google account. Every user can change their own name freely on My account.
 
-Lesson ratings and survey answers are anonymous to the teacher. The teacher sees them only as totals from 5 or more students. Ratings never affect any grade.
+Lesson ratings and survey answers are stored with the student who gave them (decision of 9 December 2026), but the teacher sees them only as totals from 5 or more students. Ratings never affect any grade. The onboarding questionnaire is recorded with the student, and the teacher sees each student's answers.
 
 Questions to the tutor agent go to the AI service without the student's name or email address.
 
@@ -48,6 +48,6 @@ At the end of each working session, add the decisions taken in it to `docs/decis
 
 The site runs on Node.js 22.13 or later with no packages: it uses `node:sqlite` for the database, `node:http` for the server and `node:test` for the tests. Keep it free of packages unless the owner agrees to one.
 
-Every route is in `server/app.js`, with the roles allowed on it. Every route under `/teacher` allows only the teacher. The pages are rendered on the server in `server/pages/`, with the markup and class names of the mockup. Every figure that comes from ratings or surveys passes through `server/model.js`, which hides any figure that rests on fewer than 5 answers. Ratings and survey answers carry a one-way voter key instead of a user id.
+Every route is in `server/app.js`, with the roles allowed on it. Every route under `/teacher` allows only the teacher. The pages are rendered on the server in `server/pages/`, with the markup and class names of the mockup. Every figure that comes from ratings or surveys passes through `server/model.js`, which hides any figure that rests on fewer than 5 answers. Ratings and survey answers carry the student's user id and a one-way voter key; those given before 9 December 2026 carry only the key.
 
 Run `npm test` before each commit. Never set `DEV_LOGIN` in the pod, and never commit a database file, a backup or a `.env` file.

@@ -251,11 +251,11 @@ on('POST', '/class/quiz', { roles: STU }, ctx => {
 on('POST', '/class/rate', { roles: STU }, ctx => {
   const ok = M.saveLessonRating(ctx.user, Number(one(ctx.form.lesson)), one(ctx.form.rating),
     arr(ctx.form.helped).filter(h => S.HELPED.includes(h)), arr(ctx.form.blocked).filter(b => S.BLOCKED.includes(b)), str(ctx.form.comment, 1000));
-  return { redirect: '/class', flash: ok ? 'Thank you. Your rating is recorded, and it is anonymous.' : 'Choose a rating from 1 to 5.' };
+  return { redirect: '/class', flash: ok ? 'Thank you. Your rating is recorded.' : 'Choose a rating from 1 to 5.' };
 });
 on('POST', '/survey', { roles: STU }, ctx => {
   const ok = M.saveSurvey(ctx.user, Number(one(ctx.form.survey)), Object.fromEntries(Object.entries(ctx.form).map(([k, v]) => [k, one(v)])));
-  return { redirect: '/class', flash: ok ? 'Thank you. Your survey answers are recorded, and they are anonymous.' : 'The survey is closed.' };
+  return { redirect: '/class', flash: ok ? 'Thank you. Your survey answers are recorded.' : 'The survey is closed.' };
 });
 on('POST', /^\/study\/(\d{1,2})\/practice$/, { roles: STU }, (ctx, n) => {
   const ex = str(ctx.form.exercise, 40);
@@ -264,7 +264,7 @@ on('POST', /^\/study\/(\d{1,2})\/practice$/, { roles: STU }, (ctx, n) => {
 });
 on('POST', /^\/study\/(\d{1,2})\/rate$/, { roles: STU }, (ctx, n) => {
   const ok = M.saveModuleRating(ctx.user, Number(n), one(ctx.form.clarity));
-  return { redirect: `/study/${Number(n)}`, flash: ok ? 'Thank you. Your rating is anonymous.' : 'Choose a rating from 1 to 5.' };
+  return { redirect: `/study/${Number(n)}`, flash: ok ? 'Thank you.' : 'Choose a rating from 1 to 5.' };
 });
 on('POST', '/api/tutor', { roles: STU }, async ctx => {
   const q = str(ctx.form.question, 1500);

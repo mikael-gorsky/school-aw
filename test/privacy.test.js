@@ -67,12 +67,16 @@ test('no table has a column for an ID number', () => {
   }
 });
 
-test('ratings are stored without the user id', () => {
-  for (const t of ['lesson_ratings', 'module_ratings', 'survey_answers', 'tutor_passed']) {
+test('ratings and survey answers are connected to the student; tutor questions are not', () => {
+  // Decision of 9 December 2026: ratings and survey answers carry the student,
+  // and the teacher still sees them only as totals from 5 students.
+  for (const t of ['lesson_ratings', 'module_ratings', 'survey_answers']) {
     const cols = db.all(`PRAGMA table_info("${t}")`).map(c => c.name);
-    assert.ok(!cols.includes('user_id'), t);
+    assert.ok(cols.includes('user_id'), t);
     assert.ok(!cols.includes('email'), t);
   }
+  const cols = db.all('PRAGMA table_info("tutor_passed")').map(c => c.name);
+  assert.ok(!cols.includes('user_id') && !cols.includes('email'));
 });
 
 // A small group with its own ended lesson, to count ratings exactly.
@@ -91,6 +95,7 @@ test('the teacher sees no lesson rating from fewer than 5 students', async () =>
   const { g, lesson, jars } = await smallGroup('t4', 4);
   for (const jar of jars) await req('POST', '/class/rate', { jar, form: { lesson: lesson.id, rating: '1', comment: 'Rating comment four.' } });
   assert.equal(db.get('SELECT COUNT(*) AS n FROM lesson_ratings WHERE lesson_id = ?', lesson.id).n, 4);
+  assert.equal(db.get('SELECT COUNT(*) AS n FROM lesson_ratings WHERE lesson_id = ? AND user_id IS NOT NULL', lesson.id).n, 4);
   const s = M.satisfaction(g.id);
   assert.equal(s.lessons[0].shown, false);
   assert.equal(s.lessons[0].avg, null);

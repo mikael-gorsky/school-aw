@@ -78,7 +78,7 @@ On a phone, the 4 sections sit in a tab bar at the bottom of the screen, and all
 
 The home page opens with the name of the school and the sentence "This is where you work on your course, before and after each lesson." A visitor sees the buttons "Sign in" and "Register to use the service", and a line that sends first-time students to registration. A signed-in student sees "Go to my program" and "My progress".
 
-The page continues with the 4 sections, each with the agent that runs it, a section about the student's program, progress and anonymous ratings, the 7 agents, the teacher, and a block that leads to Contact SAW.
+The page continues with the 4 sections, each with the agent that runs it, a section about the student's program, progress and ratings, the 7 agents, the teacher, and a block that leads to Contact SAW.
 
 ### 4.2 My program
 
@@ -177,7 +177,7 @@ Twice in each program, at the start and in the middle, the student answers a sur
 
 ### 6.2 Rules
 
-All answers are anonymous to the teacher. The teacher sees results only as totals from 5 or more students. No answer affects any grade. Each student sees their own ratings beside the group average.
+Every answer is stored with the student who gave it; ratings given before 9 December 2026, when they were anonymous, stay unlinked. The teacher sees results only as totals from 5 or more students. No answer affects any grade. Each student sees their own ratings beside the group average.
 
 ### 6.3 The teacher's report
 
@@ -195,7 +195,7 @@ Mikael Gorsky runs the site and is responsible for the data it keeps. The privac
 
 The site keeps the email address a student registers with, and the institution, group and program written beside it on the teacher's list. It keeps the student's answers to exercises, project links and their checks, and messages sent through Contact SAW. It keeps the student's first name and the first letter of the last name, from the teacher's list or the Google account, and the comment the user writes on My account. It keeps no student's photo. Only the user and the teacher see them. The site never asks for an ID number.
 
-Ratings and survey answers are anonymous to the teacher, as described in section 6.2.
+Ratings and survey answers are shown to the teacher only as totals, as described in section 6.2.
 
 After the first sign-in, every student of every program answers an onboarding questionnaire once. It has 16 questions, kept in `content/onboarding.json`: what the student does besides their studies, how much work in software they have, what they have built and deployed as hosted web applications, Git, languages, the AI coding environments they use, their experience with OpenCode and OpenRouter, their paid AI plans, the role they aim for in 3 to 5 years and why, the largest thing they built with an AI agent, and anything the teacher should know. Choice questions need an answer; free text is optional. Until the student answers, a card at the top of every student page asks for it, without blocking the site. The answers are recorded with the student, unlike lesson ratings and surveys, because the teacher uses them when analyzing progress; they hold no personal data such as contact details, documents or ID numbers, and they are deleted with the student's other data. The teacher sees each student's answers, the totals of the group and the questionnaire itself, read-only, on Onboarding. The site says nothing about this to the student beyond the privacy notice.
 

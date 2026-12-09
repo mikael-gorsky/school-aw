@@ -70,8 +70,11 @@ export function purgeGroup(groupId) {
       run('DELETE FROM refused WHERE email = ? OR claimed = ?', e, e);
       run('DELETE FROM messages WHERE email = ?', e);
     }
-    // The one-way key could still link a rating to a student while the server
-    // secret exists, so it is replaced by a key that links to nobody.
+    // Ratings and survey figures stay with the names of the students deleted
+    // (decision of 9 December 2026): the link to the student goes with the
+    // student (ON DELETE SET NULL), and the one-way key, which could still link
+    // a rating to a student while the server secret exists, is replaced by a
+    // key that links to nobody.
     run("UPDATE lesson_ratings SET voter = 'gone:' || id WHERE lesson_id IN (SELECT id FROM lessons WHERE group_id = ?)", g.id);
     run("UPDATE module_ratings SET voter = 'gone:' || id WHERE group_id = ?", g.id);
     run("UPDATE survey_answers SET voter = 'gone:' || id WHERE survey_id IN (SELECT id FROM surveys WHERE group_id = ?)", g.id);

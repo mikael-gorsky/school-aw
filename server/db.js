@@ -251,6 +251,13 @@ function migrate() {
   // The first, anonymous form of the onboarding answers was replaced on the day
   // it shipped, before any student answered (decision of 9 December 2026).
   db.exec('DROP TABLE IF EXISTS onboarding_answers');
+  // Ratings and survey answers are connected to the student who gave them
+  // (decision of 9 December 2026). Those given before stay unlinked, since
+  // they were given as anonymous. The teacher still sees only totals.
+  for (const t of ['lesson_ratings', 'module_ratings', 'survey_answers']) {
+    const cols = new Set(db.prepare(`PRAGMA table_info(${t})`).all().map(c => c.name));
+    if (!cols.has('user_id')) db.exec(`ALTER TABLE ${t} ADD COLUMN user_id INTEGER REFERENCES users(id) ON DELETE SET NULL`);
+  }
   const have = new Set(db.prepare('PRAGMA table_info(users)').all().map(c => c.name));
   for (const col of ['first_name', 'last_name', 'comment']) {
     if (!have.has(col)) db.exec(`ALTER TABLE users ADD COLUMN ${col} TEXT`);

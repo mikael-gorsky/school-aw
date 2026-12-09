@@ -16,22 +16,22 @@ export const BLOCKED = ['Too fast', 'Too slow', 'Unclear slides', 'Sound or vide
 
 // ---------- building blocks used for real data and for examples ----------
 export function pulseMarkup(d) {
-  if (d.mine) return `<div class="card hl"><p class="ch">rate lesson ${d.lessonNo} <span class="r">@analyst</span></p><p class="status" style="font-size:16px"><span style="color:var(--accent)">${I.check}</span>Thank you. Your rating of ${d.mine.rating} is recorded.</p><p class="note">The rating is anonymous. The teacher sees only totals from 5 or more students, and ratings never affect grades.</p></div>`;
+  if (d.mine) return `<div class="card hl"><p class="ch">rate lesson ${d.lessonNo} <span class="r">@analyst</span></p><p class="status" style="font-size:16px"><span style="color:var(--accent)">${I.check}</span>Thank you. Your rating of ${d.mine.rating} is recorded.</p><p class="note">Ratings never affect grades.</p></div>`;
   const id = d.idPrefix || 'p';
   const radios = [1, 2, 3, 4, 5].map(n => `<label><input type="radio" name="rating" value="${n}" required${d.sample && d.sample.r === n ? ' checked' : ''}><span>${n}</span></label>`).join('');
   const tog = (name, list, chosen) => list.map(h => `<label class="tog"><input type="checkbox" name="${name}" value="${esc(h)}"${chosen && chosen.includes(h) ? ' checked' : ''}><span>${esc(h)}</span></label>`).join('');
-  return `<form method="post" action="/class/rate" class="card"><input type="hidden" name="lesson" value="${d.lessonId || ''}"><p class="ch">rate lesson ${d.lessonNo} · anonymous <span class="r">@analyst</span></p><h3 class="h3">How was lesson ${d.lessonNo}, ${esc(d.moduleTitle)}?</h3>
+  return `<form method="post" action="/class/rate" class="card"><input type="hidden" name="lesson" value="${d.lessonId || ''}"><p class="ch">rate lesson ${d.lessonNo} <span class="r">@analyst</span></p><h3 class="h3">How was lesson ${d.lessonNo}, ${esc(d.moduleTitle)}?</h3>
    <div class="scale" role="radiogroup" aria-label="Rating from 1 to 5" style="margin-top:12px">${radios}</div><div class="scale-lbl"><span>poor</span><span>excellent</span></div>
    <p class="mono small" style="margin:18px 0 8px">what helped you most</p><div class="row">${tog('helped', HELPED, d.sample && d.sample.helped)}</div>
    <p class="mono small" style="margin:16px 0 8px">what got in the way</p><div class="row">${tog('blocked', BLOCKED, d.sample && d.sample.blocked)}</div>
    <label class="f" for="${id}c" style="margin-top:18px">comment (optional)</label><textarea class="inp" id="${id}c" name="comment" rows="2" maxlength="1000" placeholder="One sentence is enough."></textarea>
-   <div class="row" style="margin-top:14px"><button type="submit" class="btn pri">Send rating</button><span class="small">Anonymous. Never affects grades.</span></div></form>`;
+   <div class="row" style="margin-top:14px"><button type="submit" class="btn pri">Send rating</button><span class="small">Never affects grades.</span></div></form>`;
 }
 
 function surveyMarkup(s) {
   const scale = (name, n = 5, from = 1) => `<div class="scale${n === 11 ? ' s11' : ''}" role="radiogroup">${Array.from({ length: n }, (_, i) => i + from).map(v => `<label><input type="radio" name="${name}" value="${v}" required><span>${v}</span></label>`).join('')}</div>`;
-  return `<form method="post" action="/survey" class="card hl"><input type="hidden" name="survey" value="${s.id}"><p class="ch">${esc(s.label)} · anonymous <span class="r">@analyst</span></p>
-   <h3 class="h3">How is the course going for you?</h3><p class="small" style="margin:0 0 12px">Rate each line from 1 (poor) to 5 (excellent). Your answers are anonymous and never affect grades.</p>
+  return `<form method="post" action="/survey" class="card hl"><input type="hidden" name="survey" value="${s.id}"><p class="ch">${esc(s.label)} <span class="r">@analyst</span></p>
+   <h3 class="h3">How is the course going for you?</h3><p class="small" style="margin:0 0 12px">Rate each line from 1 (poor) to 5 (excellent). Your answers never affect grades.</p>
    <div class="survey-row"><span class="fg2" style="font-weight:700">The course overall</span>${scale('overall')}</div>
    ${M.DIMENSIONS.map(([k, l]) => `<div class="survey-row"><span class="fg2">${l}</span>${scale(k)}</div>`).join('')}
    <p class="fg2" style="margin:16px 0 8px;font-weight:700">How likely are you to recommend this course to a friend or colleague? (0 to 10)</p>${scale('recommend', 11, 0)}
@@ -331,7 +331,7 @@ export function modulePage(ctx, n) {
    <h2 class="h2">Key ideas</h2><div class="cols" style="--b:300px;gap:14px">${mc.ideas.map((d, i) => `<div class="card"><p class="ch" style="margin-bottom:6px">idea-${i + 1}</p><h3 class="h3">${esc(d.title)}</h3><p class="fg2" style="margin:0;font-size:15px">${esc(d.text)}</p></div>`).join('')}</div>
    <div class="section"><h2 class="h2">Slides and recording</h2><div class="cols" style="--b:320px;gap:14px"><div>${media(mc.slides, 'slides')}</div><div>${media(mc.recording, 'recording')}</div></div></div>
    <div class="section"><div class="sechead"><h2 class="h2">Practice exercises</h2><p class="small">Practice answers are kept for you only and count towards no grade.</p></div><div class="stack" style="gap:14px">${exHtml}</div></div>
-   <form method="post" action="/study/${n}/rate" class="section card"><p class="ch">how clear was this module? <span class="r">anonymous · @analyst</span></p><div class="scale" role="radiogroup" aria-label="Clarity from 1 to 5">${[1, 2, 3, 4, 5].map(v => `<label><input type="radio" name="clarity" value="${v}" required${myRating && myRating.clarity === v ? ' checked' : ''}><span>${v}</span></label>`).join('')}</div><div class="scale-lbl"><span>not clear</span><span>very clear</span></div><div class="row" style="margin-top:12px"><button type="submit" class="btn out">${myRating ? 'change my rating' : 'send rating'}</button></div></form>
+   <form method="post" action="/study/${n}/rate" class="section card"><p class="ch">how clear was this module? <span class="r">@analyst</span></p><div class="scale" role="radiogroup" aria-label="Clarity from 1 to 5">${[1, 2, 3, 4, 5].map(v => `<label><input type="radio" name="clarity" value="${v}" required${myRating && myRating.clarity === v ? ' checked' : ''}><span>${v}</span></label>`).join('')}</div><div class="scale-lbl"><span>not clear</span><span>very clear</span></div><div class="row" style="margin-top:12px"><button type="submit" class="btn out">${myRating ? 'change my rating' : 'send rating'}</button></div></form>
    </div>`;
 }
 
@@ -413,7 +413,7 @@ export function progressPage(ctx) {
     return `<div class="wrap page">${head('progress --me', 'My progress', 'This page shows how you are doing in your program, set against the average of your group. Only you see your own figures.', ag('analyst'))}
      ${exFrame('the progress of a student', ex)}
      <div class="cols section"><div class="card" style="--b:300px"><p class="ch">what the page shows</p><div class="ticks" style="margin:0">${['your quiz scores before and after each lesson', 'the modules you have studied and your practice results', 'the checks of your projects', 'your readiness for the exam', 'messages from your agents on what to do next'].map(t => `<p>${I.check}<span>${t}</span></p>`).join('')}</div></div>
-     <div class="card" style="--b:300px"><p class="ch">your ratings</p><h3 class="h3">Your ratings stay anonymous</h3><p class="fg2" style="margin:0;font-size:15px">You see your own lesson ratings beside the group average. Your teacher sees ratings only as totals from 5 or more students, and ratings never affect grades.</p></div></div>
+     <div class="card" style="--b:300px"><p class="ch">your ratings</p><h3 class="h3">Your ratings</h3><p class="fg2" style="margin:0;font-size:15px">You see your own lesson ratings beside the group average. Ratings never affect grades.</p></div></div>
      ${signStrip('Sign in to see your own progress.', [`your figures for every lesson, module and project${hasExam('ase') ? ' and practice exam' : ''}`, 'your figures set against the average of your group', 'suggestions from @tutor, @reviewer and @examiner'])}</div>`;
   }
   const d = studentData(ctx);
@@ -451,7 +451,7 @@ export function progressPage(ctx) {
     if (done < o.items.length) msgs.push(['proctor', `The quiz ${o.kind} lesson ${o.lesson.number} is open until ${dayLabel(new Date(o.closes).toISOString())}, ${timeLabel(new Date(o.closes).toISOString())}. You have answered ${done} of ${o.items.length} questions.`]);
   }
   const toRate = M.lessonToRate(ctx.user);
-  if (toRate && !toRate.mine) msgs.push(['analyst', `You have not rated lesson ${toRate.lesson.number} yet. It takes a few seconds and stays anonymous.`]);
+  if (toRate && !toRate.mine) msgs.push(['analyst', `You have not rated lesson ${toRate.lesson.number} yet. It takes a few seconds.`]);
   const mods = d.prog.modules.map(m => {
     const p = d.prac[m.n];
     const c = p && p.studied ? 'm-done' : p && p.done ? 'm-now' : 'm-open';
@@ -468,7 +468,7 @@ export function progressPage(ctx) {
    <div class="card" style="flex:1 1 320px"><p class="ch">from your agents</p><div class="log">${msgs.map(x => `<div class="l"><span class="a">@${x[0]}</span><span class="x">${esc(x[1])}</span></div>`).join('')}</div></div></div>
    <div class="cols section" style="align-items:flex-start"><div class="card" style="--b:360px"><p class="ch">modules <span class="r">${d.prog.modules.length}</span></p><div class="mods">${mods}</div><div class="heatkey"><span><i style="background:var(--accent)"></i>studied</span><span><i style="border:2px solid var(--accent);box-sizing:border-box"></i>in progress</span><span><i style="border:1px solid var(--line);box-sizing:border-box"></i>not started</span></div></div>
    <div class="card" style="--b:360px"><p class="ch">quiz questions answered <span class="r">per lesson</span></p>${less || '<p class="fg2" style="margin:0">No quiz has closed yet.</p>'}</div></div>
-   ${rated.length ? `<div class="section card"><p class="ch">your lesson ratings <span class="r">visible only to you</span></p><p class="fg2" style="margin:0 0 12px;font-size:15px">Your ratings stay anonymous to the teacher. Here you can compare them with the average of your group, which appears once 5 students have rated a lesson.</p><div class="scroll"><table class="tbl" style="min-width:560px"><thead><tr><th>lesson</th><th>module</th><th>your rating</th><th>group average</th></tr></thead><tbody>${rates}</tbody></table></div></div>` : ''}
+   ${rated.length ? `<div class="section card"><p class="ch">your lesson ratings <span class="r">visible only to you</span></p><p class="fg2" style="margin:0 0 12px;font-size:15px">Here you can compare them with the average of your group, which appears once 5 students have rated a lesson.</p><div class="scroll"><table class="tbl" style="min-width:560px"><thead><tr><th>lesson</th><th>module</th><th>your rating</th><th>group average</th></tr></thead><tbody>${rates}</tbody></table></div></div>` : ''}
    </div>`;
 }
 

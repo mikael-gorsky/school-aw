@@ -240,17 +240,17 @@ export function saveLessonRating(user, lessonId, rating, helped, blocked, commen
   if (!l || l.state !== 'ended') return false;
   const r = Number(rating);
   if (!(r >= 1 && r <= 5)) return false;
-  run(`INSERT INTO lesson_ratings(lesson_id, voter, rating, helped, blocked, comment, at) VALUES(?, ?, ?, ?, ?, ?, ?)
-       ON CONFLICT(lesson_id, voter) DO UPDATE SET rating = excluded.rating, helped = excluded.helped, blocked = excluded.blocked, comment = excluded.comment, at = excluded.at`,
-    lessonId, voterKey(user.id, `lesson:${lessonId}`), r, JSON.stringify(helped || []), JSON.stringify(blocked || []), (comment || '').slice(0, 1000) || null, now());
+  run(`INSERT INTO lesson_ratings(lesson_id, voter, user_id, rating, helped, blocked, comment, at) VALUES(?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(lesson_id, voter) DO UPDATE SET user_id = excluded.user_id, rating = excluded.rating, helped = excluded.helped, blocked = excluded.blocked, comment = excluded.comment, at = excluded.at`,
+    lessonId, voterKey(user.id, `lesson:${lessonId}`), user.id, r, JSON.stringify(helped || []), JSON.stringify(blocked || []), (comment || '').slice(0, 1000) || null, now());
   return true;
 }
 export function saveModuleRating(user, n, clarity) {
   const c = Number(clarity);
   if (!(c >= 1 && c <= 5)) return false;
-  run(`INSERT INTO module_ratings(group_id, module, voter, clarity, at) VALUES(?, ?, ?, ?, ?)
-       ON CONFLICT(group_id, module, voter) DO UPDATE SET clarity = excluded.clarity, at = excluded.at`,
-    user.group_id, n, voterKey(user.id, `module:${n}`), c, now());
+  run(`INSERT INTO module_ratings(group_id, module, voter, user_id, clarity, at) VALUES(?, ?, ?, ?, ?, ?)
+       ON CONFLICT(group_id, module, voter) DO UPDATE SET user_id = excluded.user_id, clarity = excluded.clarity, at = excluded.at`,
+    user.group_id, n, voterKey(user.id, `module:${n}`), user.id, c, now());
   return true;
 }
 export function myModuleRating(user, n) {
@@ -269,10 +269,10 @@ export function saveSurvey(user, surveyId, f) {
   if (!s) return false;
   const v = k => { const x = Number(f[k]); return x >= 1 && x <= 5 ? x : null; };
   const rec = Number(f.recommend); const recommend = rec >= 0 && rec <= 10 && f.recommend !== '' ? rec : null;
-  run(`INSERT INTO survey_answers(survey_id, voter, overall, clarity, pace, usefulness, interest, support, workload, recommend, at)
-       VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  run(`INSERT INTO survey_answers(survey_id, voter, user_id, overall, clarity, pace, usefulness, interest, support, workload, recommend, at)
+       VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT(survey_id, voter) DO NOTHING`,
-    surveyId, voterKey(user.id, `survey:${surveyId}`), v('overall'), v('clarity'), v('pace'), v('usefulness'), v('interest'), v('support'), v('workload'), recommend, now());
+    surveyId, voterKey(user.id, `survey:${surveyId}`), user.id, v('overall'), v('clarity'), v('pace'), v('usefulness'), v('interest'), v('support'), v('workload'), recommend, now());
   return true;
 }
 

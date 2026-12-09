@@ -29,7 +29,7 @@ export const AGENTS = [
     never: 'It never sets a final mark. The teacher reviews every exam.' },
   { id: 'analyst', role: 'Progress and satisfaction', where: 'My progress and the teacher’s reports',
     does: 'Collects lesson ratings and survey answers, shows each student their own progress, shows the teacher the class picture and groups written comments into themes.',
-    never: 'It never shows the teacher ratings from fewer than 5 students, and ratings never affect grades.' },
+    never: 'Ratings never affect grades.' },
 ];
 
 const signed = ctx => ctx.role === 'student' || ctx.role === 'demo';
@@ -60,7 +60,7 @@ export function home(ctx) {
    <div class="cols" style="--b:260px">
    <a class="card" href="/program" style="text-decoration:none;color:inherit"><p class="ch">my program</p><h3 class="h3">You see your whole program</h3><p class="fg2" style="margin:0;font-size:15px">The site knows your institution and group from the address you register with, and it shows the curriculum, the lesson calendar and the rules of your program.</p></a>
    <a class="card" href="/progress" style="text-decoration:none;color:inherit"><p class="ch">my progress</p><h3 class="h3">You see your own progress</h3><p class="fg2" style="margin:0;font-size:15px">Every answer, module, project check and your readiness for the exam, set against the average of your group.</p></a>
-   <div class="card"><p class="ch">your ratings</p><h3 class="h3">Your ratings stay anonymous</h3><p class="fg2" style="margin:0;font-size:15px">You rate each lesson in a few seconds. Your teacher sees ratings only from groups of 5 or more, and ratings never affect grades.</p></div>
+   <div class="card"><p class="ch">your ratings</p><h3 class="h3">Rate your lessons</h3><p class="fg2" style="margin:0;font-size:15px">You rate each lesson in a few seconds. Ratings never affect grades.</p></div>
    </div></div></section>
    <section class="band deep"><div class="wrap in"><div class="sechead"><h2 class="h2">The agents</h2><a class="mono" href="/agents" style="min-height:44px;display:inline-flex;align-items:center">what each agent does and never does</a></div>
    <div class="cols" style="--b:220px">${activeAgents().map(a => `<a class="card" href="/agents" style="text-decoration:none;color:inherit;padding:16px 18px"><span class="agent">@${a.id}</span><p style="margin:8px 0 2px;font-weight:800">${a.role}</p><p class="small">${a.where}</p></a>`).join('')}</div></div></section>
@@ -89,7 +89,7 @@ export function privacy() {
   // The owner wants this page very short and generic (30 November 2026).
   return `<div class="wrap page" style="max-width:820px">${head('cat privacy.txt', 'Privacy notice', 'What The Agentic Work keeps about you.')}<div class="stack">
    <div class="card"><p class="fg2" style="margin:0 0 12px">The site keeps only what your course needs: your email address, your work, and your first name with the first letter of your last name. It collects no other personal data. Only you and your teacher see it. It is never sold or shared.</p>
-   <p class="fg2" style="margin:0 0 12px">Lesson ratings and surveys are anonymous and never affect any grade.</p>
+   <p class="fg2" style="margin:0 0 12px">Lesson ratings and surveys never affect any grade.</p>
    <p class="fg2" style="margin:0 0 12px">Your data is deleted some time after your course ends. You can download it at any time on My account.</p>
    <p class="fg2" style="margin:0">Questions about your data: <a href="/contact">Contact us</a>.</p></div>
    </div></div>`;
@@ -171,7 +171,7 @@ export function register(ctx) {
    <div class="card warnb"><p class="ch" style="color:var(--warn)">use the right address</p><p class="fg2" style="margin:0 0 10px">Register with the email address you gave your course organizer. If it is a Gmail address, register with Google.</p><p class="fg2" style="margin:0">The site accepts only addresses that your teacher has put on a group list. It reads your institution and group from that list, so you do not enter them yourself.</p></div></div>
    <div class="stack" style="--b:380px">${err}<div class="card" style="padding:26px">${googleButton('register', 'Register with Google')}
    <div style="margin-top:22px;border-top:1px solid var(--line);padding-top:18px"><p class="ch">if your address is not a Google address</p><p class="fg2" style="margin:0;font-size:15px">Registration by an email link is not available yet. Write to us through the <a href="/contact">Contact us</a> page, and say which program and group you are in.</p></div>${devForm('register')}</div>
-   <div class="card flat"><p class="ch">what the site keeps</p><p class="fg2" style="margin:0 0 6px;font-size:15px">Only what your course needs: your email address, your work, and your first name with the first letter of your last name. Ratings are anonymous and never affect grades.</p><a href="/privacy" style="min-height:44px;display:inline-flex;align-items:center">Read the privacy notice</a><p class="small" style="font-size:13px">By registering, you confirm that you have read the privacy notice.</p></div>
+   <div class="card flat"><p class="ch">what the site keeps</p><p class="fg2" style="margin:0 0 6px;font-size:15px">Only what your course needs: your email address, your work, and your first name with the first letter of your last name. Ratings never affect grades.</p><a href="/privacy" style="min-height:44px;display:inline-flex;align-items:center">Read the privacy notice</a><p class="small" style="font-size:13px">By registering, you confirm that you have read the privacy notice.</p></div>
    </div></div></div>`;
 }
 
@@ -194,7 +194,7 @@ export function joinPage(ctx, g, code, r, lines, emailed) {
    <div style="--b:360px"><p class="eyebrow"><span class="p">$</span> register</p><h1 class="h1">Register for ${esc(prog ? prog.title : 'your program')}</h1><p class="lede" style="margin-bottom:22px">${esc(g.institution)}. Register with your main email address.</p>
    <div class="card warnb"><p class="ch" style="color:var(--warn)">how registration works</p><p class="fg2" style="margin:0 0 10px">1. Register with Google, using your main email address.</p><p class="fg2" style="margin:0 0 10px">2. Send an email from the same address to info@theagentic.work, with the subject "Registration" and your full name and group number in the message. The site shows you these steps again after you register.</p><p class="fg2" style="margin:0">3. Your teacher confirms your registration, and you get an email. Then you sign in.</p></div></div>
    <div class="stack" style="--b:380px"><div class="card" style="padding:26px">${googleButton(`join:${code}`, 'Register with Google')}${devForm(`join:${code}`)}</div>
-   <div class="card flat"><p class="ch">what the site keeps</p><p class="fg2" style="margin:0 0 6px;font-size:15px">Only what your course needs: your email address, your work, and your first name with the first letter of your last name. Ratings are anonymous and never affect grades.</p><a href="/privacy" style="min-height:44px;display:inline-flex;align-items:center">Read the privacy notice</a><p class="small" style="font-size:13px">By registering, you confirm that you have read the privacy notice.</p></div>
+   <div class="card flat"><p class="ch">what the site keeps</p><p class="fg2" style="margin:0 0 6px;font-size:15px">Only what your course needs: your email address, your work, and your first name with the first letter of your last name. Ratings never affect grades.</p><a href="/privacy" style="min-height:44px;display:inline-flex;align-items:center">Read the privacy notice</a><p class="small" style="font-size:13px">By registering, you confirm that you have read the privacy notice.</p></div>
    </div></div></div>`;
 }
 
