@@ -4,6 +4,7 @@ import { displayName } from './auth.js';
 import { hasExam } from './content.js';
 import { spendAlerts } from './spend.js';
 import { asset } from './assets.js';
+import { currentZone } from './tz.js';
 
 export const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const pad = n => String(n).padStart(2, '0');
@@ -79,9 +80,9 @@ export const fmtDate = iso => {
   if (!iso) return '[date]';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return esc(iso);
-  return d.toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jerusalem' });
+  return d.toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: currentZone() });
 };
-export const fmtDay = iso => (iso ? new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Jerusalem' }) : '–');
+export const fmtDay = iso => (iso ? new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: currentZone() }) : '–');
 
 // ---------- layout ----------
 const MAIN = [

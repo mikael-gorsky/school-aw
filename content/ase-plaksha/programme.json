@@ -1,0 +1,87 @@
+{
+  "_note": "The Plaksha University course (Term 3, 14 to 24 December 2026). It shares the modules, study pages, quiz questions and textbook of ASE at HIT through \"base\"; this file holds only what differs, from the course outline the owner sent on 9 December 2026.",
+  "id": "ase-plaksha",
+  "base": "ase",
+  "title": "Agentic software engineering",
+  "label": "ASE at Plaksha University",
+  "exam": false,
+  "timeZone": "Asia/Kolkata",
+  "lessonTitle": "note",
+  "quiz": {
+    "before": false,
+    "after": "next-session-day",
+    "name": "test",
+    "counts": "Your test scores make up 30% of your grade. Each session opens with a discussion of the questions that most students answered wrongly."
+  },
+  "course": {
+    "name": "Agentic Software Engineering",
+    "number": "Term 3, 2026",
+    "meetings": "10 sessions of 90 minutes, 14 to 24 December 2026, 15 contact hours, 1 credit",
+    "format": "Live, in person, at Plaksha University",
+    "language": "English",
+    "lecturer": "Mikael Alemu Gorsky, HBS School of AI and Computer Science"
+  },
+  "description": [
+    "The course teaches you to build software by directing AI coding agents and checking what they produce, instead of writing all of the code yourself.",
+    "In this way of working you frame the problem, write the specification and judge the result, and the agent carries out the work. You learn to equip an agent with the right specification, context, tools and permissions, and to verify everything it produces before anyone relies on it.",
+    "From session 4 onwards you build one system, the Tribunal, entirely by directing a coding agent. The Tribunal is a web application in which several language models work through a defined workflow to examine a historical decision, while the final judgment stays with the user. It is a cognified system: a product in which language-model agents are part of the product itself.",
+    "Each session combines a presentation with a discussion of the results of the test on the previous session. You build the Tribunal outside class time between sessions 4 and 9."
+  ],
+  "prerequisites": "You need a basic understanding of code, of code repositories and of how an application is deployed, and basic experience of working with AI.",
+  "outcomes": [
+    "Explain the principles of agentic software engineering, the progress of generative AI that led to it, the division of work between the human and the agent, the architecture of agentic development environments, and the architectural options for cognified systems.",
+    "Apply specification, context engineering, version control and verification to direct a coding agent through the construction of a software system.",
+    "Evaluate code and systems produced by agents against a defined standard, identify their failure modes, and assess the cost, latency and reliability of a multi-agent system.",
+    "Design and build, by directing agents, a multi-agent cognified system with points of human decision, together with the audit trail that links its intent, specification, context and verification."
+  ],
+  "grade": [
+    { "key": "live", "title": "participation", "weight": "20%", "text": "The quality of your contributions to the class discussion, which in each session begins from the results of the previous test. At least 80% attendance is needed for the full participation grade, and at least 75% for half of it." },
+    { "key": "tests", "title": "tests", "weight": "30%", "text": "A short test after each of the 10 sessions, taken online in one sitting of about 20 minutes." },
+    { "key": "tribunal", "title": "the Tribunal", "weight": "50%", "text": "Assessed at the checkpoint and in its final form, as a public repository with its audit trail and a deployed web application." }
+  ],
+  "gradeNotes": [
+    "Each test opens when its session ends and must be completed before the start of the next session. On 21 and 22 December, when 2 sessions are held on the same day, the test of the first session is due before the session on the next day, and the test of the second session before the session on the day after that.",
+    "The Tribunal is graded on its audit trail: the specification, the context, the agent's work and its verification, linked in the repository."
+  ],
+  "projects": [
+    {
+      "kind": "tribunal",
+      "title": "Tribunal",
+      "text": "You build the Tribunal by directing the open-source coding agent OpenCode, outside class time between sessions 4 and 9. The Tribunal takes a real historical decision, puts it before a panel of language-model agents that work through a defined workflow, and returns their reasoned verdicts, while the final judgment stays with the user.",
+      "deployed": true,
+      "deadlines": [
+        { "title": "Checkpoint", "at": "2026-12-22T12:00", "text": "The specification, the context file and the repository with its first build turns." },
+        { "title": "Final Tribunal", "at": "2026-12-24T23:59", "text": "The finished Tribunal as a public GitHub repository with its audit trail, and the deployed web application." }
+      ]
+    }
+  ],
+  "projectRules": [
+    "You build 1 project, the Tribunal, in a public GitHub repository, by directing the coding agent OpenCode.",
+    "Only code in a public GitHub repository is graded. You may open a separate GitHub account for the course.",
+    "Keep a context file from the first day of the project, and maintain it.",
+    "Commit before every agent run, with messages that say what changed and why.",
+    "The repository holds the audit trail, which links the specification, the context, the agent's work and its verification.",
+    "Submit the address of the deployed web application with the final Tribunal."
+  ],
+  "policies": [
+    { "title": "Attendance", "text": "Regular attendance is expected. If you must miss or be late to a class, tell the instructor's teaching fellow before the class starts. At least 80% attendance is needed for the full participation grade (20% of the course grade), and at least 75% for half of it. Below 75% there is no participation grade." },
+    { "title": "Academic conduct", "text": "The course follows the academic policies of Plaksha University's Office of Academic Affairs." },
+    { "title": "Contact", "text": "Email the instructor at info@theagentic.work; he usually answers within 24 hours. He is available for meetings by appointment throughout the 10 days of the course." }
+  ],
+  "reading": {
+    "textbook": "The course follows the instructor's textbook on agentic software engineering, to be published in 2027. Until then you read it on this site: each module's study page names the chapter and sections to read.",
+    "list": [
+      "Brooks, F. P. (2010). The Design of Design: Essays from a Computer Scientist. Addison-Wesley.",
+      "Brooks, F. P. (1995). The Mythical Man-Month, anniversary edition. Addison-Wesley.",
+      "Polya, G. (1945). How to Solve It. Princeton University Press.",
+      "Schön, D. A. (1983). The Reflective Practitioner. Basic Books.",
+      "Simon, H. A. (1996). The Sciences of the Artificial, 3rd edition. MIT Press.",
+      "Alexander, C. (1964). Notes on the Synthesis of Form. Harvard University Press.",
+      "Knuth, D. E. (1997). The Art of Computer Programming, Volume 1: Fundamental Algorithms, 3rd edition. Addison-Wesley.",
+      "Raymond, E. S. (2001). The Cathedral and the Bazaar. O'Reilly Media."
+    ]
+  },
+  "documents": [
+    { "title": "Course outline", "url": "" }
+  ]
+}

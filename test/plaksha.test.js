@@ -1,0 +1,59 @@
+// The Plaksha course: its own schedule in India time, a test after each
+// session that closes at the next session, and the Tribunal as its only
+// project (decision of 9 December 2026).
+import test, { after } from 'node:test';
+import assert from 'node:assert/strict';
+import { req, signInDev, db, stop } from './helpers.js';
+import { windowOf, quizState } from '../server/quiz.js';
+
+after(stop);
+const teacher = await signInDev('teacher@example.com');
+await req('POST', '/teacher/access/join-link', { jar: teacher.jar, form: { institution: 'Plaksha University', code: 'MSAI', programme: 'ase-plaksha', word: 'plaksha-t' } });
+const g = db.get("SELECT * FROM groups WHERE code = 'MSAI'");
+const lessons = () => db.all('SELECT * FROM lessons WHERE group_id = ? ORDER BY number', g.id);
+
+test('the new group gets its 10 sessions in India time', () => {
+  const ls = lessons();
+  assert.equal(ls.length, 10);
+  // 13:30 in India is 08:00 UTC; the second session on 21 December starts at 15:15.
+  assert.equal(ls[0].starts_at, '2026-12-14T08:00:00.000Z');
+  assert.equal(ls[5].starts_at, '2026-12-21T09:45:00.000Z');
+  assert.equal(ls[5].ends_at, '2026-12-21T11:15:00.000Z');
+  assert.deepEqual(JSON.parse(ls[0].modules), [1, 2, 4, 5]);
+});
+
+test('each session has a test after it of 10 questions and none before it', () => {
+  for (const l of lessons()) {
+    assert.equal(db.get("SELECT COUNT(*) AS n FROM items WHERE lesson_id = ? AND kind = 'before'", l.id).n, 0);
+    assert.equal(db.get("SELECT COUNT(*) AS n FROM items WHERE lesson_id = ? AND kind = 'after'", l.id).n, 10);
+    assert.equal(windowOf(l, 'before'), null);
+  }
+});
+
+test('each test closes at the session the course outline names', () => {
+  const ls = lessons();
+  const due = n => new Date(windowOf(ls[n - 1], 'after').closes).toISOString();
+  assert.equal(due(1), ls[1].starts_at);            // 14 Dec, due at the session on 15 Dec
+  assert.equal(due(4), ls[4].starts_at);            // 17 Dec, due at the first session on 21 Dec
+  assert.equal(due(5), ls[6].starts_at);            // first on 21 Dec, due at the first on 22 Dec
+  assert.equal(due(6), ls[8].starts_at);            // second on 21 Dec, due on 23 Dec
+  assert.equal(due(7), ls[8].starts_at);            // first on 22 Dec, due on 23 Dec
+  assert.equal(due(8), ls[9].starts_at);            // second on 22 Dec, due on 24 Dec
+  assert.equal(due(9), ls[9].starts_at);            // 23 Dec, due on 24 Dec
+  assert.equal(windowOf(ls[0], 'after').opens, Date.parse(ls[0].ends_at));
+  assert.equal(quizState(ls[0], 'after', Date.parse('2026-12-14T10:00:00Z')), 'open');
+  assert.equal(quizState(ls[0], 'after', Date.parse('2026-12-15T08:00:00Z')), 'closed');
+});
+
+test('a Plaksha student sees India time, only the Tribunal, its deadlines and the field for the app', async () => {
+  await req('POST', '/teacher/access/permit', { jar: teacher.jar, form: { emails: 'ravi.p@gmail.com', institution: 'Plaksha University', code: 'MSAI', programme: 'ase-plaksha' } });
+  const s = await signInDev('ravi.p@gmail.com');
+  const prog = (await req('GET', '/program', { jar: s.jar })).text;
+  assert.match(prog, /India time/);
+  assert.match(prog, /13:30/);
+  const p = (await req('GET', '/projects', { jar: s.jar })).text;
+  assert.doesNotMatch(p, /individual project ·/);
+  assert.match(p, /Checkpoint/);
+  assert.match(p, /name="app"/);
+  assert.match(p, /12:00/);
+});

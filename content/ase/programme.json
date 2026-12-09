@@ -1,6 +1,7 @@
 {
   "id": "ase",
   "title": "Agentic software engineering",
+  "label": "ASE at HIT",
   "exam": false,
   "course": {
     "name": "LLM-Augmented Software Practice (vibe coding), taught as Agentic Software Engineering (ASE)",

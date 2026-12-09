@@ -9,7 +9,8 @@
 // may change answers until the quiz closes, and sees the right answers and the
 // score only after it closes, so that answers cannot be passed around.
 import { all, get, run, now } from './db.js';
-import { quizBank, lessonModules } from './content.js';
+import { quizBank, lessonModules, programme } from './content.js';
+import { zoneOfProgramme } from './tz.js';
 
 export const QUIZ_DAYS = 3;
 export const KINDS = ['before', 'after'];
@@ -18,12 +19,44 @@ const DAY = 864e5;
 
 export const lessonEnd = l => (l.ends_at ? Date.parse(l.ends_at) : l.starts_at ? Date.parse(l.starts_at) + 3 * 36e5 : null);
 
-// When the quiz of a lesson is open, as times in ms; null for a lesson with no date.
+// A program may change the quiz rules in programme.json, under "quiz"
+// (decision of 9 December 2026). The Plaksha course has no quiz before a
+// session ("before": false), and its quiz after a session closes at the next
+// session ("after": "next-session-day"), as its course outline sets.
+export function rulesOf(l) {
+  const g = l && l.group_id ? get('SELECT programme FROM groups WHERE id = ?', l.group_id) : null;
+  return (g && programme(g.programme) && programme(g.programme).quiz) || {};
+}
+
+// When the quiz after a session closes under "next-session-day": the k-th
+// session of a day is due at the start of the first session on the k-th later
+// day with sessions. With 1 session a day that is the next session; on a day
+// with 2 sessions, the first is due on the next day and the second on the day
+// after that. The last test of the course closes 2 days after its session.
+function nextSessionDue(l) {
+  const g = get('SELECT programme FROM groups WHERE id = ?', l.group_id);
+  const tz = zoneOfProgramme(g && g.programme);
+  const day = iso => new Date(iso).toLocaleDateString('en-CA', { timeZone: tz });
+  const ls = all('SELECT * FROM lessons WHERE group_id = ? AND starts_at IS NOT NULL ORDER BY starts_at', l.group_id);
+  const d = day(l.starts_at);
+  const k = ls.filter(x => day(x.starts_at) === d).findIndex(x => x.id === l.id) + 1;
+  const later = [...new Set(ls.map(x => day(x.starts_at)).filter(x => x > d))];
+  const target = later[k - 1];
+  const first = target && ls.find(x => day(x.starts_at) === target);
+  return first ? Date.parse(first.starts_at) : lessonEnd(l) + 2 * DAY;
+}
+
+// When the quiz of a lesson is open, as times in ms; null for a lesson with no
+// date, or for a quiz the program does not have.
 export function windowOf(l, kind) {
   if (!l || !l.starts_at) return null;
-  if (kind === 'before') { const s = Date.parse(l.starts_at); return { opens: s - QUIZ_DAYS * DAY, closes: s }; }
+  const rules = rulesOf(l);
+  if (kind === 'before') {
+    if (rules.before === false) return null;
+    const s = Date.parse(l.starts_at); return { opens: s - QUIZ_DAYS * DAY, closes: s };
+  }
   const e = lessonEnd(l);
-  return { opens: e, closes: e + QUIZ_DAYS * DAY };
+  return { opens: e, closes: rules.after === 'next-session-day' ? nextSessionDue(l) : e + QUIZ_DAYS * DAY };
 }
 
 // coming, open or closed.
@@ -100,7 +133,7 @@ export function nextQuiz(groupId, t = Date.now()) {
   for (const l of all('SELECT * FROM lessons WHERE group_id = ? AND starts_at IS NOT NULL ORDER BY number', groupId)) {
     for (const kind of KINDS) {
       const w = windowOf(l, kind);
-      if (w.opens > t && (!best || w.opens < best.opens)) best = { lesson: l, kind, opens: w.opens };
+      if (w && w.opens > t && (!best || w.opens < best.opens)) best = { lesson: l, kind, opens: w.opens };
     }
   }
   return best;

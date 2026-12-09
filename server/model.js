@@ -169,6 +169,11 @@ export function partAccuracy(prac, progId) {
 }
 
 // ---------- projects ----------
+// The projects of a program, in the order of programme.json: ASE at HIT has
+// 2, the Plaksha course only the Tribunal (decision of 9 December 2026).
+export const projectKinds = progId => ((programme(progId) || {}).projects || []).map(p => p.kind).filter(k => k === 'own' || k === 'tribunal');
+// The project the flags of @analyst look at.
+export const mainKind = progId => (projectKinds(progId).includes('own') ? 'own' : projectKinds(progId)[0] || 'own');
 export function projectsOf(userId) {
   const out = {};
   for (const kind of ['own', 'tribunal']) {
@@ -341,12 +346,12 @@ export function trendOf(live, lessons) {
   return b - a > 0.2 ? 'up' : a - b > 0.2 ? 'down' : 'flat';
 }
 
-export function flagFor(person, live, prac, projs, lessons) {
+export function flagFor(person, live, prac, projs, lessons, main = 'own') {
   const held = lessons.filter(l => l.state === 'ended').length;
   if (held >= 2 && live.eng != null && live.eng < 60) return 'Answers fewer than 60% of the lesson quizzes';
-  if (trendOf(live, lessons) === 'down' && projectState(projs.own) !== 'passed') return 'Engagement falling and individual project not passing';
+  if (trendOf(live, lessons) === 'down' && projectState(projs[main]) !== 'passed') return `Engagement falling and ${main === 'own' ? 'individual project' : 'Tribunal'} not passing`;
   const studied = Object.values(prac).filter(p => p.studied).length;
-  if (held >= 6 && projectState(projs.own) === 'none' && studied === 0) return 'No project submitted and no module studied';
+  if (held >= 6 && projectState(projs[main]) === 'none' && studied === 0) return 'No project submitted and no module studied';
   return '';
 }
 
@@ -366,7 +371,7 @@ export function classRows(groupId) {
       practice: avg(Object.values(prac).map(x => x.accuracy)),
       own: projectState(projs.own), trib: projectState(projs.tribunal),
       trend: trendOf(live, m.lessons),
-      flag: flagFor(p, live, prac, projs, m.lessons),
+      flag: flagFor(p, live, prac, projs, m.lessons, mainKind(g.programme)),
     };
   });
   const notRegistered = all(`SELECT p.email, p.first_name, p.last_name FROM permitted p LEFT JOIN users u ON u.email = p.email WHERE p.group_id = ? AND u.id IS NULL ORDER BY p.email`, groupId);

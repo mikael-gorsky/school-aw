@@ -14,9 +14,25 @@ function readJson(file) {
   return cache.get(file);
 }
 
+// A program may name a "base" program whose modules, study pages and quiz
+// questions it shares, as the Plaksha course shares those of ASE at HIT
+// (decision of 9 December 2026). Its own file holds only what differs.
 export function programme(id = 'ase') {
-  return readJson(path.join(ROOT, id, 'programme.json'));
+  const own = readJson(path.join(ROOT, id, 'programme.json'));
+  if (!own || !own.base) return own;
+  const key = `merged:${id}`;
+  if (!cache.has(key)) cache.set(key, { ...programme(own.base), ...own, id });
+  return cache.get(key);
 }
+// The folder a program reads a content file from: its own, or its base's.
+function dirFor(id, file) {
+  const own = path.join(ROOT, id, file);
+  if (fs.existsSync(own)) return own;
+  const p = readJson(path.join(ROOT, id, 'programme.json'));
+  return p && p.base ? path.join(ROOT, p.base, file) : own;
+}
+// The programs on the site: every folder of content/ with a programme.json.
+export const programmeIds = () => fs.readdirSync(ROOT).filter(d => fs.existsSync(path.join(ROOT, d, 'programme.json')));
 
 // A program without a final exam sets "exam": false. Its students and the
 // teacher then never see Exam finale or readiness for an exam
@@ -27,18 +43,18 @@ export function hasExam(id = 'ase') {
 }
 
 export function moduleContent(id, n) {
-  return readJson(path.join(ROOT, id, `module-${String(n).padStart(2, '0')}.json`));
+  return readJson(dirFor(id, `module-${String(n).padStart(2, '0')}.json`));
 }
 
 // The quiz questions of a module: 3 general questions for the quiz before the
 // lesson and 10 specific ones for the quiz after it (decision of 9 December 2026).
 export function quizBank(id, moduleNo) {
-  const q = readJson(path.join(ROOT, id, 'quiz', `module-${String(moduleNo).padStart(2, '0')}.json`));
+  const q = readJson(dirFor(id, path.join('quiz', `module-${String(moduleNo).padStart(2, '0')}.json`)));
   return { before: (q && q.before) || [], after: (q && q.after) || [] };
 }
 
 export function rulesText(id = 'ase') {
-  const f = path.join(ROOT, id, 'rules.md');
+  const f = dirFor(id, 'rules.md');
   return fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '';
 }
 
@@ -57,6 +73,10 @@ export function lessonModules(l) {
 // added: how modules are grouped into lessons is a decision for each semester,
 // not part of the program (decision of 31 October 2026).
 export function lessonTitle(id, l) {
+  // A program whose sessions have names of their own, such as Plaksha's, shows
+  // only the name (decision of 9 December 2026).
+  const p = programme(id);
+  if (p && p.lessonTitle === 'note' && l.note) return l.note;
   return [l.note, ...lessonModules(l).map(n => moduleTitle(id, n))].filter(Boolean).join(' · ');
 }
 export const lessonModulesLabel = l => { const ms = lessonModules(l); return !ms.length ? 'no module' : ms.length > 1 ? `modules ${ms.slice(0, -1).join(', ')} and ${ms[ms.length - 1]}` : `module ${ms[0]}`; };

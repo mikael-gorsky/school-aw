@@ -31,6 +31,10 @@ A group whose institution does not give the teacher its students' addresses, suc
 
 After registration, the student signs in with the same address.
 
+### 2.1.1 Programs that share a course
+
+A program may share the modules, study pages, quiz questions and textbook of another program and set only what differs (decision of 9 December 2026). The Plaksha University course, ase-plaksha, shares those of ASE at HIT. It shows its dates in India time; it has no quiz before a session, and the quiz after each session closes when the next session starts, with the course outline's rule for days with 2 sessions; its only project is the Tribunal, with a checkpoint, a final deadline and the address of the deployed application; and its grade parts are 20% participation, 30% tests and 50% the Tribunal. Its schedule applies to every group of the program.
+
 ### 2.2 The demo login
 
 A demo login is a sample student of a demo group. The login "demo" belongs to the group "demo" of the institution "SAW demo", in the program Agentic software engineering. It has a password, which the teacher can change. A demo login for another program can be added once that program has content on the site.

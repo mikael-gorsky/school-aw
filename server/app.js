@@ -16,11 +16,12 @@ import { readPermitCsv, readPermitList, isEmail } from './csv.js';
 import { parseRepo, checkRepository } from './reviewer.js';
 import { aiAvailable, askTutor, groupThemes } from './ai.js';
 import { askHelper, cleanTurns, HELPER_DAILY } from './helper.js';
-import { scheduleContext } from './schedule.js';
 import { overBudget, allowMore, stopAi, dismissAlerts } from './spend.js';
 import { markNoticeSent, cancelNotice } from './retention.js';
 import { serveAsset } from './assets.js';
 import * as J from './join.js';
+import { useZone, zoneOfProgramme } from './tz.js';
+import { scheduleContext, importSchedule } from './schedule.js';
 import { mailConfigured } from './mail.js';
 import crypto from 'node:crypto';
 
@@ -314,12 +315,17 @@ on('POST', '/api/helper', { roles: STU }, async ctx => {
 });
 
 on('POST', '/projects/submit', { roles: STU }, async ctx => {
-  const kind = str(ctx.form.kind) === 'tribunal' ? 'tribunal' : 'own';
+  const kinds = M.projectKinds(ctx.group.programme);
+  const kind = kinds.includes(str(ctx.form.kind)) ? str(ctx.form.kind) : kinds[0];
+  if (!kind) return { redirect: '/projects' };
   const back = `/projects?kind=${kind}`;
   const ref = parseRepo(str(ctx.form.repo, 300));
   if (!ref) return { redirect: `${back}&e=${encodeURIComponent('Use the address of a GitHub repository, such as https://github.com/name/project.')}` };
-  run(`INSERT INTO projects(user_id, kind, repo, submitted_at) VALUES(?, ?, ?, ?)
-       ON CONFLICT(user_id, kind) DO UPDATE SET repo = excluded.repo`, ctx.user.id, kind, ref.url, now());
+  // The address of the deployed application, where the program asks for one.
+  const app = str(ctx.form.app, 300);
+  if (app && !/^https:\/\/[^\s"<>]+$/.test(app)) return { redirect: `${back}&e=${encodeURIComponent('The address of the application must start with https://.')}` };
+  run(`INSERT INTO projects(user_id, kind, repo, submitted_at, app_url) VALUES(?, ?, ?, ?, ?)
+       ON CONFLICT(user_id, kind) DO UPDATE SET repo = excluded.repo, app_url = COALESCE(excluded.app_url, projects.app_url)`, ctx.user.id, kind, ref.url, now(), app || null);
   const pr = get('SELECT * FROM projects WHERE user_id = ? AND kind = ?', ctx.user.id, kind);
   const last = get('SELECT at FROM checks WHERE project_id = ? ORDER BY at DESC LIMIT 1', pr.id);
   if (last && Date.now() - Date.parse(last.at) < 60e3) return { redirect: back, flash: 'The last check ran less than a minute ago. Wait a minute and run it again.' };
@@ -479,6 +485,8 @@ on('POST', '/teacher/access/join-link', { roles: TEACHER }, ctx => {
   run('INSERT OR IGNORE INTO groups(institution, code, programme, created_at) VALUES(?, ?, ?, ?)', institution, code, prog, now());
   const g = get('SELECT * FROM groups WHERE institution = ? AND code = ? AND programme = ?', institution, code, prog);
   const err = J.addLink(g.id, word);
+  // A program with a schedule of its own, such as Plaksha's, gives the new group its sessions.
+  importSchedule(prog);
   return { redirect: `/teacher/access?group=${g.id}`, flash: err || `The registration link ${config.baseUrl}/join/${word} is ready. Send it to the students of this group.` };
 });
 on('POST', '/teacher/access/request', { roles: TEACHER }, async ctx => {
@@ -593,6 +601,8 @@ export async function handle(req, res) {
       form = String(req.headers['content-type'] || '').includes('application/json') ? (JSON.parse(text || '{}') || {}) : parseForm(text);
     }
     const ctx = contextFor(req, url, form, cookies);
+    // Dates on the page follow the time zone of the program in view (tz.js).
+    useZone(zoneOfProgramme(ctx.group ? ctx.group.programme : null));
     let out;
     if (!route) out = { status: 404, title: 'Not found', body: P.notFound() };
     else if (route.opts.roles && !route.opts.roles.includes(ctx.role)) {

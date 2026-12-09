@@ -7,7 +7,8 @@ import { setting } from '../db.js';
 import { aiAvailable } from '../ai.js';
 import * as M from '../model.js';
 import * as Q from '../quiz.js';
-import { lessonPhase, dayLabel, timeLabel } from '../schedule.js';
+import { lessonPhase, dayLabel, timeLabel, israelToIso } from '../schedule.js';
+import { zoneName } from '../tz.js';
 
 const signedIn = ctx => ctx.role === 'student' || ctx.role === 'demo';
 export const HELPED = ['Quizzes', 'Examples', 'Slides', 'Pace', 'Questions and answers'];
@@ -123,7 +124,7 @@ function programmeBody(prog, info, lessons, interactive, ctx) {
     return `<div class="section"><div class="row" style="gap:6px 14px;margin-bottom:6px"><span class="mono" style="color:var(--accent);font-size:14px">part-${p.n}/</span><h3 class="h3" style="margin:0;font-size:21px">${esc(p.title)}</h3><span class="mono small">modules ${pad(p.from)}–${pad(p.to)}</span></div><p class="fg2" style="margin:0 0 12px;font-size:15px">${esc(p.text)}</p><div class="card" style="padding:4px 20px">${rows}</div></div>`;
   }).join('');
   const nextCard = next
-    ? `<div class="card hl" style="--b:420px;flex:999 1 420px"><p class="ch">${phase(next) === 'live' ? 'lesson running now' : phase(next) === 'today' ? 'today\'s lesson' : 'next lesson'} <span class="r">${esc(fmtDate(next.starts_at))}</span></p><h2 class="h2" style="font-size:24px">Lesson ${next.number} · ${esc(lessonTitle(prog.id, next))}</h2><p class="fg2" style="margin:0 0 16px">${next.room ? `On campus, in room ${esc(next.room)}. ` : ''}The quiz before this lesson opens 3 days before it, and the quiz after it when it ends. Take both on Test your understanding.</p><div class="row"><a class="btn pri" href="/class">Test your understanding</a>${next.zoom_url ? `<a class="btn sec" href="${esc(next.zoom_url)}" rel="noopener">Zoom link</a>` : ''}</div></div>`
+    ? `<div class="card hl" style="--b:420px;flex:999 1 420px"><p class="ch">${phase(next) === 'live' ? 'lesson running now' : phase(next) === 'today' ? 'today\'s lesson' : 'next lesson'} <span class="r">${esc(fmtDate(next.starts_at))}</span></p><h2 class="h2" style="font-size:24px">Lesson ${next.number} · ${esc(lessonTitle(prog.id, next))}</h2><p class="fg2" style="margin:0 0 16px">${next.room ? `On campus, in room ${esc(next.room)}. ` : ''}${(prog.quiz || {}).before === false ? 'The quiz on this session opens when it ends. Take it on Test your understanding before your next session.' : 'The quiz before this lesson opens 3 days before it, and the quiz after it when it ends. Take both on Test your understanding.'}</p><div class="row"><a class="btn pri" href="/class">Test your understanding</a>${next.zoom_url ? `<a class="btn sec" href="${esc(next.zoom_url)}" rel="noopener">Zoom link</a>` : ''}</div></div>`
     : '<div class="card" style="--b:420px;flex:999 1 420px"><p class="ch">next lesson</p><p class="fg2" style="margin:0">Your teacher has not set the next lesson yet.</p></div>';
   // A weight set by the teacher wins; otherwise the weight from the syllabus.
   const weight = k => esc(setting(`weight_${k}`, '') || (prog.grade.find(x => x.key === k) || {}).weight || '[%]');
@@ -156,7 +157,7 @@ function scheduleCard(prog, lessons, phase) {
     const ms = lessonModules(l);
     return `<tr><td class="m">${l.number}</td><td class="m">${l.starts_at ? esc(dayLabel(l.starts_at)) : '[date]'}</td><td class="m">${l.starts_at ? `${esc(timeLabel(l.starts_at))}${l.ends_at ? `–${esc(timeLabel(l.ends_at))}` : ''}` : ''}</td><td class="m">${esc(l.room || '')}</td><td>${ms.length ? `<span class="mono small" style="display:block">module${ms.length > 1 ? 's' : ''} ${ms.join(' and ')}</span>` : ''}${esc(lessonTitle(prog.id, l))}</td><td>${PHASE_CHIP[phase(l)]()}</td></tr>`;
   }).join('');
-  return `<div class="section"><h2 class="h2">Your schedule</h2><p class="fg2" style="margin:0 0 12px;font-size:15px">The meetings of your group this semester, in Israel time. The Teaching Assistant knows this schedule and today's date, so you can ask it what today's class covers and what to read for it.</p><div class="card" style="padding:6px 0"><div class="scroll"><table class="tbl" style="min-width:680px"><thead><tr><th>lesson</th><th>date</th><th>time</th><th>room</th><th>content</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div></div>`;
+  return `<div class="section"><h2 class="h2">Your schedule</h2><p class="fg2" style="margin:0 0 12px;font-size:15px">The meetings of your group, in ${zoneName()}. The Teaching Assistant knows this schedule and today's date, so you can ask it what today's class covers and what to read for it.</p><div class="card" style="padding:6px 0"><div class="scroll"><table class="tbl" style="min-width:680px"><thead><tr><th>lesson</th><th>date</th><th>time</th><th>room</th><th>content</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div></div>`;
 }
 
 export function programmePage(ctx) {
@@ -199,7 +200,7 @@ export function quizMarkup(d) {
   const body = `<p class="ch">${quizHead(d.kind, d.lesson.number)} · ${d.items.length} questions <span class="r">closes ${esc(d.closesText)}</span></p>
    <h2 class="h2" style="font-size:24px">${esc(d.title)}</h2><p class="fg2" style="margin:0 0 18px">${QUIZ_INTRO[d.kind]}</p>${qs}
    <div class="row" style="justify-content:space-between;margin-top:6px"><span class="mono small">${answered} of ${d.items.length} answered</span><button type="${d.example ? 'button' : 'submit'}" class="btn pri"${d.example ? ' disabled' : ''}>Save my answers</button></div>
-   <p class="note">You can change your answers until the quiz closes. Then you see the right answers and your score. Taking the quizzes counts towards class engagement.</p>`;
+   <p class="note">You can change your answers until the quiz closes. Then you see the right answers and your score. ${esc(d.counts || 'Taking the quizzes counts towards class engagement.')}</p>`;
   return d.example ? `<div class="card hl">${body}</div>`
     : `<form method="post" action="/class/quiz" class="card hl"><input type="hidden" name="lesson" value="${d.lesson.id}"><input type="hidden" name="kind" value="${d.kind}">${body}</form>`;
 }
@@ -231,7 +232,8 @@ export function classPage(ctx) {
   const d = studentData(ctx);
   const open = Q.openQuizzes(d.g.id);
   const fmtMs = ms => `${dayLabel(new Date(ms).toISOString())}, ${timeLabel(new Date(ms).toISOString())}`;
-  const forms = open.map(o => quizMarkup({ kind: o.kind, lesson: o.lesson, title: `Lesson ${o.lesson.number} · ${lessonTitle(d.g.programme, o.lesson)}`, items: o.items, mine: Q.myQuizAnswers(ctx.user.id, o.lesson.id, o.kind), closesText: fmtMs(o.closes) })).join('');
+  const qr = d.prog.quiz || {};
+  const forms = open.map(o => quizMarkup({ counts: qr.counts, kind: o.kind, lesson: o.lesson, title: `Lesson ${o.lesson.number} · ${lessonTitle(d.g.programme, o.lesson)}`, items: o.items, mine: Q.myQuizAnswers(ctx.user.id, o.lesson.id, o.kind), closesText: fmtMs(o.closes) })).join('');
   const nq = Q.nextQuiz(d.g.id);
   const none = `<div class="card"><p class="ch">no quiz is open now</p><p class="fg2" style="margin:0">${nq ? `The ${quizHead(nq.kind, nq.lesson.number)} opens on ${esc(fmtMs(nq.opens))}.` : 'No quiz is planned yet.'}</p></div>`;
   // The closed quizzes of the last 2 lessons that had any, newest first.
@@ -252,7 +254,7 @@ export function classPage(ctx) {
     const c = d.live.cells[i];
     return `<tr><td class="m">${l.number}</td><td>${esc(lessonTitle(d.g.programme, l))}</td><td>${squares(c.answered, l.opened)}</td><td class="m">${l.kinds.before.n ? pctOr(d.live.beforeScores[i]) : '–'}</td><td class="m">${l.kinds.after.n ? pctOr(d.live.scores[i]) : '–'}</td><td class="m">${pctOr(d.avgs[i].score)}</td><td class="m">${mine ? mine.rating + ' / 5' : l.state === 'ended' ? 'not rated' : '–'}</td></tr>`;
   }).join('');
-  return `<div class="wrap page">${head('test --understanding', 'Test your understanding', open.length ? 'A quiz is open now. Take it on your own time, before it closes.' : 'Each lesson has a quiz before it, on what you already know, and a quiz after it, on what you learned. They open and close by the calendar.', ag('proctor'))}
+  return `<div class="wrap page">${head('test --understanding', 'Test your understanding', open.length ? 'A quiz is open now. Take it on your own time, before it closes.' : qr.before === false ? 'Each session has a quiz after it, on what you learned. It opens when the session ends and closes before your next session.' : 'Each lesson has a quiz before it, on what you already know, and a quiz after it, on what you learned. They open and close by the calendar.', ag('proctor'))}
    <div class="cols" style="align-items:flex-start"><div class="stack" style="--b:520px;flex:999 1 520px">${forms || none}${closed.map(quizReview).join('')}</div>
    <div class="stack" style="flex:1 1 300px">${plan}${studyMod && moduleContent(d.g.programme, studyMod) ? `<div class="card flat"><p class="ch">study this module</p><p style="margin:0 0 12px;font-weight:700">${esc(moduleTitle(d.g.programme, studyMod))}</p><a class="btn out" href="/study/${studyMod}">open the study page</a></div>` : ''}</div></div>
    ${surveyCard}
@@ -352,24 +354,34 @@ export function projectsPage(ctx) {
      ${signStrip('Sign in to submit your repositories and see your checks.', ['the project rules of your program', 'a check of each repository whenever you ask', 'feedback from @reviewer on every failed check', 'the history of your checks'])}</div>`;
   }
   const d = studentData(ctx);
-  const kind = ctx.query.kind === 'tribunal' ? 'tribunal' : 'own';
+  // Only the projects of the student's program: 2 at HIT, the Tribunal alone
+  // at Plaksha (decision of 9 December 2026).
+  const kinds = M.projectKinds(d.g.programme);
+  const kind = kinds.includes(ctx.query.kind) ? ctx.query.kind : kinds[0] || 'own';
+  const spec = (d.prog.projects || []).find(p => p.kind === kind) || {};
   const pr = d.projs[kind];
+  const NAMES = { own: 'individual project', tribunal: 'tribunal' };
   const label = k => { const s = M.projectState(d.projs[k]); return s === 'failed' ? `${d.projs[k].last.failed} failed` : { none: 'not submitted', submitted: 'not checked', passed: 'passed', warning: 'warning' }[s]; };
   const err = ctx.query.e ? `<p class="alert">${esc(ctx.query.e)}</p>` : '';
-  const form = `<form method="post" action="/projects/submit" style="margin-bottom:20px"><input type="hidden" name="kind" value="${kind}"><label class="f" for="repo">public repository link</label><div class="row"><input class="inp" id="repo" name="repo" required value="${pr.project ? esc(pr.project.repo) : ''}" placeholder="https://github.com/name/project" style="flex:1 1 300px;width:auto;font-family:var(--mono);font-size:14.5px"><button type="submit" class="btn pri">${pr.project ? 'Run check' : 'Submit and check'}</button></div><p class="small" style="margin-top:6px;font-size:13px">The check takes a few seconds.</p></form>`;
+  const appField = spec.deployed ? `<label class="f" for="app" style="margin-top:12px">address of the deployed application</label><input class="inp" id="app" name="app" type="url" value="${pr.project && pr.project.app_url ? esc(pr.project.app_url) : ''}" placeholder="https://your-tribunal.example.com" style="font-family:var(--mono);font-size:14.5px">` : '';
+  const form = `<form method="post" action="/projects/submit" style="margin-bottom:20px"><input type="hidden" name="kind" value="${kind}"><label class="f" for="repo">public repository link</label><input class="inp" id="repo" name="repo" required value="${pr.project ? esc(pr.project.repo) : ''}" placeholder="https://github.com/name/project" style="font-family:var(--mono);font-size:14.5px">${appField}<div class="row" style="margin-top:12px"><button type="submit" class="btn pri">${pr.project ? 'Save and run the check' : 'Submit and check'}</button><span class="small" style="font-size:13px">The check takes a few seconds.</span></div></form>`;
+  // Deadlines are written in the program's time zone (tz.js).
+  const deadlines = (spec.deadlines || []).map(x => { const [dd, tt] = x.at.split('T'); return { ...x, iso: israelToIso(dd, tt) }; });
+  const dueCard = deadlines.length ? `<div class="card hl"><p class="ch">deadlines</p>${deadlines.map(x => `<div class="li" style="align-items:flex-start"><div class="t"><b style="font-size:15px">${esc(x.title)} · ${esc(dayLabel(x.iso))}, ${esc(timeLabel(x.iso))}</b><span>${esc(x.text)}</span></div>${Date.parse(x.iso) < Date.now() ? '<span class="chip">passed</span>' : ''}</div>`).join('')}<p class="note">Times are ${esc(zoneName())}.</p></div>` : '';
   const body = pr.last
     ? checkLogMarkup(pr.last) + `<div class="card flat" style="margin-top:20px"><p class="ch">feedback from @reviewer</p><p class="fg2" style="margin:0">${esc(pr.last.feedback || '')}</p></div><p class="small" style="margin-top:12px">The check looks at the structure and history of the repository only. Mikael Gorsky grades the work itself.</p>`
     : `<div class="card dash"><p class="ch">no check yet</p><p class="fg2" style="margin:0">Submit the link when the repository is ready. @reviewer runs the checks at once.</p></div>`;
   const hist = pr.history.length ? `<div class="card"><p class="ch">earlier checks</p><div class="log">${pr.history.map(h => `<div class="l"><span class="x">${esc(fmtDate(h.at))}</span><span class="muted">${h.passed} passed · ${h.warnings} warning · ${h.failed} failed</span></div>`).join('')}</div></div>` : '';
-  return `<div class="wrap page">${head(`check ${kind === 'own' ? 'individual-project' : 'tribunal'}`, 'Submit projects', `Link the public repository of each project. ${agS('reviewer')} checks its structure and history and explains every failed check. The teacher grades the work itself.`)}
-   <div class="tabs" role="tablist" aria-label="Projects"><a role="tab" aria-selected="${kind === 'own'}" href="/projects?kind=own" style="text-decoration:none;display:inline-flex;align-items:center;min-height:46px;padding:0 16px;font-family:var(--mono);font-size:14px;color:${kind === 'own' ? 'var(--fg)' : 'var(--muted)'};border-bottom:2px solid ${kind === 'own' ? 'var(--accent)' : 'transparent'};margin-bottom:-1px"'>individual project · '${label('own')}</a><a role="tab" aria-selected="${kind === 'tribunal'}" href="/projects?kind=tribunal" style="text-decoration:none;display:inline-flex;align-items:center;min-height:46px;padding:0 16px;font-family:var(--mono);font-size:14px;color:${kind === 'tribunal' ? 'var(--fg)' : 'var(--muted)'};border-bottom:2px solid ${kind === 'tribunal' ? 'var(--accent)' : 'transparent'};margin-bottom:-1px">tribunal · ${label('tribunal')}</a></div>
-   <div class="cols" style="align-items:flex-start;gap:28px"><div style="--b:560px;flex:999 1 560px">${err}${form}${body}</div><div class="stack" style="flex:1 1 280px">${rulesMarkup(d.prog)}${hist}</div></div></div>`;
+  const tab = k => `<a role="tab" aria-selected="${kind === k}" href="/projects?kind=${k}" style="text-decoration:none;display:inline-flex;align-items:center;min-height:46px;padding:0 16px;font-family:var(--mono);font-size:14px;color:${kind === k ? 'var(--fg)' : 'var(--muted)'};border-bottom:2px solid ${kind === k ? 'var(--accent)' : 'transparent'};margin-bottom:-1px">${NAMES[k]} · ${label(k)}</a>`;
+  return `<div class="wrap page">${head(`check ${kind === 'own' ? 'individual-project' : 'tribunal'}`, 'Submit projects', `Link the public repository of ${kinds.length > 1 ? 'each project' : 'your project'}. ${agS('reviewer')} checks its structure and history and explains every failed check. The teacher grades the work itself.`)}
+   ${kinds.length > 1 ? `<div class="tabs" role="tablist" aria-label="Projects">${kinds.map(tab).join('')}</div>` : ''}
+   <div class="cols" style="align-items:flex-start;gap:28px"><div style="--b:560px;flex:999 1 560px">${err}${form}${body}</div><div class="stack" style="flex:1 1 280px">${dueCard}${rulesMarkup(d.prog)}${hist}</div></div></div>`;
 }
 
 // ---------- Exam finale ----------
 export function noExamPage(ctx) {
   const home = ctx.role === 'teacher' ? '/teacher/progress' : '/program';
-  return `<div class="wrap page" style="max-width:820px">${head('exam --status', 'No final exam', 'Your program has no final exam. Your grade comes from your class engagement and your 2 projects, as My program describes.')}<a class="btn sec" href="${home}">Open My program</a></div>`;
+  return `<div class="wrap page" style="max-width:820px">${head('exam --status', 'No final exam', 'Your program has no final exam. My program describes how your grade is made up.')}<a class="btn sec" href="${home}">Open My program</a></div>`;
 }
 const SAMPLE_READY = [
   { state: 'ok', title: 'Study the modules taught so far', text: '8 of 8 studied' }, { state: 'ok', title: 'Answer at least 80% of the lesson quizzes', text: '95% answered' },
@@ -412,22 +424,27 @@ export function progressPage(ctx) {
   const studied = withContent.filter(n => d.prac[n].studied).length;
   const pa = M.partAccuracy(d.prac, d.g.programme);
   const prAcc = M.avg(Object.values(d.prac).map(p => p.accuracy));
-  const own = M.projectState(d.projs.own), trib = M.projectState(d.projs.tribunal);
-  const passing = [own, trib].filter(s => s === 'passed').length;
+  const kinds = M.projectKinds(d.g.programme);
+  const PN = { own: 'individual project', tribunal: 'Tribunal' };
+  const states = Object.fromEntries(kinds.map(k => [k, M.projectState(d.projs[k])]));
+  const passing = kinds.filter(k => states[k] === 'passed').length;
   const tilesHtml = tilesMarkup({
     answered: `${d.live.answered}<small> of ${d.live.opened}</small>`, answeredSub: d.live.eng == null ? 'no lessons held yet' : `${d.live.eng}%${groupEng == null ? '' : ` · group average ${Math.round(groupEng)}%`}`,
     score: d.live.score == null ? '–' : `${d.live.score}%`, scoreSub: [d.live.beforeScore == null ? '' : `before lessons ${d.live.beforeScore}%`, groupScore == null ? '' : `group average ${Math.round(groupScore)}%`].filter(Boolean).join(' · '),
     practice: prAcc == null ? '–' : `${Math.round(prAcc)}%`, practiceSub: Object.entries(pa).map(([k, v]) => `part ${k}: ${v}%`).join(' · '),
     modules: `${studied}<small> of ${d.prog.modules.length}</small>`, modulesSub: `${withContent.length} with study pages so far`,
-    projects: `${passing}<small> of 2</small>`, projectsSub: `individual: ${own === 'none' ? 'not yet' : own} · tribunal: ${trib === 'none' ? 'not yet' : trib}`,
+    projects: `${passing}<small> of ${kinds.length}</small>`, projectsSub: kinds.map(k => `${k === 'own' ? 'individual' : 'tribunal'}: ${states[k] === 'none' ? 'not yet' : states[k]}`).join(' · '),
     ready: `${d.ready.met}<small> of ${d.ready.conds.length}</small>`,
   }, hasExam(d.g.programme));
   const labels = d.matrix.lessons.map(l => 'L' + l.number);
   const msgs = [];
   const weak = withContent.filter(n => d.prac[n].accuracy != null && d.prac[n].accuracy < 70)[0];
   if (weak) msgs.push(['tutor', `Your practice score on module ${weak} was ${d.prac[weak].accuracy}%. Read its key ideas again before the next lesson.`]);
-  if (d.projs.own.last && d.projs.own.last.failed) msgs.push(['reviewer', `Your individual project has ${d.projs.own.last.failed} failed check${d.projs.own.last.failed > 1 ? 's' : ''}. Fix ${d.projs.own.last.failed > 1 ? 'them' : 'it'} and run the check again.`]);
-  if (own === 'none') msgs.push(['reviewer', 'You have not submitted your individual project yet.']);
+  for (const k of kinds) {
+    const f = d.projs[k].last && d.projs[k].last.failed;
+    if (f) msgs.push(['reviewer', `Your ${PN[k]} has ${f} failed check${f > 1 ? 's' : ''}. Fix ${f > 1 ? 'them' : 'it'} and run the check again.`]);
+    if (states[k] === 'none') msgs.push(['reviewer', `You have not submitted your ${PN[k]} yet.`]);
+  }
   if (hasExam(d.g.programme)) msgs.push(['examiner', `You meet ${d.ready.met} of ${d.ready.conds.length} exam conditions.`]);
   for (const o of Q.openQuizzes(d.g.id)) {
     const done = Object.keys(Q.myQuizAnswers(ctx.user.id, o.lesson.id, o.kind)).length;

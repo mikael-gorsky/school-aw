@@ -1,0 +1,36 @@
+{
+  "term": "Plaksha Term 3, 2026",
+  "source": "the owner's timetable of 9 December 2026",
+  "timeZone": "Asia/Kolkata",
+  "groups": [
+    {
+      "code": "*",
+      "from": "13:30",
+      "to": "15:00",
+      "dates": [
+        "2026-12-14",
+        "2026-12-15",
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-21",
+        { "date": "2026-12-21", "from": "15:15", "to": "16:45" },
+        "2026-12-22",
+        { "date": "2026-12-22", "from": "15:15", "to": "16:45" },
+        "2026-12-23",
+        "2026-12-24"
+      ]
+    }
+  ],
+  "lessons": [
+    { "n": 1, "note": "Agentic software engineering and the agentic development environment", "modules": [1, 2, 4, 5] },
+    { "n": 2, "note": "The progress of generative AI and mental models of the LLM", "modules": [3] },
+    { "n": 3, "note": "Cognified systems", "modules": [9] },
+    { "n": 4, "note": "The Tribunal, web architecture, interface and documentation", "modules": [7, 8] },
+    { "n": 5, "note": "Specification and the co-evolution spiral", "modules": [6, 10] },
+    { "n": 6, "note": "Context engineering and keeping a session on course", "modules": [11, 12] },
+    { "n": 7, "note": "Verification before trust", "modules": [13] },
+    { "n": 8, "note": "Multi-agent decomposition and orchestration", "modules": [14, 15] },
+    { "n": 9, "note": "Review, quality and secure software", "modules": [16, 17] },
+    { "n": 10, "note": "Startups and the future of software work", "modules": [18, 19] }
+  ]
+}

@@ -259,6 +259,10 @@ function migrate() {
   // Each lesson has a quiz before it and a quiz after it, and "kind" says which
   // one a question belongs to. Items without a kind are the live exercises of
   // before 9 December 2026, which the site no longer uses.
+  // A project may carry the address of the deployed application, as the
+  // Plaksha Tribunal does (decision of 9 December 2026).
+  const haveProject = new Set(db.prepare('PRAGMA table_info(projects)').all().map(c => c.name));
+  if (!haveProject.has('app_url')) db.exec('ALTER TABLE projects ADD COLUMN app_url TEXT');
   const haveItem = new Set(db.prepare('PRAGMA table_info(items)').all().map(c => c.name));
   if (!haveItem.has('kind')) db.exec('ALTER TABLE items ADD COLUMN kind TEXT');
   // A refused sign-in gets a one-time token, so that the same person can then
