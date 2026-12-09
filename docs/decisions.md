@@ -169,3 +169,7 @@ The Plaksha course is a program of its own on the site, ase-plaksha, which share
 The quiz before a lesson is never part of any grade, at HIT or at Plaksha. Only the quiz after a lesson may count, as part of the engagement score, so the share of questions answered now counts only the quizzes after the lessons. The scores before the lessons are still shown to the student and the teacher. Reason: the owner's rule; the quiz before a lesson measures what a student already knows, not effort or learning.
 
 The Plaksha course has a quiz before each session after all: 3 general questions, opening when the group's previous session ends and closing when the session starts; the quiz before session 1 opens 3 days before it. Reason: the owner wants the before and after picture at Plaksha too; with sessions on back-to-back days, a quiz that opens 3 days early would overlap the previous sessions. The earlier "no test before a session" was the agent's reading of the outline, which the owner had not agreed to.
+
+### 9 December 2026: on a day with 2 Plaksha sessions, both quizzes before them open together; Plaksha keeps tests as 30%
+
+On 21 and 22 December the quiz before the second session opens together with the quiz before the first, when the previous day's session ends, instead of in the 15-minute break between the sessions. Reason: the owner's choice; 15 minutes in a break is too short. Plaksha keeps the outline's grade part of 30% for the tests after the sessions; the quizzes before the sessions stay outside any grade.

@@ -29,7 +29,7 @@ Each session combines a presentation with a discussion of the results of the tes
 
 ## Tests
 
-Before each session you may take a short test of 3 general questions on what you already know. It opens when the previous session ends (the test before session 1 opens 3 days before it), closes when the session starts, and is never graded.
+Before each session you may take a short test of 3 general questions on what you already know. It opens when the previous session ends (the test before session 1 opens 3 days before it), closes when the session starts, and is never graded. On 21 and 22 December the tests before both sessions of the day open together, when the previous day's session ends.
 
 After each session you take a short test on the Test your understanding page, online, in one sitting of about 20 minutes. It has 10 multiple-choice questions on what the session taught. The test opens when the session ends and closes when the next session starts. On 21 and 22 December, when 2 sessions are held on the same day, the test of the first session closes when the session on the next day starts, and the test of the second session when the session on the day after that starts. The test of session 10 closes 2 days after the session. You can change your answers until the test closes; then you see the right answers and your score. Each session opens with a discussion of the questions that most students answered wrongly. After each session you may also rate it anonymously; ratings never affect grades.
 

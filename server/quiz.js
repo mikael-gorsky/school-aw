@@ -57,10 +57,15 @@ export function windowOf(l, kind) {
     const s = Date.parse(l.starts_at);
     // "previous-session": the quiz opens when the group's previous session ends,
     // so that sessions on back-to-back days do not overlap (decision of
-    // 9 December 2026). The first session's quiz opens 3 days before it.
+    // 9 December 2026). On a day with 2 sessions, the quiz before the second
+    // opens together with the quiz before the first, not in the short break
+    // between them. The first session's quiz opens 3 days before it.
     if (rules.before === 'previous-session') {
-      const prev = get('SELECT * FROM lessons WHERE group_id = ? AND starts_at IS NOT NULL AND starts_at < ? ORDER BY starts_at DESC LIMIT 1', l.group_id, l.starts_at);
-      return { opens: prev ? lessonEnd(prev) : s - QUIZ_DAYS * DAY, closes: s };
+      const tz = zoneOfProgramme((get('SELECT programme FROM groups WHERE id = ?', l.group_id) || {}).programme);
+      const day = iso => new Date(iso).toLocaleDateString('en-CA', { timeZone: tz });
+      const firstOfDay = all('SELECT * FROM lessons WHERE group_id = ? AND starts_at IS NOT NULL ORDER BY starts_at', l.group_id).find(x => day(x.starts_at) === day(l.starts_at)) || l;
+      const prev = get('SELECT * FROM lessons WHERE group_id = ? AND starts_at IS NOT NULL AND starts_at < ? ORDER BY starts_at DESC LIMIT 1', l.group_id, firstOfDay.starts_at);
+      return { opens: prev ? lessonEnd(prev) : Date.parse(firstOfDay.starts_at) - QUIZ_DAYS * DAY, closes: s };
     }
     return { opens: s - QUIZ_DAYS * DAY, closes: s };
   }

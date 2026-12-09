@@ -34,7 +34,9 @@ test('the test before a session opens when the previous session ends and closes 
   const w = n => windowOf(ls[n - 1], 'before');
   assert.equal(w(1).opens, Date.parse(ls[0].starts_at) - 3 * 864e5);   // session 1: 3 days before
   assert.equal(w(2).opens, Date.parse(ls[0].ends_at));                // 15 Dec: when the session on 14 Dec ends
-  assert.equal(w(6).opens, Date.parse(ls[4].ends_at));                // second on 21 Dec: when the first ends
+  assert.equal(w(5).opens, Date.parse(ls[3].ends_at));                // first on 21 Dec: when the session on 17 Dec ends
+  assert.equal(w(6).opens, w(5).opens);                               // second on 21 Dec: together with the first
+  assert.equal(w(8).opens, w(7).opens);                               // and so on 22 Dec
   for (let n = 1; n <= 10; n++) assert.equal(w(n).closes, Date.parse(ls[n - 1].starts_at));
 });
 

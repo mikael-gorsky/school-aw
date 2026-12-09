@@ -11,7 +11,7 @@
     "before": "previous-session",
     "after": "next-session-day",
     "name": "test",
-    "counts": "The test before a session shows what you already know and is never graded. Each session opens with a discussion of the questions that most students answered wrongly."
+    "counts": "Your scores on the tests after the sessions make up 30% of your grade. The test before a session shows what you already know and is never graded. Each session opens with a discussion of the questions that most students answered wrongly."
   },
   "course": {
     "name": "Agentic Software Engineering",
@@ -40,7 +40,7 @@
     { "key": "tribunal", "title": "the Tribunal", "weight": "50%", "text": "Assessed at the checkpoint and in its final form, as a public repository with its audit trail and a deployed web application." }
   ],
   "gradeNotes": [
-    "Before each session there is also a short test of 3 general questions on what you already know. It opens when the previous session ends, closes when the session starts, and is never graded. The test after a session opens when the session ends and must be completed before the start of the next session. On 21 and 22 December, when 2 sessions are held on the same day, the test of the first session is due before the session on the next day, and the test of the second session before the session on the day after that.",
+    "Before each session there is also a short test of 3 general questions on what you already know. It opens when the previous session ends, closes when the session starts, and is never graded. On 21 and 22 December the tests before both sessions of the day open together. The test after a session opens when the session ends and must be completed before the start of the next session. On 21 and 22 December, when 2 sessions are held on the same day, the test of the first session is due before the session on the next day, and the test of the second session before the session on the day after that.",
     "The Tribunal is graded on its audit trail: the specification, the context, the agent's work and its verification, linked in the repository."
   ],
   "projects": [
