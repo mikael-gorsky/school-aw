@@ -254,6 +254,9 @@ function migrate() {
   // Ratings and survey answers are connected to the student who gave them
   // (decision of 9 December 2026). Those given before stay unlinked, since
   // they were given as anonymous. The teacher still sees only totals.
+  // Contact us messages may be marked spam (decision of 9 December 2026).
+  const msgCols = new Set(db.prepare('PRAGMA table_info(messages)').all().map(c => c.name));
+  if (!msgCols.has('spam')) db.exec('ALTER TABLE messages ADD COLUMN spam INTEGER NOT NULL DEFAULT 0');
   for (const t of ['lesson_ratings', 'module_ratings', 'survey_answers']) {
     const cols = new Set(db.prepare(`PRAGMA table_info(${t})`).all().map(c => c.name));
     if (!cols.has('user_id')) db.exec(`ALTER TABLE ${t} ADD COLUMN user_id INTEGER REFERENCES users(id) ON DELETE SET NULL`);

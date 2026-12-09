@@ -108,6 +108,8 @@ export function retentionCheck(t = Date.now()) {
   }
   run('DELETE FROM refused WHERE at < ?', new Date(t - REFUSED_DAYS * DAY).toISOString());
   run('DELETE FROM messages WHERE at < ?', addMonths(new Date(t).toISOString(), -MESSAGE_MONTHS));
+  // Spam goes after 30 days (decision of 9 December 2026).
+  run('DELETE FROM messages WHERE spam = 1 AND at < ?', new Date(t - 30 * DAY).toISOString());
   // Deleted rows can stay readable in the free pages of the file until it is
   // rewritten.
   if (purged) getDb().exec('VACUUM');

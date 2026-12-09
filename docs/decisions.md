@@ -185,3 +185,9 @@ The answers are recorded with the student's name, and the teacher sees each stud
 ### 9 December 2026: ratings and survey answers are connected to the students
 
 Lesson ratings, module ratings and course survey answers are now stored with the student who gave them, like tests, practice, projects and the onboarding questionnaire. Reason: the owner uses them when analyzing progress. What the teacher sees does not change: totals from 5 or more students. The 7 module ratings given before, when the site called ratings anonymous, stay unlinked, by the owner's choice. The site no longer calls ratings or surveys anonymous; the owner approved every changed text. When a group's data is deleted, its ratings and survey figures stay, with the names of the students deleted.
+
+### 9 December 2026: Contact us messages reach the teacher's inbox, with a spam filter
+
+Every message from Contact us that is not spam is emailed to the teacher's sign-in address, with Reply-To set to the sender. Reason: 12 messages, 1 of them from a student, waited on the site for weeks unseen. The address is read from the database, so it never appears in the public code, and the Gmail filter on info@ does not move these emails out of the inbox.
+
+A message from an address on any group's list, or from a signed-in user, is never spam. Any other message is spam when a bot filled the hidden field, or when it carries a link or advertising words (SEO, ranking, traffic, search index, search results, backlinks, marketing, leads, clients, price, pricing, a dollar amount). Spam is not emailed; it waits in a spam list on Groups and access for 30 days, where "Not spam: email it to me" sends it on. On the 12 stored messages the rule caught all 11 spam and passed the student's. Approved by the owner with its texts.

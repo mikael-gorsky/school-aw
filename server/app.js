@@ -23,7 +23,8 @@ import { serveAsset } from './assets.js';
 import * as J from './join.js';
 import { useZone, zoneOfProgramme } from './tz.js';
 import { scheduleContext, importSchedule } from './schedule.js';
-import { mailConfigured } from './mail.js';
+import { mailConfigured, sendMail } from './mail.js';
+import { isSpam } from './spam.js';
 import crypto from 'node:crypto';
 
 export const MOVED_FROM = ['school.mgorsky.net', 'www.theagentic.work'];
@@ -111,10 +112,28 @@ on('POST', '/contact', {}, ctx => {
   if (limited(`contact:${ctx.ip}`, 5, 3600e3)) return { redirect: '/contact?e=1', flash: 'You have sent several messages in the last hour. Please wait before you send another.' };
   const topics = ['Registration and signing in', 'My program', 'Something else'];
   const topic = topics.includes(str(ctx.form.topic)) ? str(ctx.form.topic) : 'Something else';
-  run('INSERT INTO messages(name, email, topic, body, at) VALUES(?, ?, ?, ?, ?)', str(ctx.form.name, 120) || null, email, topic, body, now());
-  log('steward', 'passed a message from the Contact us page to the teacher');
+  const name = str(ctx.form.name, 120) || null;
+  const spam = isSpam({ email, body, trap: str(ctx.form.company, 200), signedIn: ctx.role === 'student' || ctx.role === 'teacher' }) ? 1 : 0;
+  run('INSERT INTO messages(name, email, topic, body, at, spam) VALUES(?, ?, ?, ?, ?, ?)', name, email, topic, body, now(), spam);
+  if (!spam) {
+    log('steward', 'passed a message from the Contact us page to the teacher');
+    emailToTeacher({ name, email, topic, body });
+  }
   return { redirect: '/contact?sent=1' };
 });
+// Every message that is not spam reaches the teacher's inbox by email, at the
+// teacher's sign-in address, with Reply-To set to the sender (decision of
+// 9 December 2026: messages sat unseen on the site). The address comes from
+// the database, so it never appears in the public code.
+function emailToTeacher(m) {
+  for (const t of all("SELECT email FROM users WHERE role = 'teacher'")) {
+    sendMail({ to: t.email, replyTo: m.email, subject: `Contact us: ${m.topic}`, text: contactMailText(m) });
+  }
+}
+// The email to the teacher about a message from Contact us.
+function contactMailText({ name, email, topic, body }) {
+  return [`A message from the Contact us page of theagentic.work.`, '', `From: ${name || 'no name'} <${email}>`, `About: ${topic}`, '', body, '', 'Reply to this email to answer the sender.'].join('\n');
+}
 on('GET', '/signin', { title: 'Sign in' }, ctx => (ctx.role === 'visitor' ? P.signin(ctx) : { redirect: HOME[ctx.role] }));
 on('GET', '/register', { title: 'Register' }, ctx => {
   if (ctx.query.done && ctx.role !== 'visitor') return P.register({ ...ctx, programme: ctx.group ? programme(ctx.group.programme) : null });
@@ -543,6 +562,13 @@ on('POST', '/teacher/ai', { roles: TEACHER }, ctx => {
   return { redirect: '/teacher/agents', flash: `The Teaching Assistant and @tutor are running again, with another $${dollars} allowed.` };
 });
 on('POST', '/teacher/ai/seen', { roles: TEACHER }, () => { dismissAlerts(); return { redirect: '/teacher/agents' }; });
+on('POST', '/teacher/access/notspam', { roles: TEACHER }, ctx => {
+  const m = get('SELECT * FROM messages WHERE id = ? AND spam = 1', Number(one(ctx.form.id)));
+  if (!m) return back(ctx, '/teacher/access', 'This message is no longer in the spam list.');
+  run('UPDATE messages SET spam = 0 WHERE id = ?', m.id);
+  emailToTeacher(m);
+  return back(ctx, '/teacher/access', 'The message is emailed to you.');
+});
 on('POST', '/teacher/access/message', { roles: TEACHER }, ctx => {
   run('UPDATE messages SET handled = 1 WHERE id = ?', Number(one(ctx.form.id)));
   return back(ctx, '/teacher/access', 'The message is marked as handled.');

@@ -99,7 +99,7 @@ export function contact(ctx) {
   if (ctx.query.sent) return `<div class="wrap page"><div class="card hl" style="max-width:640px;margin:20px auto 0"><p class="eyebrow"><span class="p">$</span> contact</p><h1 class="h2">Message sent</h1><p class="fg2" style="margin:0 0 18px">${agS('steward')} has passed your message to Mikael Gorsky. He answers by email.</p><a class="btn sec" href="/">Back to the home page</a></div></div>`;
   const mail = ctx.role === 'student' ? esc(ctx.user.email) : '';
   return `<div class="wrap page"><div class="cols" style="align-items:flex-start;gap:32px;max-width:1080px;margin-inline:auto">
-   <form method="post" action="/contact" style="--b:480px;flex:999 1 480px;display:flex;flex-direction:column;gap:18px">
+   <form method="post" action="/contact" style="--b:480px;flex:999 1 480px;display:flex;flex-direction:column;gap:18px"><div aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden"><input type="text" name="company" tabindex="-1" autocomplete="off"></div>
    <div><p class="eyebrow"><span class="p">$</span> contact</p><h1 class="h1">Contact us</h1><p class="lede">Write to us about registration, signing in or your program. Your teacher answers by email.</p></div>
    ${ctx.query.e ? '<p class="alert">Write your email address and a message, so that the teacher can answer.</p>' : ''}
    <div class="cols" style="--b:220px;gap:16px"><div><label class="f" for="cn">name</label><input class="inp" id="cn" name="name" maxlength="120" placeholder="Your name"></div><div><label class="f" for="ce">email</label><input class="inp" id="ce" name="email" type="email" required maxlength="200" placeholder="Your email address" value="${mail}"></div></div>

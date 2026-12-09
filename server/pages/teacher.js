@@ -400,7 +400,8 @@ export function tAccess(ctx) {
   // (decision of 17 November 2026), so the teacher sees each change.
   const claims = all('SELECT r.email, r.claimed, r.at, p.first_name, p.last_name, g.code FROM refused r LEFT JOIN permitted p ON p.email = r.email LEFT JOIN groups g ON g.id = p.group_id WHERE r.claimed IS NOT NULL ORDER BY r.at DESC LIMIT 20');
   const groupOptions = real.map(x => `<option value="${x.id}"${g && g.id === x.id ? ' selected' : ''}>${esc(M.groupLabel(x))}</option>`).join('');
-  const msgs = all('SELECT * FROM messages WHERE handled = 0 ORDER BY at DESC');
+  const msgs = all('SELECT * FROM messages WHERE handled = 0 AND spam = 0 ORDER BY at DESC');
+  const spam = all('SELECT * FROM messages WHERE spam = 1 ORDER BY at DESC');
   // The dates on which the group's data is deleted (decision of 20 November 2026).
   const rt = g && !g.is_demo ? retentionOf(g) : null;
   const keepCard = !rt ? '' : `<div class="card section${rt.overdue ? ' warnb' : ''}"><p class="ch"${rt.overdue ? ' style="color:var(--warn)"' : ''}>data of this group</p>${
@@ -429,7 +430,8 @@ export function tAccess(ctx) {
     <p class="note">A demo login is a sample student. It sees only the student side, and the demo group is reset every night at 03:00. The password is the secret DEMO_PASSWORD in the pod${'’'}s Secrets panel.</p></div></div>
    <div class="section"><div class="sechead"><h2 class="h2">Messages from the Contact us page</h2><span class="mono small">${msgs.length} waiting · passed by @steward</span></div><div class="stack" style="gap:12px">
    ${msgs.map(x => `<article class="card row" style="justify-content:space-between;align-items:center;gap:14px 24px"><div style="flex:999 1 420px;min-width:0"><p class="row" style="gap:6px 14px;margin:0 0 4px"><b style="font-size:16px">${esc(x.name || x.email)}</b><span class="chip">${esc(x.topic || '')}</span><span class="mono small">${esc(fmtDate(x.at))}</span></p><p class="mono small" style="margin:0 0 6px">${esc(x.email)}</p><p class="fg2" style="margin:0;font-size:15px;white-space:pre-wrap">${esc(x.body)}</p></div><div class="row" style="flex:1 1 260px;justify-content:flex-end"><a class="btn pri" href="mailto:${esc(x.email)}?subject=${encodeURIComponent('The Agentic Work: ' + (x.topic || 'your message'))}">Reply</a><form method="post" action="/teacher/access/message" class="inline">${hidden(ctx)}<input type="hidden" name="id" value="${x.id}"><button class="btn sec">Mark as handled</button></form></div></article>`).join('') || '<p class="fg2">No messages wait for you.</p>'}
-   </div></div></div>`;
+   </div></div>
+   ${spam.length ? `<div class="section"><div class="sechead"><h2 class="h2">spam</h2><span class="mono small">${spam.length} message${spam.length === 1 ? '' : 's'}</span></div><p class="fg2" style="margin:0 0 12px">Messages that look like advertising are kept here for 30 days and are not emailed to you.</p><div class="stack" style="gap:10px">${spam.map(x => `<article class="card row" style="justify-content:space-between;align-items:center;gap:10px 24px"><div style="flex:999 1 420px;min-width:0"><p class="row" style="gap:6px 14px;margin:0 0 4px"><b class="mono" style="font-size:14px">${esc(x.email)}</b><span class="mono small">${esc(fmtDate(x.at))}</span></p><p class="fg2" style="margin:0;font-size:14.5px">${esc(x.body.length > 200 ? x.body.slice(0, 200) + '…' : x.body)}</p></div><form method="post" action="/teacher/access/notspam" class="inline">${hidden(ctx)}<input type="hidden" name="id" value="${x.id}"><button class="btn sec" style="min-height:38px;font-size:14px">Not spam: email it to me</button></form></article>`).join('')}</div></div>` : ''}</div>`;
 }
 
 // ---------- Agents ----------
@@ -456,7 +458,7 @@ export function tAgents(ctx) {
   const day = new Date(); day.setUTCHours(0, 0, 0, 0);
   const today = Object.fromEntries(all('SELECT agent, COUNT(*) AS n FROM agent_log WHERE at >= ? GROUP BY agent', day.toISOString()).map(r => [r.agent, r.n]));
   const wait = [];
-  const msgs = get('SELECT COUNT(*) AS n FROM messages WHERE handled = 0').n;
+  const msgs = get('SELECT COUNT(*) AS n FROM messages WHERE handled = 0 AND spam = 0').n;
   const refused = get('SELECT COUNT(DISTINCT email) AS n FROM refused WHERE handled = 0').n;
   const passed = get('SELECT COUNT(*) AS n FROM tutor_passed WHERE handled = 0').n;
   const q = ctx.group ? gq(ctx) : '';

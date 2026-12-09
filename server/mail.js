@@ -19,10 +19,10 @@ export const sent = [];
 export function useTestTransport() { transport = async m => { sent.push(m); }; }
 
 const enc = s => `=?UTF-8?B?${Buffer.from(s).toString('base64')}?=`;
-function message({ to, subject, text }) {
+function message({ to, subject, text, replyTo }) {
   const body = Buffer.from(text.replace(/\r?\n/g, '\r\n')).toString('base64').replace(/.{76}/g, '$&\r\n');
   return [
-    `From: ${enc(FROM.name)} <${FROM.address}>`, `To: <${to}>`, `Reply-To: <${FROM.address}>`,
+    `From: ${enc(FROM.name)} <${FROM.address}>`, `To: <${to}>`, `Reply-To: <${/^[^\s<>@]+@[^\s<>@]+$/.test(replyTo || '') ? replyTo : FROM.address}>`,
     `Subject: ${enc(subject)}`, `Date: ${new Date().toUTCString()}`,
     `Message-ID: <${crypto.randomBytes(12).toString('hex')}@theagentic.work>`,
     'MIME-Version: 1.0', 'Content-Type: text/plain; charset=UTF-8', 'Content-Transfer-Encoding: base64', '', body,
@@ -31,7 +31,7 @@ function message({ to, subject, text }) {
 
 // Port 587 with STARTTLS: the pod's network refuses Gmail's port 465.
 // Every reply is checked; the password goes only over the encrypted link.
-function smtpSend({ to, subject, text }) {
+function smtpSend({ to, subject, text, replyTo }) {
   return new Promise((resolve, reject) => {
     let sock = net.connect(587, 'smtp.gmail.com');
     let buf = '', step = 0, done = false;
@@ -51,7 +51,7 @@ function smtpSend({ to, subject, text }) {
       ['235', () => say(`MAIL FROM:<${config.gmail.user}>`)],
       ['250', () => say(`RCPT TO:<${to}>`)],
       ['250', () => say('DATA')],
-      ['354', () => say(`${message({ to, subject, text }).replace(/^\./gm, '..')}\r\n.`)],
+      ['354', () => say(`${message({ to, subject, text, replyTo }).replace(/^\./gm, '..')}\r\n.`)],
       ['250', () => { say('QUIT'); done = true; resolve(); }],
     ];
     function onData(d) {

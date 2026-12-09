@@ -47,6 +47,8 @@ People ask for the demo login through Contact SAW.
 
 Contact SAW is a form with a name, an email address, a topic and a message. The topics are "Registration and signing in", "My program" and "Something else". The steward agent passes each message to the teacher's Groups and access page, where the teacher replies by email or sends the demo login. The form asks people not to send ID numbers or other personal documents.
 
+Every message that is not spam is also emailed to the teacher's sign-in address, with Reply-To set to the sender. A message from an address on any group's list, or from a signed-in user, is never spam; any other message is spam when a bot fills the hidden field or when it carries a link or advertising words. Spam is not emailed: it waits in a spam list on Groups and access for 30 days, where the teacher can mark a message "not spam" to have it emailed.
+
 ## 3. Structure of the site
 
 The main menu has 4 sections: Test your understanding, Study alone, Submit projects and Exam finale. Each section is run by one agent under the teacher.
