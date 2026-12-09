@@ -7,6 +7,10 @@ process.env.DEV_LOGIN = '1';
 process.env.SESSION_SECRET = 'test-secret';
 process.env.SAW_LOG = '0';
 process.env.ANTHROPIC_API_KEY = 'test-key';
+// Tests must never send a real email, even when the pod has the Gmail secrets:
+// a test that checks email replaces the transport with useTestTransport().
+process.env.GMAIL_USER = '';
+process.env.GMAIL_APP_PASSWORD = '';
 // Tests must never touch the pod's real backups: the data check deletes old ones.
 const { mkdtempSync } = await import('node:fs');
 const { tmpdir } = await import('node:os');
