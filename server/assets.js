@@ -16,6 +16,8 @@ const FILES = {
   '/static/app.js': ['public/app.js', 'text/javascript; charset=utf-8'],
   // The Teaching Assistant icon, also the site's favicon (decision of 31 October 2026).
   '/static/assistant.svg': ['public/assistant.svg', 'image/svg+xml'],
+  // The instructor's photo on the home page, sent by the owner (9 December 2026).
+  '/static/instructor.jpg': ['public/instructor.jpg', 'image/jpeg'],
   // The CSV reader runs in the browser, so that a Moodle export never leaves the
   // teacher's computer with its other columns (decision of 27 October 2026).
   '/static/csv.js': ['server/csv.js', 'text/javascript; charset=utf-8'],

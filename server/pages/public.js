@@ -1,5 +1,6 @@
 // School pages: home, the agents, privacy notice, contact, sign-in and registration.
 import { esc, I, ag, agS, head, logLines, steps } from '../html.js';
+import { asset } from '../assets.js';
 import { config, googleConfigured } from '../config.js';
 import { groupLabel } from '../model.js';
 import { hasExam } from '../content.js';
@@ -64,7 +65,7 @@ export function home(ctx) {
    <section class="band deep"><div class="wrap in"><div class="sechead"><h2 class="h2">The agents</h2><a class="mono" href="/agents" style="min-height:44px;display:inline-flex;align-items:center">what each agent does and never does</a></div>
    <div class="cols" style="--b:220px">${activeAgents().map(a => `<a class="card" href="/agents" style="text-decoration:none;color:inherit;padding:16px 18px"><span class="agent">@${a.id}</span><p style="margin:8px 0 2px;font-weight:800">${a.role}</p><p class="small">${a.where}</p></a>`).join('')}</div></div></section>
    <section class="band"><div class="wrap in" style="display:flex;flex-wrap:wrap;gap:36px;align-items:center">
-   <div class="photo" role="img" aria-label="Photo placeholder" style="flex:0 0 220px;height:260px;max-width:100%">photo</div>
+   <img src="${asset('/static/instructor.jpg')}" alt="Mikael Alemu Gorsky" width="220" height="293" style="flex:0 0 220px;max-width:100%;height:auto;border-radius:12px">
    <div style="flex:999 1 420px;min-width:0"><p class="eyebrow"><span class="p">$</span> instructor</p><h2 class="h2" style="font-size:34px">Mikael Alemu Gorsky</h2>
    <p class="fg2" style="margin:0 0 10px;font-size:17px;max-width:62ch">Mikael is an author and instructor of this course. He wrote the textbook on agentic software engineering that the course follows, forthcoming from a major academic publisher.</p>
    <p class="fg2" style="margin:0 0 10px;font-size:17px;max-width:62ch">Mikael builds software with AI agents himself, after 30 years leading consulting, software implementation and book publishing organizations.</p>
