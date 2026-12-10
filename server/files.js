@@ -9,19 +9,65 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { all, get, run, now } from './db.js';
 import { config } from './config.js';
+import { describe } from './describe.js';
 
 export const MAX_BYTES = 100 * 1024 * 1024; // what the site's network accepts in one request
-export const DESC_MAX = 200;
+export { DESC_MAX } from './describe.js';
+import { DESC_MAX } from './describe.js';
 const dir = () => path.join(config.dataDir, 'files');
 
 export const fileById = id => get('SELECT * FROM files WHERE id = ?', id);
 export const groupsOf = fileId => all('SELECT group_id FROM file_groups WHERE file_id = ?', fileId).map(r => r.group_id);
 
+// Students see only published files (decision of 10 December 2026).
 export function filesOfGroup(groupId) {
-  return all('SELECT f.* FROM files f JOIN file_groups fg ON fg.file_id = f.id WHERE fg.group_id = ? ORDER BY f.created_at DESC', groupId);
+  return all('SELECT f.* FROM files f JOIN file_groups fg ON fg.file_id = f.id WHERE fg.group_id = ? AND f.published = 1 ORDER BY f.created_at DESC', groupId);
 }
 export function allFiles() {
-  return all('SELECT * FROM files ORDER BY created_at DESC').map(f => ({ ...f, groups: groupsOf(f.id) }));
+  return all('SELECT * FROM files WHERE published = 1 ORDER BY created_at DESC').map(f => ({ ...f, groups: groupsOf(f.id) }));
+}
+
+// Uploads that wait for the teacher to publish them, oldest first, as they
+// were chosen. A description still "writing" after 5 minutes was lost, for
+// example in a restart of the site, and counts as failed.
+const STALE_MS = 5 * 60e3;
+export function descState(f) {
+  if (f.desc_state === 'writing' && Date.now() - new Date(f.desc_at || f.created_at).getTime() > STALE_MS) return 'failed';
+  return f.desc_state || 'done';
+}
+export function drafts() {
+  return all('SELECT * FROM files WHERE published = 0 ORDER BY id').map(f => ({ ...f, groups: groupsOf(f.id), state: descState(f) }));
+}
+
+// Publishes drafts with the name and description the teacher left in the form.
+export function publish(ids, form) {
+  let n = 0;
+  for (const id of ids) {
+    const f = fileById(id);
+    if (!f || f.published) continue;
+    const name = cleanName(form[`name_${id}`]) || f.name;
+    run('UPDATE files SET published = 1, name = ?, description = ?, created_at = ? WHERE id = ?', name, cleanDesc(form[`description_${id}`]), now(), id);
+    n++;
+  }
+  return n;
+}
+
+const READABLE = new Set(['.pptx', '.docx', '.pdf']);
+// Writes the description in the background; the teacher's page asks for it
+// until it is there. It never replaces a description already given.
+export function describeLater(id) {
+  const f = fileById(id);
+  if (!f || !f.stored) return Promise.resolve();
+  if (!READABLE.has(path.extname(f.stored))) { run("UPDATE files SET desc_state = 'failed' WHERE id = ?", id); return Promise.resolve(); }
+  run("UPDATE files SET desc_state = 'writing', desc_at = ? WHERE id = ?", now(), id);
+  return describe(path.join(dir(), f.stored), f.name)
+    .catch(() => null)
+    .then(text => {
+      const cur = fileById(id);
+      if (!cur) return;
+      if (text && !cur.published && !cur.description) run("UPDATE files SET description = ?, desc_state = 'done' WHERE id = ?", text, id);
+      else run('UPDATE files SET desc_state = ? WHERE id = ?', text ? 'done' : 'failed', id);
+    });
 }
 
 // Cleans the name a person gave; the stored file gets a random name.
@@ -51,9 +97,10 @@ export function addLink({ name, description, url, groups }) {
 }
 
 // An upload: the body of the request is the file itself, streamed to disk,
-// so a large presentation never sits in memory.
+// so a large presentation never sits in memory. It is saved as a draft that
+// students do not see, named after the file (decision of 10 December 2026).
 export function saveUpload(req, { name, description, groups, type, filename }) {
-  name = cleanName(name); const d = cleanDesc(description);
+  name = cleanName(name) || cleanName(path.basename(String(filename || ''), path.extname(String(filename || '')))); const d = cleanDesc(description);
   const err = checkCommon(name, groups);
   if (err) { req.resume(); return Promise.resolve({ error: err }); }
   const declared = Number(req.headers['content-length'] || 0);
@@ -75,9 +122,11 @@ export function saveUpload(req, { name, description, groups, type, filename }) {
     out.on('finish', () => {
       if (failed) return;
       if (!size) { fs.rmSync(target, { force: true }); return resolve({ error: 'The file is empty.' }); }
-      const r = run("INSERT INTO files(kind, name, description, stored, size, type, created_at) VALUES('file', ?, ?, ?, ?, ?, ?)", name, d, stored, size, String(type || 'application/octet-stream').slice(0, 100), now());
-      attach(Number(r.lastInsertRowid), groups);
-      resolve({ ok: true });
+      const r = run("INSERT INTO files(kind, name, description, stored, size, type, created_at, published) VALUES('file', ?, ?, ?, ?, ?, ?, 0)", name, d, stored, size, String(type || 'application/octet-stream').slice(0, 100), now());
+      const id = Number(r.lastInsertRowid);
+      attach(id, groups);
+      const writing = d ? Promise.resolve() : describeLater(id);
+      resolve({ ok: true, id, writing });
     });
   });
 }
@@ -93,7 +142,7 @@ export function removeFile(id) {
 // A student may download a file of their own group; each download is recorded.
 export function openForStudent(user, id) {
   const f = fileById(id);
-  if (!f || !user.group_id || !get('SELECT 1 FROM file_groups WHERE file_id = ? AND group_id = ?', id, user.group_id)) return null;
+  if (!f || !f.published || !user.group_id || !get('SELECT 1 FROM file_groups WHERE file_id = ? AND group_id = ?', id, user.group_id)) return null;
   run('INSERT INTO downloads(file_id, user_id, at) VALUES(?, ?, ?)', id, user.id, now());
   return f;
 }

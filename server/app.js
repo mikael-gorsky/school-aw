@@ -572,7 +572,14 @@ on('GET', '/teacher/models', { roles: TEACHER, title: 'AI models' }, ctx => T.tM
 on('POST', '/teacher/files/upload', { roles: TEACHER, raw: true }, async ctx => {
   const q = ctx.query;
   const r = await F.saveUpload(ctx.req, { name: q.name, description: q.description, groups: groupList(q.groups), type: ctx.req.headers['content-type'], filename: q.filename });
-  return { status: r.ok ? 200 : 400, json: r.ok ? { ok: true } : { error: r.error } };
+  return { status: r.ok ? 200 : 400, json: r.ok ? { ok: true, id: r.id } : { error: r.error } };
+});
+// The Files page asks for descriptions still being written (decision of 10 December 2026).
+on('GET', '/teacher/files/drafts', { roles: TEACHER }, () => ({ json: F.drafts().map(f => ({ id: f.id, state: f.state, description: f.description || '' })) }));
+on('POST', '/teacher/files/publish', { roles: TEACHER }, ctx => {
+  const which = one(ctx.form.publish);
+  F.publish(which === 'all' ? F.drafts().map(f => f.id) : [Number(which)], ctx.form);
+  return { redirect: '/teacher/files' };
 });
 on('POST', '/teacher/files/link', { roles: TEACHER }, ctx => {
   const r = F.addLink({ name: ctx.form.name, description: ctx.form.description, url: ctx.form.url, groups: groupList(ctx.form.groups) });

@@ -285,31 +285,66 @@ document.addEventListener('change', async e => {
 // ---------- course files: upload (teacher) ----------
 // The file goes as the body of the request, so a large presentation is
 // streamed to the server's disk (decision of 9 December 2026).
+// Several files go one after another, and the progress counts all of them;
+// each becomes a draft under New files (decision of 10 December 2026).
 for (const form of $$('form[data-upload]')) {
   const file = form.querySelector('input[type=file]');
-  const name = form.querySelector('input[name=name]');
   const status = form.querySelector('[data-upload-status]');
-  file.addEventListener('change', () => { if (file.files[0] && !name.value) name.value = file.files[0].name.replace(/\.[^.]+$/, ''); });
-  form.addEventListener('submit', e => {
-    e.preventDefault();
-    const f = file.files[0];
-    if (!f) return;
-    if (f.size > 100 * 1024 * 1024) { status.textContent = 'The file is larger than 100 MB. Put it in pCloud and add a link instead.'; return; }
-    const groups = $$('input[name=groups]:checked', form).map(i => i.value).join(',');
-    if (!groups) { status.textContent = 'Choose at least 1 group.'; return; }
-    const q = new URLSearchParams({ name: name.value, description: form.querySelector('[name=description]').value, groups, filename: f.name });
+  const button = form.querySelector('button[type=submit]');
+  const FAILED = 'The upload failed. Please try again.';
+  const send = (f, groups, done, total) => new Promise(resolve => {
+    const q = new URLSearchParams({ groups, filename: f.name });
     const xhr = new XMLHttpRequest();
     xhr.open('POST', `/teacher/files/upload?${q}`);
     xhr.setRequestHeader('content-type', f.type || 'application/octet-stream');
-    xhr.upload.onprogress = ev => { if (ev.lengthComputable) status.textContent = `Uploading: ${Math.round((ev.loaded / ev.total) * 100)}%`; };
+    xhr.upload.onprogress = ev => { if (ev.lengthComputable) status.textContent = `Uploading: ${Math.round(((done + ev.loaded) / total) * 100)}%`; };
     xhr.onload = () => {
       let r = {}; try { r = JSON.parse(xhr.responseText); } catch {}
-      if (xhr.status === 200 && r.ok) location.reload();
-      else status.textContent = r.error || 'The upload failed. Please try again.';
+      resolve(xhr.status === 200 && r.ok ? null : r.error || FAILED);
     };
-    xhr.onerror = () => { status.textContent = 'The upload failed. Please try again.'; };
-    form.querySelector('button[type=submit]').disabled = true;
-    xhr.onloadend = () => { form.querySelector('button[type=submit]').disabled = false; };
+    xhr.onerror = () => resolve(FAILED);
     xhr.send(f);
   });
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const list = [...file.files];
+    if (!list.length) return;
+    if (list.some(f => f.size > 100 * 1024 * 1024)) { status.textContent = 'The file is larger than 100 MB. Put it in pCloud and add a link instead.'; return; }
+    const groups = $$('input[name=groups]:checked', form).map(i => i.value).join(',');
+    if (!groups) { status.textContent = 'Choose at least 1 group.'; return; }
+    const total = list.reduce((s, f) => s + f.size, 0) || 1;
+    button.disabled = true;
+    let done = 0;
+    for (const f of list) {
+      const err = await send(f, groups, done, total);
+      // The files before a failed one are kept; the page shows them shortly.
+      if (err) { status.textContent = err; button.disabled = false; if (done) setTimeout(() => location.reload(), 2500); return; }
+      done += f.size;
+    }
+    location.reload();
+  });
+}
+
+// Descriptions the site is still writing are filled in when they arrive,
+// unless the teacher has started typing one.
+const draftForm = document.querySelector('form[data-drafts]');
+if (draftForm) {
+  for (const t of $$('textarea', draftForm)) t.addEventListener('input', () => { t.dataset.touched = '1'; });
+  const poll = async () => {
+    if (!draftForm.querySelector('[data-writing]')) return;
+    try {
+      const list = await (await fetch('/teacher/files/drafts', { headers: { accept: 'application/json' } })).json();
+      for (const d of list) {
+        const card = draftForm.querySelector(`[data-draft="${d.id}"]`);
+        if (!card || !card.hasAttribute('data-writing') || d.state === 'writing') continue;
+        card.removeAttribute('data-writing');
+        const t = card.querySelector('textarea');
+        t.removeAttribute('placeholder');
+        if (!t.dataset.touched && !t.value) t.value = d.description;
+        card.querySelector('[data-draft-status]').textContent = t.value ? '' : draftForm.dataset.failed;
+      }
+    } catch {}
+    setTimeout(poll, 3000);
+  };
+  setTimeout(poll, 3000);
 }

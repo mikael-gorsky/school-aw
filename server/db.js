@@ -278,6 +278,13 @@ function migrate() {
   // Contact us messages may be marked spam (decision of 9 December 2026).
   const msgCols = new Set(db.prepare('PRAGMA table_info(messages)').all().map(c => c.name));
   if (!msgCols.has('spam')) db.exec('ALTER TABLE messages ADD COLUMN spam INTEGER NOT NULL DEFAULT 0');
+  // An uploaded file waits unseen by students until the teacher publishes it,
+  // while the site writes its description (decision of 10 December 2026).
+  // desc_state: 'writing', 'done' or 'failed'; files from before are published.
+  const fileCols = new Set(db.prepare('PRAGMA table_info(files)').all().map(c => c.name));
+  if (!fileCols.has('published')) db.exec('ALTER TABLE files ADD COLUMN published INTEGER NOT NULL DEFAULT 1');
+  if (!fileCols.has('desc_state')) db.exec('ALTER TABLE files ADD COLUMN desc_state TEXT');
+  if (!fileCols.has('desc_at')) db.exec('ALTER TABLE files ADD COLUMN desc_at TEXT');
   for (const t of ['lesson_ratings', 'module_ratings', 'survey_answers']) {
     const cols = new Set(db.prepare(`PRAGMA table_info(${t})`).all().map(c => c.name));
     if (!cols.has('user_id')) db.exec(`ALTER TABLE ${t} ADD COLUMN user_id INTEGER REFERENCES users(id) ON DELETE SET NULL`);

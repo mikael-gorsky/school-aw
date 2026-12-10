@@ -511,12 +511,23 @@ export function tFiles(ctx) {
   const groups = M.groupsAll().filter(g => !g.is_demo);
   const boxes = prefix => groups.map(g => `<label class="tog"><input type="checkbox" name="groups" value="${g.id}"><span>${esc(M.groupLabel(g))}</span></label>`).join('');
   const desc = id => `<label class="f" for="${id}">description <span class="mono small">(at most ${F.DESC_MAX} characters)</span></label><textarea class="inp" id="${id}" name="description" rows="2" maxlength="${F.DESC_MAX}"></textarea>`;
+  // Several files at once; each becomes a draft under New files, where the
+  // site fills in its description (decision of 10 December 2026).
   const upload = `<form class="card" data-upload style="--b:380px"><p class="ch">upload a file <span class="r">up to 100 MB</span></p>
-    <label class="f" for="uf">file</label><input class="inp" id="uf" type="file" name="file" required>
-    <label class="f" for="un" style="margin-top:12px">name</label><input class="inp" id="un" name="name" maxlength="160" required>
-    <div style="margin-top:12px">${desc('ud')}</div>
+    <label class="f" for="uf">file</label><input class="inp" id="uf" type="file" name="file" multiple required>
     <p class="mono small" style="margin:14px 0 8px">groups</p><div class="row">${boxes('u')}</div>
-    <div class="row" style="margin-top:16px"><button class="btn pri" type="submit">Upload</button><span class="small" data-upload-status></span></div></form>`;
+    <div class="row" style="margin-top:16px"><button class="btn pri" type="submit">Upload</button><span class="small" data-upload-status></span></div>
+    <p class="note">The site writes a description of each PowerPoint, Word and PDF file from its text. You can change it before you publish the file.</p></form>`;
+  const WRITING = 'Writing a description…';
+  const FAILED = 'The site could not read this file. Write the description yourself.';
+  const pending = F.drafts();
+  const draftRows = pending.map(f => `<article class="card" data-draft="${f.id}"${f.state === 'writing' ? ' data-writing' : ''}><p class="row" style="gap:6px 12px;margin:0 0 10px"><span class="chip">${esc(F.sizeText(f.size))}</span><span class="mono small">${esc(f.groups.map(gid => M.groupById(gid)).filter(Boolean).map(M.groupLabel).join(', '))}</span></p>
+    <label class="f" for="dn${f.id}">name</label><input class="inp" id="dn${f.id}" name="name_${f.id}" maxlength="160" value="${esc(f.name)}">
+    <label class="f" for="dd${f.id}" style="margin-top:12px">description <span class="mono small">(at most ${F.DESC_MAX} characters)</span></label><textarea class="inp" id="dd${f.id}" name="description_${f.id}" rows="2" maxlength="${F.DESC_MAX}"${f.state === 'writing' ? ` placeholder="${WRITING}"` : ''}>${esc(f.description || '')}</textarea>
+    <p class="small" data-draft-status style="margin:6px 0 0">${f.state === 'writing' ? WRITING : f.state === 'failed' && !f.description ? FAILED : ''}</p>
+    <div class="row" style="margin-top:12px"><button class="btn pri" style="min-height:38px;font-size:14px" name="publish" value="${f.id}">Publish</button><button class="btn out" style="min-height:38px;font-size:14px" formaction="/teacher/files/delete" name="id" value="${f.id}">Delete</button></div></article>`).join('');
+  const drafts = pending.length ? `<div class="section"><div class="sechead"><h2 class="h2">New files</h2></div><p class="fg2" style="margin:0 0 12px">Students see a file once you publish it.</p>
+    <form method="post" action="/teacher/files/publish" data-drafts data-failed="${esc(FAILED)}"><div class="stack" style="gap:12px">${draftRows}</div>${pending.length > 1 ? '<div class="row" style="margin-top:14px"><button class="btn pri" name="publish" value="all">Publish all</button></div>' : ''}</form></div>` : '';
   const link = `<form method="post" action="/teacher/files/link" class="card" style="--b:380px"><p class="ch">add a link <span class="r">for example to pCloud</span></p>
     <label class="f" for="lu">address of the file</label><input class="inp" id="lu" name="url" type="url" placeholder="https://" required>
     <label class="f" for="ln" style="margin-top:12px">name</label><input class="inp" id="ln" name="name" maxlength="160" required>
@@ -536,7 +547,7 @@ export function tFiles(ctx) {
       <div class="row"><a class="btn sec" style="min-height:38px;font-size:14px" href="/files/${f.id}">Open</a><form method="post" action="/teacher/files/delete" class="inline" data-confirm="Delete ${esc(f.name)} for every group?"><input type="hidden" name="id" value="${f.id}"><button class="btn out" style="min-height:38px;font-size:14px">Delete</button></form></div></div></article>`;
   }).join('');
   return `<div class="wrap page">${head('steward --files', 'Files', 'Presentations and documents for your groups. The students of each group see them on My program.')}
-   <div class="cols section">${upload}${link}</div>
+   <div class="cols section">${upload}${link}</div>${drafts}
    <div class="section"><div class="sechead"><h2 class="h2">Files of your groups</h2></div><div class="stack" style="gap:12px">${list || '<p class="fg2">No files yet.</p>'}</div></div></div>`;
 }
 

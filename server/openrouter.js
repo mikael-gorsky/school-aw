@@ -6,7 +6,7 @@ const API = 'https://openrouter.ai/api/v1/chat/completions';
 
 // system: a string, or text blocks; a block may carry cache_control, which
 // OpenRouter passes to the providers that cache (Anthropic, Google).
-export async function chat({ key, model, system, messages, maxTokens = 4000, effort, timeout = 180e3 }) {
+export async function chat({ key, model, system, messages, maxTokens = 4000, effort, plugins, timeout = 180e3 }) {
   const sys = typeof system === 'string' ? system : (system || []).map(b => ({ type: 'text', text: b.text, ...(b.cache_control ? { cache_control: b.cache_control } : {}) }));
   const started = Date.now();
   const res = await fetch(API, {
@@ -16,6 +16,7 @@ export async function chat({ key, model, system, messages, maxTokens = 4000, eff
       model, max_tokens: maxTokens,
       messages: [...(sys && sys.length ? [{ role: 'system', content: sys }] : []), ...messages],
       ...(effort ? { reasoning: { effort } } : {}),
+      ...(plugins ? { plugins } : {}),
       usage: { include: true },
     }),
     signal: AbortSignal.timeout(timeout),
