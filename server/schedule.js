@@ -117,7 +117,10 @@ export function scheduleContext(group, t = new Date()) {
   // the same for every lesson, so each is named once.
   const rooms = [...new Set(ls.map(l => l.room).filter(Boolean))];
   if (rooms.length) lines.push('', `Classes are on campus, in room ${rooms.join(', ')} (building ${rooms[0].split('-')[0]}).`);
-  const zooms = [...new Set(ls.map(l => l.zoom_url).filter(Boolean))];
+  // Only the link of the lessons still ahead: a group whose link changed
+  // (the Sunday group on 10 December 2026) must not be given the old one.
+  const ahead = ls.filter(l => lessonPhase(l, t) !== 'held');
+  const zooms = [...new Set((ahead.length ? ahead : ls.slice(-1)).map(l => l.zoom_url).filter(Boolean))];
   if (zooms.length) lines.push('', `${rooms.length ? '' : 'Classes are on campus. '}The Zoom link of the group, for a class that moves to Zoom: ${zooms.join(', ')}`);
   const sched = scheduleFile(group.programme);
   if (sched && sched.breaks && !group.is_demo) lines.push('', ...sched.breaks);

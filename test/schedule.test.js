@@ -56,6 +56,11 @@ test('the Teaching Assistant gets the date and the group schedule, without names
   db.run('UPDATE lessons SET zoom_url = ? WHERE group_id = ?', 'https://zoom.example/j/1', g.id);
   assert.match(scheduleContext(g), /Zoom link of the group, for a class that moves to Zoom: https:\/\/zoom\.example\/j\/1$|Zoom link of the group, for a class that moves to Zoom: https:\/\/zoom\.example\/j\/1\n/);
   assert.ok(!t.includes('sched.user'));
+  // When the link changes, only the link of the lessons still ahead is given.
+  db.run("UPDATE lessons SET zoom_url = ? WHERE group_id = ? AND number >= 3", 'https://zoom.example/j/2', g.id);
+  const later = scheduleContext(g, new Date('2026-11-01T12:00:00Z'));
+  assert.match(later, /moves to Zoom: https:\/\/zoom\.example\/j\/2/);
+  assert.ok(!later.includes('zoom.example/j/1'));
 });
 
 test('My program shows the schedule of the student\'s own group', async () => {
