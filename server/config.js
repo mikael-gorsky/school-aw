@@ -24,14 +24,17 @@ export const config = {
   },
   teacherEmails: list(env.TEACHER_EMAILS),
   demoPassword: env.DEMO_PASSWORD || '',
-  anthropicKey: env.ANTHROPIC_API_KEY || '',
-  tutorModel: env.TUTOR_MODEL || 'claude-sonnet-5-5',
-  // The helper runs on Claude Sonnet (decision of 31 October 2026).
-  helperModel: env.HELPER_MODEL || 'claude-sonnet-5-5',
-  // A small model turns a question in another language into English search
-  // words for the textbook (decision of 2 December 2026).
-  searchModel: env.SEARCH_MODEL || 'claude-haiku-5-5',
-  // The first spending limit on the Claude API, in dollars. Once reached, the
+  // Every AI call goes through OpenRouter, and every use runs on
+  // openai/gpt-6-luna, chosen after the benchmark (decisions of 10 December 2026).
+  openrouterKey: env.OPENROUTER_API_KEY || '',
+  tutorModel: env.TUTOR_MODEL || 'openai/gpt-6-luna',
+  helperModel: env.HELPER_MODEL || 'openai/gpt-6-luna',
+  // Turns a question in another language into English search words for the
+  // textbook (decision of 2 December 2026).
+  searchModel: env.SEARCH_MODEL || 'openai/gpt-6-luna',
+  // Writes the description of a course file from its text.
+  filesModel: env.FILES_MODEL || 'openai/gpt-6-luna',
+  // The first spending limit on AI models, in dollars. Once reached, the
   // helper and @tutor stop until the teacher allows more.
   aiSpendLimit: Number(env.AI_SPEND_LIMIT_USD || 20),
   githubToken: env.GITHUB_TOKEN || '',

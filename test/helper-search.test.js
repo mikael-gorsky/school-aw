@@ -25,9 +25,9 @@ function stubApi(reply) {
   const sent = [];
   const original = globalThis.fetch;
   globalThis.fetch = async (url, opts) => {
-    if (!String(url).startsWith('https://api.anthropic.com')) return realFetch(url, opts);
+    if (!String(url).startsWith('https://openrouter.ai/api')) return realFetch(url, opts);
     sent.push(JSON.parse(opts.body));
-    return new Response(JSON.stringify({ model: 'claude-haiku-5-5', content: [{ type: 'text', text: reply }], usage: { input_tokens: 50, output_tokens: 10 } }), { status: 200 });
+    return new Response(JSON.stringify({ model: 'openai/gpt-6-luna', choices: [{ message: { content: reply }, finish_reason: 'stop' }], usage: { cost: 0.0001 } }), { status: 200 });
   };
   return { sent, restore: () => { globalThis.fetch = original; } };
 }
@@ -48,7 +48,7 @@ test('a Hebrew question is turned into English search words by the small model, 
     const found = await findSections('testbook', [{ role: 'user', content: q }]);
     assert.equal(api.sent.length, 1);
     assert.equal(api.sent[0].model, config.searchModel);
-    assert.deepEqual(api.sent[0].messages, [{ role: 'user', content: q }]);
+    assert.deepEqual(api.sent[0].messages.filter(m => m.role !== 'system'), [{ role: 'user', content: q }]);
     assert.equal(found[0].title, '1.1 Verification Before Trust');
   } finally { api.restore(); }
 });

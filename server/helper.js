@@ -9,7 +9,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { config } from './config.js';
 import { programme, rulesText, moduleContent } from './content.js';
-import { recordSpend } from './spend.js';
+import { recordCost } from './spend.js';
+import { chat } from './openrouter.js';
 import { indexBook } from './book.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'content');
@@ -83,9 +84,6 @@ export function systemBlocks(id, now = '', sections = []) {
   return blocks;
 }
 
-const API = 'https://api.anthropic.com/v1/messages';
-const headers = () => ({ 'content-type': 'application/json', 'x-api-key': config.anthropicKey, 'anthropic-version': '2023-06-01' });
-
 // The book is in English. A question in Hebrew, Russian or another language
 // is first turned into English search words by a small model, so that the
 // search can match it. Only the question goes there, never a name.
@@ -94,20 +92,13 @@ async function searchWords(question) {
   const letters = (question.match(/\p{L}/gu) || []).length;
   if (!letters || latin / letters > 0.7) return question;
   try {
-    const res = await fetch(API, {
-      method: 'POST', headers: headers(),
-      body: JSON.stringify({
-        model: config.searchModel, max_tokens: 300,
-        system: 'You turn a student question about a software engineering course into English search words for its English textbook. Reply with the words only, at most 25, separated by spaces.',
-        messages: [{ role: 'user', content: question }],
-      }),
-      signal: AbortSignal.timeout(30e3),
+    const r = await chat({
+      key: config.openrouterKey, model: config.searchModel, maxTokens: 300, timeout: 30e3,
+      system: 'You turn a student question about a software engineering course into English search words for its English textbook. Reply with the words only, at most 25, separated by spaces.',
+      messages: [{ role: 'user', content: question }],
     });
-    if (!res.ok) return question;
-    const data = await res.json();
-    recordSpend(data.model || config.searchModel, data.usage);
-    const text = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join(' ').trim();
-    return text ? `${text} ${question}` : question;
+    recordCost(r.cost);
+    return r.text ? `${r.text} ${question}` : question;
   } catch { return question; }
 }
 
@@ -119,10 +110,6 @@ export async function findSections(id, turns) {
   const asked = turns.filter(t => t.role === 'user').slice(-2).map(t => t.content).join('\n');
   return b.find(await searchWords(asked));
 }
-
-// Sonnet and Opus can hand a declined question to another model on the
-// server; Haiku cannot, and a declined question gets the message below.
-const canFallBack = model => /sonnet|opus/.test(model);
 
 // The conversation comes from the browser. Only roles and text are kept, the
 // last turns only, and it must start with the student and alternate.
@@ -142,25 +129,8 @@ export function cleanTurns(turns) {
 
 export async function askHelper(id, turns, now = '', model = config.helperModel) {
   const sections = await findSections(id, turns);
-  const fallBack = canFallBack(model);
-  const res = await fetch(API, {
-    method: 'POST',
-    // If a safety check declines a request, the API retries it on a fallback model.
-    headers: { ...headers(), ...(fallBack ? { 'anthropic-beta': 'server-side-fallback-2026-07-01' } : {}) },
-    body: JSON.stringify({
-      model,
-      max_tokens: 4000,
-      output_config: { effort: 'medium' },
-      ...(fallBack ? { fallbacks: 'default' } : {}),
-      system: systemBlocks(id, now, sections),
-      messages: turns,
-    }),
-    signal: AbortSignal.timeout(120e3),
-  });
-  if (!res.ok) throw new Error(`Claude API answered ${res.status}`);
-  const data = await res.json();
-  recordSpend(data.model || model, data.usage);
-  if (data.stop_reason === 'refusal') return { text: 'I cannot help with that question. Please ask your teacher through the Contact us page.' };
-  const text = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('\n').trim();
-  return { text: text || 'I could not answer just now. Please try again.', usage: data.usage };
+  const r = await chat({ key: config.openrouterKey, model, system: systemBlocks(id, now, sections), messages: turns, maxTokens: 4000, effort: 'medium', timeout: 120e3 });
+  recordCost(r.cost);
+  if (r.finish === 'content_filter') return { text: 'I cannot help with that question. Please ask your teacher through the Contact us page.' };
+  return { text: r.text || 'I could not answer just now. Please try again.', usage: r.usage };
 }

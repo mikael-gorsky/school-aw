@@ -1,5 +1,7 @@
-// A limit on what the site spends on the Claude API (decisions of 31 October
-// 2026). Every call records its cost from the token counts the API returns.
+// A limit on what the site spends on AI models (decisions of 31 October
+// 2026). Every call records its cost: OpenRouter reports it with each answer
+// (decision of 10 December 2026); the token prices below priced the calls to
+// the Claude API before that, and the total keeps what was spent then.
 // When the total reaches the limit ($20 at first), the helper and @tutor stop
 // and stay stopped until the teacher allows more. The teacher is told each
 // time another $10 has been spent.
@@ -50,8 +52,10 @@ function alert(text) {
 }
 export const dismissAlerts = () => setSetting('ai_alerts', '[]');
 
-export function recordSpend(model, usage) {
-  const cost = costOf(model, usage);
+export const recordSpend = (model, usage) => recordCost(costOf(model, usage));
+
+export function recordCost(cost) {
+  cost = Number(cost) || 0;
   if (cost <= 0) return 0;
   const total = totalSpend() + cost;
   setSetting('ai_spend_total', total.toFixed(6));
@@ -59,7 +63,7 @@ export function recordSpend(model, usage) {
   const step = Math.floor(total / ALERT_STEP) * ALERT_STEP;
   if (step > num('ai_alerted_upto')) {
     setSetting('ai_alerted_upto', String(step));
-    alert(`The site has now spent $${step} on the Claude API in total.`);
+    alert(`The site has now spent $${step} on AI models in total.`);
   }
   if (total >= spendLimit() && setting('ai_stopped', '') !== '1') {
     setSetting('ai_stopped', '1');

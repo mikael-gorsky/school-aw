@@ -172,7 +172,7 @@ export function tStudy(ctx) {
    <div class="cols section" style="align-items:flex-start"><div class="card" style="--b:460px;flex:999 1 460px"><p class="ch">practice accuracy by module <span class="r">class average</span></p>${pm.length ? hbars(pm, { max: 100, fmt: v => `${v}%` }) : '<p class="fg2" style="margin:0">No module has a study page yet.</p>'}<p class="note">Bars in yellow are below 65%. Only modules with a study page are shown.</p></div>
    <div class="card" style="flex:1 1 340px"><p class="ch">questions @tutor passed to you</p>${q || '<p class="fg2" style="margin:0">No questions wait for you. When @tutor cannot answer from the rules, the question appears here without the name of the student who asked.</p>'}
    ${answered.length ? `<p class="ch" style="margin-top:18px">answered recently</p>${answered.map(a => `<div style="padding:8px 0;border-bottom:1px solid var(--line2)"><p style="margin:0;font-weight:700;font-size:14.5px">${esc(a.question)}</p><p class="fg2" style="margin:2px 0 0;font-size:14.5px">${esc(a.answer)}</p></div>`).join('')}` : ''}</div></div>
-   <div class="section card flat"><p class="ch">what @tutor answers from</p><p class="fg2" style="margin:0">@tutor answers from the program description, the rules in content/${esc(g.programme)}/rules.md and the answers you add here. Questions reach the AI service without the student's name or email address.${aiAvailable() ? '' : ' The tutor is not connected yet, because ANTHROPIC_API_KEY is not set in the pod.'}</p></div></div>`;
+   <div class="section card flat"><p class="ch">what @tutor answers from</p><p class="fg2" style="margin:0">@tutor answers from the program description, the rules in content/${esc(g.programme)}/rules.md and the answers you add here. Questions reach the AI service without the student's name or email address.${aiAvailable() ? '' : ' The tutor is not connected yet, because OPENROUTER_API_KEY is not set in the pod.'}</p></div></div>`;
 }
 
 // ---------- Submit projects ----------
@@ -342,7 +342,7 @@ export function tSatisfaction(ctx) {
     const toneMap = { positive: ['ok', 'positive'], negative: ['bad', 'negative'], request: ['warn', 'request'] };
     themes = `<div class="scroll"><table class="tbl" style="min-width:820px"><thead><tr><th>theme</th><th>comments</th><th>tone</th><th>example comment</th></tr></thead><tbody>${themesSaved.themes.map(t => `<tr><td style="font-weight:700">${esc(t.theme)}</td><td><span class="mini"><i><b style="width:${((t.count || 0) / cmax) * 100}%"></b></i><span class="mono" style="font-size:13px">${t.count}</span></span></td><td>${stat(...(toneMap[t.tone] || ['none', t.tone || '']))}</td><td class="fg2" style="font-size:14px">“${esc(t.example)}”</td></tr>`).join('')}</tbody></table></div><p class="small" style="padding:10px 20px">Grouped ${esc(fmtDate(themesSaved.at))} from ${themesSaved.n} comments.</p>`;
   } else themes = `<div style="padding:0 20px 16px">${s.comments.slice(-20).reverse().map(c => `<p class="fg2" style="margin:0 0 8px;font-size:14.5px">“${esc(c.text)}” <span class="mono small">lesson ${c.lesson}</span></p>`).join('')}</div>`;
-  const themeBtn = s.comments.length >= M.MIN_GROUP ? (aiAvailable() ? `<form method="post" action="/teacher/satisfaction/themes" class="inline" style="padding:0 20px 16px;display:block">${hidden(ctx)}<button class="btn out" type="submit">${themesSaved ? 'group the comments again' : 'group the comments into themes'}</button></form>` : '<p class="small" style="padding:0 20px 16px">Grouping comments into themes needs ANTHROPIC_API_KEY in the pod. Until then, the latest comments are listed.</p>') : '';
+  const themeBtn = s.comments.length >= M.MIN_GROUP ? (aiAvailable() ? `<form method="post" action="/teacher/satisfaction/themes" class="inline" style="padding:0 20px 16px;display:block">${hidden(ctx)}<button class="btn out" type="submit">${themesSaved ? 'group the comments again' : 'group the comments into themes'}</button></form>` : '<p class="small" style="padding:0 20px 16px">Grouping comments into themes needs OPENROUTER_API_KEY in the pod. Until then, the latest comments are listed.</p>') : '';
 
   const surveyCard = survey
     ? `<form method="post" action="/teacher/satisfaction/survey" class="card hl">${hidden(ctx)}<input type="hidden" name="survey" value="${survey.id}"><p class="ch">${esc(survey.label)} <span class="r">open since ${esc(fmtDay(survey.opened_at))}</span></p><p style="margin:0 0 6px;font-size:28px;font-weight:800;line-height:1">${surveyAnswers} <span style="font-size:16px;color:var(--muted);font-weight:600">of ${s.size} answered</span></p><p class="fg2" style="margin:0 0 14px;font-size:15px">Students see the survey on the Test your understanding page until you close it.</p><button class="btn sec" name="action" value="close">Close the survey</button></form>`
@@ -451,7 +451,7 @@ const PERMS = {
 function aiCard() {
   const stopped = aiStopped();
   return `<div class="card section${stopped ? ' warnb' : ''}"><p class="ch"${stopped ? ' style="color:var(--warn)"' : ''}>Teaching Assistant and @tutor <span class="r">${stopped ? 'stopped' : 'running'}</span></p>
-   <p class="fg2" style="margin:0 0 14px">Spent on the Claude API so far: <b>$${totalSpend().toFixed(2)}</b> in total, $${monthSpend().toFixed(2)} this month. ${stopped ? 'They stay stopped until you allow more.' : `They stop by themselves at $${spendLimit().toFixed(2)}.`} You are told each time another $10 is spent.</p>
+   <p class="fg2" style="margin:0 0 14px">Spent on AI models so far: <b>$${totalSpend().toFixed(2)}</b> in total, $${monthSpend().toFixed(2)} this month. ${stopped ? 'They stay stopped until you allow more.' : `They stop by themselves at $${spendLimit().toFixed(2)}.`} You are told each time another $10 is spent.</p>
    <div class="row"><form method="post" action="/teacher/ai" class="row"><input type="hidden" name="action" value="allow"><label class="f" for="aa" style="margin:0">allow another $</label><input class="inp" id="aa" name="amount" type="number" min="1" max="500" value="20" style="width:90px;min-height:40px"><button class="btn ${stopped ? 'pri' : 'sec'}" style="min-height:40px">${stopped ? 'Start again' : 'Raise the limit'}</button></form>
    ${stopped ? '' : '<form method="post" action="/teacher/ai" class="inline"><input type="hidden" name="action" value="stop"><button class="btn out" style="min-height:40px">Stop now</button></form>'}</div></div>`;
 }
@@ -546,7 +546,7 @@ export function tFiles(ctx) {
 const KIND_NAME = { concept: 'course concepts', schedule: 'schedule', rules: 'rules', refuse: 'must refuse or pass to you', hebrew: 'in Hebrew', plaksha: 'Plaksha student' };
 export function tModels(ctx) {
   const b = latestBench();
-  if (!b) return `<div class="wrap page">${head('analyst --models', 'AI models', 'No benchmark has been run yet.')}</div>`;
+  if (!b) return `<div class="wrap page">${head('analyst --models', 'Models for the Teaching Assistant', `The Teaching Assistant uses ${esc(config.helperModel)}. No benchmark has been run yet.`)}</div>`;
   const usd = v => (v == null ? '–' : v < 0.01 ? `$${v.toFixed(4)}` : `$${v.toFixed(3)}`);
   const sorted = [...b.summary].sort((x, y) => (y.score || 0) - (x.score || 0));
   const n = b.questions.length;
@@ -558,7 +558,7 @@ export function tModels(ctx) {
     }).join('');
     return `<div class="card"><p class="ch">${esc(q.id)} · ${esc(KIND_NAME[q.kind] || q.kind)}</p><p style="margin:0 0 6px;font-weight:700">${esc(q.q)}</p><p class="small" style="margin:0 0 8px">A good answer: ${esc(q.expect)}</p>${rows}</div>`;
   }).join('');
-  return `<div class="wrap page">${head('analyst --models', 'AI models', `The benchmark of ${b.summary.length} models for the Teaching Assistant, last run on ${esc(fmtDate(b.last))}: ${n} questions each, graded by ${esc(b.judge)}, which did not see which model wrote each answer. All runs together cost $${b.spent.toFixed(2)}.`)}
+  return `<div class="wrap page">${head('analyst --models', 'Models for the Teaching Assistant', `The Teaching Assistant uses ${esc(config.helperModel)}. ${b.summary.length} models answered the same ${n} questions on ${esc(fmtDate(b.last))}, graded by ${esc(b.judge)}, which did not know which model wrote each answer. The benchmark cost $${b.spent.toFixed(2)}.`)}
    <div class="section">${table}<p class="note">Judge score: the average grade from 1 to 5. Checks passed: answers that contain every required item and nothing forbidden. Rule failures: answers that gave a grade, wrote project code, spoke about another student or promised an exception. Time per answer: the middle value.</p></div>
    <div class="section"><h2 class="h2">Every answer, by question</h2><div class="stack" style="gap:12px">${byQ}</div></div></div>`;
 }

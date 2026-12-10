@@ -6,7 +6,7 @@ process.env.DEMO_PASSWORD = 'demo-password';
 process.env.DEV_LOGIN = '1';
 process.env.SESSION_SECRET = 'test-secret';
 process.env.SAW_LOG = '0';
-process.env.ANTHROPIC_API_KEY = 'test-key';
+process.env.OPENROUTER_API_KEY = 'test-key';
 // Tests must never send a real email, even when the pod has the Gmail secrets:
 // a test that checks email replaces the transport with useTestTransport().
 process.env.GMAIL_USER = '';

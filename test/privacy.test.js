@@ -151,9 +151,9 @@ test('a question to the tutor reaches the AI service without the name or address
   const sent = [];
   const original = globalThis.fetch;
   globalThis.fetch = async (url, opts) => {
-    if (String(url).startsWith('https://api.anthropic.com')) {
+    if (String(url).startsWith('https://openrouter.ai/api')) {
       sent.push(opts.body);
-      return new Response(JSON.stringify({ content: [{ type: 'text', text: 'Only public repositories are graded.\nSource: Projects' }] }), { status: 200, headers: { 'content-type': 'application/json' } });
+      return new Response(JSON.stringify({ choices: [{ message: { content: 'Only public repositories are graded.\nSource: Projects' }, finish_reason: 'stop' }] }), { status: 200, headers: { 'content-type': 'application/json' } });
     }
     return realFetch(url, opts);
   };
@@ -176,8 +176,8 @@ test('a question to the tutor reaches the AI service without the name or address
 
 test('a question the tutor passes on is stored without the asker', async () => {
   const original = globalThis.fetch;
-  globalThis.fetch = async (url, opts) => (String(url).startsWith('https://api.anthropic.com')
-    ? new Response(JSON.stringify({ content: [{ type: 'text', text: 'PASS' }] }), { status: 200 })
+  globalThis.fetch = async (url, opts) => (String(url).startsWith('https://openrouter.ai/api')
+    ? new Response(JSON.stringify({ choices: [{ message: { content: 'PASS' }, finish_reason: 'stop' }] }), { status: 200 })
     : realFetch(url, opts));
   try {
     const { jar } = await signInDev('curious.student@gmail.com');
@@ -195,9 +195,9 @@ test('a question to the helper reaches the AI service without the name or addres
   const sent = [];
   const original = globalThis.fetch;
   globalThis.fetch = async (url, opts) => {
-    if (String(url).startsWith('https://api.anthropic.com')) {
+    if (String(url).startsWith('https://openrouter.ai/api')) {
       sent.push(opts.body);
-      return new Response(JSON.stringify({ stop_reason: 'end_turn', content: [{ type: 'text', text: 'Module 11 is about context.' }] }), { status: 200, headers: { 'content-type': 'application/json' } });
+      return new Response(JSON.stringify({ choices: [{ message: { content: 'Module 11 is about context.' }, finish_reason: 'stop' }], usage: { cost: 0.002 } }), { status: 200, headers: { 'content-type': 'application/json' } });
     }
     return realFetch(url, opts);
   };
@@ -212,11 +212,13 @@ test('a question to the helper reaches the AI service without the name or addres
     assert.equal(sent.length, 1);
     for (const w of [email, 'helper.user', 'Quinby', 'Marlowe']) assert.ok(!sent[0].includes(w), w);
     const body = JSON.parse(sent[0]);
-    assert.equal(body.model, 'claude-sonnet-5-5');
+    assert.equal(body.model, 'openai/gpt-6-luna');
     // The course is cached; today's date comes after it, uncached.
-    assert.ok(body.system.at(-2).cache_control);
-    assert.match(body.system.at(-1).text, /^Today is /);
-    assert.ok(!body.system.at(-1).cache_control);
+    const system = body.messages[0].content;
+    assert.equal(body.messages[0].role, 'system');
+    assert.ok(system.at(-2).cache_control);
+    assert.match(system.at(-1).text, /^Today is /);
+    assert.ok(!system.at(-1).cache_control);
     db.run("UPDATE helper_usage SET count = 20 WHERE who LIKE 'user:%'");
     const over = await req('POST', '/api/helper', { jar, json: { turns: [{ role: 'user', text: 'Another?' }] } });
     assert.equal(over.status, 429);
@@ -240,7 +242,7 @@ test('the helper and tutor stop at the limit, stay stopped, and the teacher is t
   recordSpend('claude-sonnet-5-5', { input_tokens: 6e6 - totalSpend() * 5e5 });
   assert.equal(spendAlerts().length, 1);
   assert.match(spendAlerts()[0].text, /\$10/);
-  assert.match((await req('GET', '/teacher/agents', { jar: teacher.jar })).text, /\$10 on the Claude API/);
+  assert.match((await req('GET', '/teacher/agents', { jar: teacher.jar })).text, /\$10 on AI models/);
   // Past $20: stopped, and a second alert.
   recordSpend('claude-sonnet-5-5', { input_tokens: 5e6 });
   assert.equal((await req('POST', '/api/helper', { jar, json: { turns: [{ role: 'user', text: 'Hello?' }] } })).status, 503);
