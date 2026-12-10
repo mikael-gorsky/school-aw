@@ -6,9 +6,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { req, signInDev, db, stop, realFetch } from './helpers.js';
-import { config } from '../server/config.js';
-import { modelFor } from '../server/aiuse.js';
-import { startBench } from '../server/bench.js';
+// Loaded after the helpers have set DATA_DIR to a throwaway folder: a static
+// import would read the settings first and write into the real data folder.
+const { config } = await import('../server/config.js');
+const { modelFor } = await import('../server/aiuse.js');
+const { startBench } = await import('../server/bench.js');
+assert.ok(config.dataDir.includes('saw-test-data-'));
 
 after(stop);
 const teacher = await signInDev('teacher@example.com');

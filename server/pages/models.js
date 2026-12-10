@@ -4,7 +4,7 @@
 // the history of runs and for how the benchmark works.
 import fs from 'node:fs';
 import path from 'node:path';
-import { esc, head, fmtDate } from '../html.js';
+import { esc, head, fmtDate, fmtDay } from '../html.js';
 import { USES, modelFor, modelSince, workLast30 } from '../aiuse.js';
 import { latestBench, benchRuns, benchRun, runningBench, BUDGET_MAX } from '../bench.js';
 import { aiCard } from './teacher.js';
@@ -30,7 +30,7 @@ export function tModels() {
     const cur = modelFor(u.key);
     const opts = [...(tested.some(s => s.model === cur) ? [] : [{ model: cur }]), ...tested]
       .map(s => `<option value="${esc(s.model)}"${s.model === cur ? ' selected' : ''}>${esc(s.score === undefined ? s.model : label(s))}</option>`).join('');
-    return `<tr><td>${esc(u.label)}</td><td class="mono" style="font-size:13.5px">${esc(cur)}</td><td class="m">${esc(fmtDate(modelSince(u.key)))}</td><td><form method="post" action="/teacher/models/use" class="row" style="gap:8px;flex-wrap:nowrap"><input type="hidden" name="use" value="${u.key}"><label class="sr" for="m-${u.key}">model for ${esc(u.label)}</label><select class="inp" id="m-${u.key}" name="model" style="min-height:38px;max-width:420px">${opts}</select><button class="btn sec" style="min-height:38px;font-size:14px">Save</button></form></td></tr>`;
+    return `<tr><td>${esc(u.label)}</td><td class="mono" style="font-size:13.5px">${esc(cur)}</td><td class="m">${esc(fmtDay(modelSince(u.key)))}</td><td><form method="post" action="/teacher/models/use" class="row" style="gap:8px;flex-wrap:nowrap"><input type="hidden" name="use" value="${u.key}"><label class="sr" for="m-${u.key}">model for ${esc(u.label)}</label><select class="inp" id="m-${u.key}" name="model" style="min-height:38px;max-width:420px">${opts}</select><button class="btn sec" style="min-height:38px;font-size:14px">Save</button></form></td></tr>`;
   }).join('');
   const work = workLast30().map(w => `<tr><td>${esc(w.label)}</td><td class="m">${w.calls}</td><td class="m">${w.key === 'themes' || w.key === 'files' ? '–' : w.students}</td><td class="m">$${w.cost.toFixed(2)}</td><td class="m">${w.msMedian == null ? '–' : `${(w.msMedian / 1000).toFixed(1)} s`}</td><td class="m">${w.failed}</td></tr>`).join('');
 
