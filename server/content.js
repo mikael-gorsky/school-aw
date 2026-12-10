@@ -95,3 +95,23 @@ export function modulesWithContent(id) {
 // The onboarding questionnaire, the same for every program (decision of
 // 9 December 2026).
 export const questionnaire = () => readJson(path.join(ROOT, 'onboarding.json'));
+
+// The written task of the test after each session, by session number
+// (decision of 10 December 2026; only the Plaksha course has them). Each task
+// is a written exercise of a study page, whose model answer the teacher sees
+// when marking; a program's own wording may replace the exercise's. The
+// program's own file only: a written task is never inherited from a base.
+export function writtenTasks(id) {
+  const w = readJson(path.join(ROOT, id, 'written.json'));
+  if (!w) return null;
+  const key = `written:${id}`;
+  if (!cache.has(key)) {
+    const tasks = {};
+    for (const [n, t] of Object.entries(w.tasks)) {
+      const ex = ((moduleContent(id, t.module) || {}).practice || []).find(p => p.id === t.exercise) || {};
+      tasks[n] = { module: t.module, task: t.task || ex.question, pass: t.pass, model: ex.model || '' };
+    }
+    cache.set(key, { share: w.share, tasks });
+  }
+  return cache.get(key);
+}

@@ -209,8 +209,13 @@ export function quizMarkup(d) {
     return `<fieldset class="qz"><legend><span class="mono small" style="display:block;margin:0 0 6px">question ${i + 1} of ${d.items.length} · ${esc(it.label.toLowerCase())}</span><b>${esc(it.question)}</b></legend>${opts}</fieldset>`;
   }).join('');
   const answered = d.items.filter(it => d.mine[it.id]).length;
+  // The written task of the test after a session (decision of 10 December 2026).
+  const w = d.written;
+  const written = w ? `<div class="qz" style="border:0;padding:0;margin:18px 0 8px"><p class="mono small" style="margin:0 0 6px">written task</p><p style="margin:0 0 8px"><b>${esc(w.task)}</b></p><p class="fg2" style="margin:0 0 10px;font-size:15px">Pass condition: ${esc(w.pass)}</p>
+   <label class="f" for="w${d.lesson.id}">Your answer</label><textarea class="inp" id="w${d.lesson.id}" name="written" rows="6" maxlength="${Q.WRITTEN_MAX}">${esc((w.mine && w.mine.text) || '')}</textarea>
+   <p class="note" style="margin-top:6px">Your teacher marks this task as passed or not passed against the pass condition.</p></div>` : '';
   const body = `<p class="ch">${quizHead(d.kind, d.lesson.number)} · ${d.items.length} questions <span class="r">closes ${esc(d.closesText)}</span></p>
-   <h2 class="h2" style="font-size:24px">${esc(d.title)}</h2><p class="fg2" style="margin:0 0 18px">${QUIZ_INTRO[d.kind]}</p>${qs}
+   <h2 class="h2" style="font-size:24px">${esc(d.title)}</h2><p class="fg2" style="margin:0 0 18px">${QUIZ_INTRO[d.kind]}</p>${qs}${written}
    <div class="row" style="justify-content:space-between;margin-top:6px"><span class="mono small">${answered} of ${d.items.length} answered</span><button type="${d.example ? 'button' : 'submit'}" class="btn pri"${d.example ? ' disabled' : ''}>Save my answers</button></div>
    <p class="note">You can change your answers until the quiz closes. Then you see the right answers and your score. ${esc(d.counts || 'Taking the quizzes counts towards class engagement.')}</p>`;
   return d.example ? `<div class="card hl">${body}</div>`
@@ -226,7 +231,10 @@ function quizReview(d) {
     return `<div class="li" style="align-items:flex-start"><span style="color:${ok ? 'var(--accent)' : 'var(--bad)'};flex:0 0 auto;margin-top:2px">${ok ? I.check : I.x}</span><div class="t"><b style="font-size:15px">${i + 1}. ${esc(it.question)}</b><span>${mine ? `Your answer: [${esc(mine.toUpperCase())}] ${esc(opts[mine] || '')}. ` : 'You did not answer. '}${ok ? '' : `The right answer: [${esc(it.correct.toUpperCase())}] ${esc(opts[it.correct] || '')}.`}</span></div></div>`;
   }).join('');
   const right = d.items.filter(it => d.mine[it.id] && d.mine[it.id] === it.correct).length;
-  return `<details class="card"><summary style="cursor:pointer;list-style:none"><p class="ch" style="margin:0">${quizHead(d.kind, d.lesson.number)} <span class="r">${right} of ${d.items.length} right · open to review</span></p></summary><div style="margin-top:12px">${rows}</div></details>`;
+  const w = d.written;
+  const wState = w ? (!w.mine ? 'You did not answer.' : w.mine.mark === 'pass' ? 'Passed' : w.mine.mark === 'fail' ? 'Not passed' : "Waiting for your teacher's mark") : '';
+  const wRow = w ? `<div class="li" style="align-items:flex-start"><div class="t"><b style="font-size:15px">Written task · ${esc(wState)}</b><span>${esc(w.task)}</span>${w.mine ? `<span style="white-space:pre-wrap">Your answer: ${esc(w.mine.text)}</span>` : ''}</div></div>` : '';
+  return `<details class="card"><summary style="cursor:pointer;list-style:none"><p class="ch" style="margin:0">${quizHead(d.kind, d.lesson.number)} <span class="r">${right} of ${d.items.length} right${w ? ` · written task: ${esc(wState.replace(/\.$/, '').toLowerCase())}` : ''} · open to review</span></p></summary><div style="margin-top:12px">${rows}${wRow}</div></details>`;
 }
 
 export function classPage(ctx) {
@@ -245,13 +253,14 @@ export function classPage(ctx) {
   const open = Q.openQuizzes(d.g.id);
   const fmtMs = ms => `${dayLabel(new Date(ms).toISOString())}, ${timeLabel(new Date(ms).toISOString())}`;
   const qr = d.prog.quiz || {};
-  const forms = open.map(o => quizMarkup({ counts: qr.counts, kind: o.kind, lesson: o.lesson, title: `Lesson ${o.lesson.number} · ${lessonTitle(d.g.programme, o.lesson)}`, items: o.items, mine: Q.myQuizAnswers(ctx.user.id, o.lesson.id, o.kind), closesText: fmtMs(o.closes) })).join('');
+  const writtenOf = (l, kind) => { const t = kind === 'after' && Q.writtenTaskFor(l); return t ? { ...t, mine: Q.myWritten(ctx.user.id, l.id) } : null; };
+  const forms = open.map(o => quizMarkup({ written: writtenOf(o.lesson, o.kind), counts: qr.counts, kind: o.kind, lesson: o.lesson, title: `Lesson ${o.lesson.number} · ${lessonTitle(d.g.programme, o.lesson)}`, items: o.items, mine: Q.myQuizAnswers(ctx.user.id, o.lesson.id, o.kind), closesText: fmtMs(o.closes) })).join('');
   const nq = Q.nextQuiz(d.g.id);
   const none = `<div class="card"><p class="ch">no quiz is open now</p><p class="fg2" style="margin:0">${nq ? `The ${quizHead(nq.kind, nq.lesson.number)} opens on ${esc(fmtMs(nq.opens))}.` : 'No quiz is planned yet.'}</p></div>`;
   // The closed quizzes of the last 2 lessons that had any, newest first.
   const closed = [];
   for (const l of [...d.matrix.lessons].reverse()) {
-    for (const kind of ['after', 'before']) if (l.kinds[kind].n) closed.push({ lesson: l, kind, items: Q.quizItems(l.id, kind), mine: Q.myQuizAnswers(ctx.user.id, l.id, kind) });
+    for (const kind of ['after', 'before']) if (l.kinds[kind].n) closed.push({ lesson: l, kind, written: writtenOf(l, kind), items: Q.quizItems(l.id, kind), mine: Q.myQuizAnswers(ctx.user.id, l.id, kind) });
     if (closed.length >= 3) break;
   }
   const next = M.liveLesson(d.g.id) || M.nextLesson(d.g.id);

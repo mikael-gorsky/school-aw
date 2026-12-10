@@ -1,0 +1,29 @@
+{
+  "_note": "The written task of the test after each Plaksha session (decisions of 10 December 2026, approved by the owner with its texts). Each task comes from a written exercise of a study page (module, exercise), whose model answer the teacher sees when marking; 'task' replaces the exercise's wording where Plaksha, which has no individual project, needs it. 'pass' is the stated pass condition the student sees. Only the teacher marks a task, as passed or not passed. 'share' is the part of the test's score that the task carries; the multiple-choice questions carry the rest.",
+  "share": 0.3,
+  "tasks": {
+    "1": { "module": 1, "exercise": "e5",
+      "pass": "Names at least 2 things the instruction leaves out, and the rewrite says that ease of change must not get worse." },
+    "2": { "module": 3, "exercise": "e5",
+      "pass": "Names all 3 assumptions, and says to give the agent the missing facts and ask for a new plan instead of patching it." },
+    "3": { "module": 9, "exercise": "e5",
+      "task": "Take one arrangement of agents in the Tribunal as a design on paper. Count the agents, the context each one is handed and any independent versions, and estimate how many times the token use of a single agent it will consume. Then say what it buys that one agent could not.",
+      "pass": "Counts the 7 agents and what each is handed, estimates several times one agent's tokens, and names the independent judgments as what it buys." },
+    "4": { "module": 7, "exercise": "e6",
+      "pass": "Argues both sides, and settles that a brief fixes a decision only when it is a real fixed point, with 1 valid example." },
+    "5": { "module": 10, "exercise": "e5",
+      "task": "Pick a single Tribunal judge. Write one line for each of the 5 parts of its specification.",
+      "pass": "5 lines (goal, success criteria, architectural guidance, validation, known pitfalls), each specific to a judge." },
+    "6": { "module": 11, "exercise": "e6",
+      "pass": "Says more context makes the work worse, not only dearer, because attention is weakest in the middle, and advises the least context that serves." },
+    "7": { "module": 13, "exercise": "e5",
+      "pass": "Applied: type checks, linters and the agent's own tests. Not applied: manual review and the acceptance gate. Names a fault each missing check leaves open." },
+    "8": { "module": 15, "exercise": "e5",
+      "pass": "Names at least 3 of the 4 omissions (division, watching progress, containing a failure, the shared interface) and picks 1 with a reason." },
+    "9": { "module": 17, "exercise": "e5",
+      "pass": "Puts the defense in the design around the judges, not in their prompt; treats the sheet's text as data; does not rely on the model to refuse." },
+    "10": { "module": 19, "exercise": "e5",
+      "task": "The course says the market is asking for people who can regard an agent rightly, equip it well and verify its output. For each of the 3, name one thing from your Tribunal work that shows you can do it, and say what it shows.",
+      "pass": "Names 1 concrete piece of their Tribunal work for each of the 3, and says what each shows." }
+  }
+}

@@ -1,7 +1,7 @@
 // Queries and figures shared by the student and teacher pages.
 import { all, get, run, now, log, voterKey } from './db.js';
 import { programme, moduleContent, modulesWithContent, partOf } from './content.js';
-import { ensureLessonQuizzes, quizState, KINDS } from './quiz.js';
+import { ensureLessonQuizzes, quizState, KINDS, writtenTaskFor } from './quiz.js';
 
 export const MIN_GROUP = 5; // ratings are shown only from 5 or more answers (decision of 29 October 2026)
 
@@ -76,12 +76,19 @@ export function groupMatrix(groupId, t = Date.now()) {
     // is never part of any grade (decision of 9 December 2026). A lesson whose
     // only closed quiz is the one before it still shows its before score.
     const opened = k.after.n;
-    if (k.before.n || k.after.n) L.push({ ...l, kinds: k, opened, scored: k.after.scored });
+    // The share of the test that its written task carries, once the test has
+    // closed (decision of 10 December 2026: 30% at Plaksha).
+    const task = k.after.n ? writtenTaskFor(l) : null;
+    if (k.before.n || k.after.n) L.push({ ...l, kinds: k, opened, scored: k.after.scored, written: task ? task.share : 0 });
   }
   const itemById = new Map(items.map(i => [i.id, i]));
   const people = members(groupId);
   const blank = () => ({ answered: 0, correct: 0, before: { answered: 0, correct: 0 }, after: { answered: 0, correct: 0 } });
   const per = new Map(people.map(p => [p.id, L.map(blank)]));
+  for (const w of all('SELECT w.* FROM written_answers w JOIN lessons l ON l.id = w.lesson_id WHERE l.group_id = ?', groupId)) {
+    const li = L.findIndex(l => l.id === w.lesson_id);
+    if (li >= 0 && L[li].written && per.has(w.user_id)) per.get(w.user_id)[li].written = { mark: w.mark };
+  }
   for (const a of answers) {
     const it = itemById.get(a.item_id);
     if (!it || !per.has(a.user_id)) continue;
@@ -100,19 +107,41 @@ export function groupMatrix(groupId, t = Date.now()) {
 // after the lessons that were answered; "scores"
 // and "score" are for the quizzes after the lessons, and "beforeScores" and
 // "beforeScore" for the quizzes before them.
+// The score of a test after a session. With a written task (decision of
+// 10 December 2026) the multiple-choice questions carry 70% and the task 30%:
+// passed counts in full, not passed or not answered as nothing. Until the
+// teacher has marked an answer, the score is that of the multiple-choice
+// questions alone, and it changes once the task is marked.
+export function afterScore(l, cell) {
+  const mc = l.kinds.after.scored && cell ? pct(cell.after.correct, l.kinds.after.scored) : null;
+  if (!l.written || mc == null) return mc;
+  const w = !cell.written ? 0 : cell.written.mark === 'pass' ? 100 : cell.written.mark === 'fail' ? 0 : null;
+  return w == null ? mc : Math.round((1 - l.written) * mc + l.written * w);
+}
+
 export function personLive(matrix, userId) {
   const cells = matrix.per.get(userId) || [];
   const opened = matrix.lessons.reduce((s, l) => s + l.opened, 0);
   const answered = cells.reduce((s, c) => s + c.answered, 0);
-  const kindScores = kind => matrix.lessons.map((l, i) => (l.kinds[kind].scored && cells[i] ? pct(cells[i][kind].correct, l.kinds[kind].scored) : null));
+  const kindScores = kind => matrix.lessons.map((l, i) => (kind === 'after' ? afterScore(l, cells[i]) : l.kinds[kind].scored && cells[i] ? pct(cells[i][kind].correct, l.kinds[kind].scored) : null));
   const kindTotal = kind => pct(cells.reduce((s, c) => s + c[kind].correct, 0), matrix.lessons.reduce((s, l) => s + l.kinds[kind].scored, 0));
-  return { cells, opened, answered, eng: pct(answered, opened), scores: kindScores('after'), score: kindTotal('after'), beforeScores: kindScores('before'), beforeScore: kindTotal('before') };
+  // With written tasks, the score over all tests is the average of the tests.
+  const afterTotal = () => {
+    if (!matrix.lessons.some(l => l.written)) return kindTotal('after');
+    const v = kindScores('after').filter(x => x != null);
+    return v.length ? Math.round(v.reduce((s, x) => s + x, 0) / v.length) : null;
+  };
+  return { cells, opened, answered, eng: pct(answered, opened), scores: kindScores('after'), score: afterTotal(), beforeScores: kindScores('before'), beforeScore: kindTotal('before') };
 }
 
 export function groupLessonAverages(matrix) {
   return matrix.lessons.map((l, i) => {
     const kindAvg = kind => {
-      const vals = matrix.people.map(p => { const c = matrix.per.get(p.id)[i][kind]; return c.answered && l.kinds[kind].scored ? pct(c.correct, l.kinds[kind].scored) : null; });
+      const vals = matrix.people.map(p => {
+        const cell = matrix.per.get(p.id)[i], c = cell[kind];
+        if (kind === 'after' && l.written) return c.answered || cell.written ? afterScore(l, cell) : null;
+        return c.answered && l.kinds[kind].scored ? pct(c.correct, l.kinds[kind].scored) : null;
+      });
       return avg(vals) == null ? null : Math.round(avg(vals));
     };
     const answered = matrix.people.map(p => matrix.per.get(p.id)[i].answered);
@@ -412,6 +441,7 @@ export function myData(user) {
     lesson_answers: all(`SELECT l.number AS lesson, i.kind AS quiz, i.label, i.question, a.choice AS your_answer, i.correct, a.at
       FROM answers a JOIN items i ON i.id = a.item_id JOIN lessons l ON l.id = i.lesson_id WHERE a.user_id = ? ORDER BY l.number, i.seq`, user.id),
     practice: all('SELECT module, exercise, answer, correct, at FROM practice WHERE user_id = ? ORDER BY module, exercise', user.id),
+    written_tasks: all('SELECT l.number AS session, w.text AS your_answer, w.mark, w.at FROM written_answers w JOIN lessons l ON l.id = w.lesson_id WHERE w.user_id = ? ORDER BY l.number', user.id),
     projects: all('SELECT id, kind, repo, submitted_at FROM projects WHERE user_id = ? ORDER BY kind', user.id).map(p => ({
       kind: p.kind, repository: p.repo, submitted: p.submitted_at,
       checks: all('SELECT at, passed, warnings, failed, results, feedback FROM checks WHERE project_id = ? ORDER BY at', p.id).map(c => ({ ...c, results: parse(c.results) })),

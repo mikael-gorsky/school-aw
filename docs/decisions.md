@@ -227,3 +227,7 @@ The owner's textbook is the written core of the ASE course, but students never r
 ### 10 December 2026: one Zoom link for both HIT groups
 
 The Sunday group (62121-1) uses the Tuesday group's Zoom link for all its coming lessons, from 13 December; its 7 held lessons keep the old link. Reason: the owner sees no need for 2 links, and lessons are not recorded. The Teaching Assistant now names only the link of the lessons still ahead, so a student is never given a link that is no longer used.
+
+### 10 December 2026: a written task in each Plaksha test, 30% of the test's score
+
+Each test after a Plaksha session ends with 1 written task, as the course outline sets: the student answers it in a text box while the test is open and may change it until it closes. The 10 tasks come from the written exercises of the study pages (sessions 3, 5 and 10 reworded for the Tribunal alone), each with a stated pass condition that the student sees; all approved by the owner. Only the teacher marks a task, as passed or not passed, on the new Written tasks page, after the test has closed, with the study page's model answer beside it; agents never mark. The task carries 30% of the test's score and the multiple-choice questions 70% (owner's choice of a fixed share); not passed or not answered counts as nothing, and until the teacher marks it the score is that of the multiple-choice questions alone. The score over all tests is then the average of the tests. HIT tests have no written task. Answers and marks are in the student's Download my data.

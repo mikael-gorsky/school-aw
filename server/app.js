@@ -269,8 +269,11 @@ on('GET', /^\/study\/(\d{1,2})$/, { title: 'Study page' }, (ctx, n) => {
 // closes (decision of 9 December 2026).
 on('POST', '/class/quiz', { roles: STU }, ctx => {
   const choices = Object.fromEntries(Object.entries(ctx.form).filter(([k]) => /^q\d+$/.test(k)).map(([k, v]) => [Number(k.slice(1)), str(v, 4)]));
-  const n = Q.saveQuizAnswers(ctx.user, Number(one(ctx.form.lesson)), str(ctx.form.kind, 10), choices);
-  return { redirect: '/class', flash: n == null ? 'This quiz is closed.' : n ? 'Your answers are saved. You can change them until the quiz closes.' : 'Choose an answer first.' };
+  const lessonId = Number(one(ctx.form.lesson)), kind = str(ctx.form.kind, 10);
+  const n = Q.saveQuizAnswers(ctx.user, lessonId, kind, choices);
+  // The written task, if the session has one (decision of 10 December 2026).
+  const w = kind === 'after' && ctx.form.written !== undefined ? Q.saveWritten(ctx.user, lessonId, str(ctx.form.written, Q.WRITTEN_MAX)) : null;
+  return { redirect: '/class', flash: n == null ? 'This quiz is closed.' : n || w ? 'Your answers are saved. You can change them until the quiz closes.' : 'Choose an answer first.' };
 });
 on('POST', '/class/rate', { roles: STU }, ctx => {
   const ok = M.saveLessonRating(ctx.user, Number(one(ctx.form.lesson)), one(ctx.form.rating),
@@ -382,6 +385,13 @@ on('POST', '/onboarding', { roles: STU }, ctx => {
   return { redirect: '/program', flash: 'Thank you. Your answers are recorded.' };
 });
 on('GET', '/teacher/onboarding', { roles: TEACHER, title: 'Onboarding questionnaire' }, ctx => T.tOnboarding(ctx));
+// The written tasks of the tests after the sessions; only the teacher marks
+// them (decision of 10 December 2026).
+on('GET', '/teacher/written', { roles: TEACHER, title: 'Written tasks' }, ctx => T.tWritten(ctx));
+on('POST', '/teacher/written/mark', { roles: TEACHER }, ctx => {
+  Q.markWritten(Number(one(ctx.form.lesson)), Number(one(ctx.form.user)), str(ctx.form.mark, 4));
+  return back(ctx, '/teacher/written');
+});
 on('GET', '/teacher/access', { roles: TEACHER, title: 'Groups and access' }, ctx => T.tAccess(ctx));
 on('GET', '/teacher/agents', { roles: TEACHER, title: 'Agents' }, ctx => T.tAgents(ctx));
 on('GET', /^\/teacher\/student\/(\d+)$/, { roles: TEACHER, title: 'Student' }, (ctx, id) => A.teacherStudentPage(ctx, Number(id)));

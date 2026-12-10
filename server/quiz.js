@@ -9,7 +9,7 @@
 // may change answers until the quiz closes, and sees the right answers and the
 // score only after it closes, so that answers cannot be passed around.
 import { all, get, run, now } from './db.js';
-import { quizBank, lessonModules, programme } from './content.js';
+import { quizBank, lessonModules, programme, writtenTasks } from './content.js';
 import { zoneOfProgramme } from './tz.js';
 
 export const QUIZ_DAYS = 3;
@@ -174,3 +174,39 @@ export const myQuizAnswers = (userId, lessonId, kind) => Object.fromEntries(all(
   'SELECT a.item_id, a.choice FROM answers a JOIN items i ON i.id = a.item_id WHERE a.user_id = ? AND i.lesson_id = ? AND i.kind = ?', userId, lessonId, kind).map(r => [r.item_id, r.choice]));
 
 export const KIND_LABEL = { before: 'before the lesson', after: 'after the lesson' };
+
+// ---------- the written task (decision of 10 December 2026) ----------
+// The test after a session may end with 1 written task, set per session in
+// the program's written.json (only Plaksha has them). The student writes the
+// answer while the test is open and may change it until it closes; only the
+// teacher marks it, as passed or not passed against its pass condition.
+export const WRITTEN_MAX = 1500;
+export function writtenTaskFor(lesson) {
+  if (!lesson || !lesson.group_id) return null;
+  const g = get('SELECT programme FROM groups WHERE id = ?', lesson.group_id);
+  const w = g && writtenTasks(g.programme);
+  const t = w && w.tasks[String(lesson.number)];
+  return t ? { ...t, share: w.share } : null;
+}
+export const myWritten = (userId, lessonId) => get('SELECT * FROM written_answers WHERE user_id = ? AND lesson_id = ?', userId, lessonId) || null;
+
+// null when the test is closed or the session has no written task; false for
+// an empty answer, which removes a saved one; true when saved.
+export function saveWritten(user, lessonId, text, t = Date.now()) {
+  const l = get('SELECT * FROM lessons WHERE id = ? AND group_id = ?', lessonId, user.group_id);
+  if (!l || !writtenTaskFor(l) || quizState(l, 'after', t) !== 'open') return null;
+  const v = String(text || '').trim().slice(0, WRITTEN_MAX);
+  if (!v) { run('DELETE FROM written_answers WHERE user_id = ? AND lesson_id = ?', user.id, l.id); return false; }
+  run(`INSERT INTO written_answers(lesson_id, user_id, text, at) VALUES(?, ?, ?, ?)
+       ON CONFLICT(lesson_id, user_id) DO UPDATE SET text = excluded.text, at = excluded.at`, l.id, user.id, v, new Date(t).toISOString());
+  return true;
+}
+
+// The teacher marks an answer once the test has closed, so that the answer
+// cannot change after it is marked.
+export function markWritten(lessonId, userId, mark, t = Date.now()) {
+  const l = get('SELECT * FROM lessons WHERE id = ?', lessonId);
+  if (!l || !['pass', 'fail'].includes(mark) || quizState(l, 'after', t) !== 'closed') return false;
+  return run('UPDATE written_answers SET mark = ?, marked_at = ? WHERE lesson_id = ? AND user_id = ?', mark, new Date(t).toISOString(), lessonId, userId).changes > 0;
+}
+export const writtenAnswersOf = lessonId => all('SELECT * FROM written_answers WHERE lesson_id = ?', lessonId);

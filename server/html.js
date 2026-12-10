@@ -118,7 +118,7 @@ function header(ctx) {
   } else {
     acct = me;
     drawer += `<p class="lbl">you · ${esc(ctx.user.email)}</p><a href="/account"${cur('/account')}>My account · ${esc(displayName(ctx.user))}</a>`;
-    const T = [['/teacher/progress', 'Class progress'], ['/teacher/satisfaction', 'Satisfaction'], ['/teacher/onboarding', 'Onboarding'], ['/teacher/files', 'Files'], ['/teacher/access', 'Groups and access'], ['/teacher/agents', 'Agents'], ['/teacher/models', 'AI models']];
+    const T = [['/teacher/progress', 'Class progress'], ['/teacher/written', 'Written tasks'], ['/teacher/satisfaction', 'Satisfaction'], ['/teacher/onboarding', 'Onboarding'], ['/teacher/files', 'Files'], ['/teacher/access', 'Groups and access'], ['/teacher/agents', 'Agents'], ['/teacher/models', 'AI models']];
     sub = `<div class="subnav"><div class="wrap in">${T.map(a => `<a href="${a[0]}${ctx.groupQuery || ''}"${p === a[0] ? ' aria-current="page"' : ''}>${a[1].toLowerCase()}</a>`).join('')}</div></div>`;
     drawer += '<p class="lbl">reports and admin</p>' + T.map(a => `<a href="${a[0]}"${cur(a[0])}>${a[1]}</a>`).join('');
   }

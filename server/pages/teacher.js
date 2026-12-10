@@ -550,3 +550,34 @@ export function tFiles(ctx) {
    <div class="section"><div class="sechead"><h2 class="h2">Files of your groups</h2></div><div class="stack" style="gap:12px">${list || '<p class="fg2">No files yet.</p>'}</div></div></div>`;
 }
 
+
+// ---------- written tasks ----------
+// The written task of each test after a session, with the students' answers
+// (decision of 10 December 2026). Only the teacher marks them, after the test
+// has closed, so that an answer cannot change once it is marked.
+export function tWritten(ctx) {
+  const g = ctx.group;
+  if (!g) return noGroup();
+  const lessons = all('SELECT * FROM lessons WHERE group_id = ? AND starts_at IS NOT NULL ORDER BY number', g.id)
+    .map(l => ({ l, task: Q.writtenTaskFor(l), state: Q.quizState(l, 'after') }))
+    .filter(x => x.task && x.state !== 'coming');
+  const people = M.members(g.id);
+  const cards = lessons.reverse().map(({ l, task, state }) => {
+    const answers = new Map(Q.writtenAnswersOf(l.id).map(a => [a.user_id, a]));
+    const closed = state === 'closed';
+    const marked = [...answers.values()].filter(a => a.mark).length;
+    const rows = people.map(p => {
+      const a = answers.get(p.id);
+      const btn = (mark, label) => `<button class="btn ${a && a.mark === mark ? 'pri' : 'out'}" style="min-height:36px;font-size:14px" name="mark" value="${mark}"${closed ? '' : ' disabled'}>${label}</button>`;
+      const form = a ? `<form method="post" action="/teacher/written/mark" class="row" style="gap:8px;flex-wrap:nowrap">${hidden(ctx)}<input type="hidden" name="lesson" value="${l.id}"><input type="hidden" name="user" value="${p.id}">${btn('pass', 'Pass')}${btn('fail', 'Not passed')}</form>` : '';
+      return `<tr><td>${esc(nameOf(p))}</td><td style="white-space:pre-wrap;font-size:14.5px">${a ? esc(a.text) : '<span class="small">No answer</span>'}</td><td>${form}</td></tr>`;
+    }).join('');
+    return `<article class="card"><p class="ch">session ${l.number} <span class="r">${closed ? `${marked} of ${answers.size} marked` : 'the test is open; you mark it after it closes'}</span></p>
+      <p style="margin:0 0 6px;font-weight:700">${esc(task.task)}</p><p class="fg2" style="margin:0 0 8px;font-size:15px">Pass condition: ${esc(task.pass)}</p>
+      <details style="margin:0 0 10px"><summary class="small">model answer, from the study page of module ${task.module}</summary><p class="fg2" style="font-size:14.5px;margin:8px 0 0">${esc(task.model)}</p></details>
+      <div class="scroll"><table class="tbl" style="min-width:760px"><thead><tr><th>student</th><th>answer</th><th>mark</th></tr></thead><tbody>${rows || '<tr><td colspan="3">No students have registered in this group yet.</td></tr>'}</tbody></table></div></article>`;
+  }).join('');
+  const none = Q.writtenTaskFor({ group_id: g.id, number: 1 }) ? 'No test with a written task has opened yet.' : 'The tests of this group have no written task.';
+  return `<div class="wrap page">${head('proctor --written', 'Written tasks', `${scope(ctx)}. The written task of each test after a session, with your students' answers. Only you mark them.`, groupSwitch(ctx))}
+   <div class="stack section" style="gap:14px">${cards || `<p class="fg2">${none}</p>`}</div></div>`;
+}

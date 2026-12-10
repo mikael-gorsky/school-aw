@@ -169,6 +169,17 @@ CREATE TABLE IF NOT EXISTS downloads(
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   at TEXT NOT NULL
 );
+-- A student's answer to the written task of the test after a session, and
+-- the teacher's mark: 'pass', 'fail' or none yet (decision of 10 December 2026).
+CREATE TABLE IF NOT EXISTS written_answers(
+  lesson_id INTEGER NOT NULL REFERENCES lessons(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  text TEXT NOT NULL,
+  at TEXT NOT NULL,
+  mark TEXT CHECK(mark IN ('pass','fail')),
+  marked_at TEXT,
+  PRIMARY KEY(lesson_id, user_id)
+);
 -- Every call to an AI model (decision of 10 December 2026): the use, the
 -- model, its cost and time, and the student who asked, if one did.
 CREATE TABLE IF NOT EXISTS ai_calls(
