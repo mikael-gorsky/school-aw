@@ -46,7 +46,7 @@ Grades are published no later than 10 days after the final class. You may ask on
 
 ## Policies
 
-Attendance is recorded on a sheet at every lesson. Class begins 5 minutes after the scheduled time, and the sheet closes 35 minutes after it. If you must miss a class, tell the lecturer in advance. When a session moves to Zoom, keep your camera on for the whole session and show your name in English.
+Class begins 5 minutes after the scheduled time. If you must miss a class, tell the lecturer in advance. When a session moves to Zoom, keep your camera on for the whole session and show your name in English.
 
 Agents write the code in this course by design. You may also use AI to help draft your emails to the lecturer, but you remain responsible for what you send.
 
