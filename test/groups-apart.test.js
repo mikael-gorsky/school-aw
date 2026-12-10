@@ -34,3 +34,13 @@ test('a visitor sees no institution or group on any page', async () => {
     for (const re of [/Holon/, /62121/, /\bHIT\b/, /Plaksha/, /MSAI/]) assert.doesNotMatch(r.text, re, `${p} shows ${re}`);
   }
 });
+
+// The name of the site in the top left corner leads to the home page for
+// everyone, signed in or not (owner, 10 December 2026).
+test('the name of the site leads to the home page, which opens for every role', async () => {
+  for (const jar of [undefined, (await signInDev('pk.a@gmail.com')).jar, (await signInDev('teacher@example.com')).jar]) {
+    const r = await req('GET', '/', { jar });
+    assert.equal(r.status, 200);
+    assert.match(r.text, /<a class="brand" href="\/">/);
+  }
+});

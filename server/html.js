@@ -131,7 +131,7 @@ function header(ctx) {
   const spend = alerts.length
     ? `<div class="demo-bar"><div class="wrap in"><span class="tag">AI</span><span>${alerts.map(x => esc(x.text)).join(' ')}</span><a href="/teacher/agents">Open Agents</a><form method="post" action="/teacher/ai/seen" class="inline"><button class="linkbtn warnlink">Mark as seen</button></form></div></div>`
     : '';
-  return `<header class="hdr"><div class="wrap bar"><a class="brand" href="${HOME[r]}"><span class="p">~/</span><span class="long">the-agentic-work</span><span class="short">agentic-work</span></a><nav class="nav" aria-label="Main">${nav}</nav><div class="acct">${acct}</div><button type="button" class="menu-btn" data-menu aria-expanded="false" aria-label="Open menu">${I.menu}</button></div>${sub}<div class="drawer" id="drawer"><div class="wrap">${drawer}</div></div></header>${demo}${spend}`;
+  return `<header class="hdr"><div class="wrap bar"><a class="brand" href="/"><span class="p">~/</span><span class="long">the-agentic-work</span><span class="short">agentic-work</span></a><nav class="nav" aria-label="Main">${nav}</nav><div class="acct">${acct}</div><button type="button" class="menu-btn" data-menu aria-expanded="false" aria-label="Open menu">${I.menu}</button></div>${sub}<div class="drawer" id="drawer"><div class="wrap">${drawer}</div></div></header>${demo}${spend}`;
 }
 
 function footer(ctx) {

@@ -73,7 +73,8 @@ export function benchRuns() {
     const models = r.models || (r.results || []).map(x => x.model);
     return {
       id: r.id, started: r.started, finished: r.finished, running: isRunning(r), stoppedAtBudget: r.stoppedAtBudget,
-      models, budget: r.budget, spent: r.spent || 0,
+      // The first run (9 December 2026) did not save its total; its answers carry the costs.
+      models, budget: r.budget, spent: r.spent != null ? r.spent : answers.reduce((s, a) => s + (a.cost || 0) + ((a.judge && a.judge.cost) || 0), 0),
       answered: answers.length, expected: models.length * (r.questions || []).length,
     };
   });
