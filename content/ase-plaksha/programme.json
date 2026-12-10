@@ -69,7 +69,6 @@
     { "title": "Contact", "text": "Email the instructor at info@theagentic.work; he usually answers within 24 hours. He is available for meetings by appointment throughout the 10 days of the course." }
   ],
   "reading": {
-    "textbook": "The course follows the instructor's textbook on agentic software engineering, to be published in 2027. Until then you read it on this site: each module's study page names the chapter and sections to read.",
     "list": [
       "Brooks, F. P. (2010). The Design of Design: Essays from a Computer Scientist. Addison-Wesley.",
       "Brooks, F. P. (1995). The Mythical Man-Month, anniversary edition. Addison-Wesley.",

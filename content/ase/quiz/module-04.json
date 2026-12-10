@@ -34,7 +34,7 @@
   ],
   "after": [
     {
-      "question": "Which list gives the 7 parts of an agentic task as the book names them?",
+      "question": "Which list gives the 7 parts of an agentic task as the course names them?",
       "options": [
         ["a", "Idea, design, code, build, test, release and support."],
         ["b", "Prompt, model, tools, memory, loop, output and review."],
@@ -45,7 +45,7 @@
       "source": "4.1"
     },
     {
-      "question": "Why does the book say that \"add validation\" is not the intent of the validation task?",
+      "question": "Why does the course say that \"add validation\" is not the intent of the validation task?",
       "options": [
         ["a", "It is too short for the agent to understand."],
         ["b", "It is already a solution and says nothing about the purpose it serves."],
@@ -67,7 +67,7 @@
       "source": "4.2"
     },
     {
-      "question": "According to the book, when is the temptation to skip verification strongest?",
+      "question": "According to the course, when is the temptation to skip verification strongest?",
       "options": [
         ["a", "When the task is very large and touches many files."],
         ["b", "When the agent asked many questions during the plan."],

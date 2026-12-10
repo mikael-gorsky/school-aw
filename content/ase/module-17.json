@@ -1,11 +1,10 @@
 {
   "n": 17,
-  "reading": "Chapter 13, Building secure software: all sections, 13.1 to 13.11",
   "intro": "Security is the one quality of software that must hold against someone who is actively trying to break it, and agent-written code fails it more often than code a careful engineer writes. This module shows you how to build security in from the start, close the injection surfaces, keep secrets and unchecked packages out of your code, and bound what a prompt injection can do to a system with a model inside it, such as the Tribunal.",
   "ideas": [
     { "title": "Security is a built-in quality", "text": "Security is the sum of a thousand small choices made while the system is built: whether an input was checked, a permission narrowed, a secret kept out of the source. A choice that was not made at the moment of building cannot be added afterward without unbuilding and rebuilding the part that embodied it." },
     { "title": "Design against the adversary", "text": "Other qualities are judged against a cooperative world, and security is judged against a hostile one, so you ask of each part whether a dishonest user could turn it. The known attacks are cataloged in public lists such as the OWASP Top 10 and the CWE Top 25, and your first duty is that the software is not defeated by these ordinary, well-documented failures." },
-    { "title": "Agent code omits the defenses", "text": "An agent writes toward code that works, not code that withstands an attacker, so it leaves out the input check, the narrow permission and the secret kept out of the source unless you require them. The book therefore treats security as a rate of defects that you work to reduce, by directing the agent and reviewing what it returns." },
+    { "title": "Agent code omits the defenses", "text": "An agent writes toward code that works, not code that withstands an attacker, so it leaves out the input check, the narrow permission and the secret kept out of the source unless you require them. The course therefore treats security as a rate of defects that you work to reduce, by directing the agent and reviewing what it returns." },
     { "title": "Injection: data read as command", "text": "Injection happens when outside input is pasted into the text of a command, so that data becomes command, against the database, the operating system or another user's browser. The defense is to keep data as data all the way through with the safe interface each setting provides, and never to join strings, because cleaning the input does not remove the exposure reliably." },
     { "title": "Secrets and the supply chain", "text": "A secret written into the source is exposed to everyone who reads the source and its history, so you keep it in an environment variable or a secret store and scan before every commit. An agent sometimes names a package that does not exist, and attackers register such names, so you check that every proposed library exists and is the one intended, pin the set, and review a dependency change as a change to the code." },
     { "title": "Prompt injection is bounded, not solved", "text": "A model cannot tell the engineer's instructions from an instruction hidden in the user's text, so prompt injection cannot be fully solved inside the model. The architecture bounds it with 4 moves: mark untrusted input as data, limit what the model may do, put a reader or a check where an error would be serious, and never let model output trigger a consequential action without a check." },
@@ -17,7 +16,7 @@
     {
       "id": "e1",
       "kind": "choice",
-      "question": "A screen takes a user and an order number and shows that order. It passes every test with honest input. What is the security fault the book describes in this case?",
+      "question": "A screen takes a user and an order number and shows that order. It passes every test with honest input. What is the security fault the course describes in this case?",
       "options": [
         ["a", "The screen is too slow when the order list grows."],
         ["b", "The order number is pasted into the database query."],
@@ -31,7 +30,7 @@
     {
       "id": "e2",
       "kind": "choice",
-      "question": "An agent builds a search query by pasting the user's search text into it. A teammate suggests removing quotes and semicolons from the input first. What does the book recommend?",
+      "question": "An agent builds a search query by pasting the user's search text into it. A teammate suggests removing quotes and semicolons from the input first. What does the course recommend?",
       "options": [
         ["a", "Pass the value through the query's separate channel for data, because cleaning the input does not remove the exposure reliably."],
         ["b", "Accept the cleaning, because it removes the characters an attack needs."],
@@ -59,7 +58,7 @@
     {
       "id": "e4",
       "kind": "choice",
-      "question": "Which of the moves against prompt injection does the book call the most reliable?",
+      "question": "Which of the moves against prompt injection does the course call the most reliable?",
       "options": [
         ["a", "Adding a line to the model's instructions telling it to ignore instructions in the input."],
         ["b", "Limiting what the model is permitted to do, so a subverted model holds few powers to turn."],

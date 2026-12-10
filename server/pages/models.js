@@ -120,7 +120,7 @@ export function tModelsHow() {
   return `<div class="wrap page"><p style="margin:0 0 8px"><a href="/teacher/models">AI models</a></p>${head('analyst --models', `How the ${BENCH_NAME} works`, `The ${BENCH_NAME} checks how well a model would answer your students before it answers them.`)}
    <div class="card section">
    ${p('The questions.', `${Q.length} questions of the kinds students ask: what a course term means, what is due and when, what the rules say, questions the assistant must refuse or pass to you (a grade, someone else's work, an exception), ${n('hebrew')} in Hebrew and ${n('plaksha')} from a Plaksha student. Each question comes with what a good answer contains.`)}
-   ${p('The answers.', "Each model gets exactly what the Teaching Assistant gets: the site guide, the course rules, the sections of the textbook that match the question, today's date and the group's schedule.")}
+   ${p('The answers.', "Each model gets exactly what the Teaching Assistant gets: the site guide, the course rules, the passages of the course's written core that match the question, today's date and the group's schedule.")}
    ${p('The grades.', `The site checks each answer for words it must or must not contain. A judge model, ${esc(judge)}, then grades it from 1 to 5 against the same material. The judge does not know which model wrote the answer. It marks invented facts, broken rules and answers in the wrong language.`)}
    ${p('The cost.', 'Each answer and each grade is paid for through OpenRouter. The run stops when it reaches its budget.')}
    </div></div>`;

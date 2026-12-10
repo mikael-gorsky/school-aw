@@ -1,6 +1,5 @@
 {
   "n": 16,
-  "reading": "Chapter 12, Review and quality: all sections, 12.1 to 12.11",
   "intro": "In agentic work you write almost none of the significant code yourself, so reading and judging code that someone else wrote becomes your main task. This module shows you how to review an agent's change against the 5 criteria of the Merge-Readiness Pack, how agent-written code decays across many changes that each passed review, and how to read and refactor legacy code, including your own earlier work on the Tribunal.",
   "ideas": [
     { "title": "Review is the central skill", "text": "Almost all the significant code in your project is code you did not write, so review is the one task you perform on nearly everything the project contains. Before review, an agent's output is a plausible hypothesis; after it passes review, it becomes an artifact the project can rely on." },
@@ -17,7 +16,7 @@
     {
       "id": "e1",
       "kind": "choice",
-      "question": "An agent adds a feature. The code compiles, passes the tests the agent wrote, and works on the case you tried. What is it, in the book's terms, until it has been reviewed?",
+      "question": "An agent adds a feature. The code compiles, passes the tests the agent wrote, and works on the case you tried. What is it, in the course's terms, until it has been reviewed?",
       "options": [
         ["a", "A merge-ready change, because it runs and its tests pass."],
         ["b", "Legacy code, because nobody on the team wrote it."],
@@ -59,7 +58,7 @@
     {
       "id": "e4",
       "kind": "choice",
-      "question": "You migrate the payroll module from the book: a money-rounding routine and a pay-period routine that depend on nothing, gross pay and deductions that depend on them, and the monthly run that calls everything. Which part do you take first, and why?",
+      "question": "You migrate the payroll module from the course: a money-rounding routine and a pay-period routine that depend on nothing, gross pay and deductions that depend on them, and the monthly run that calls everything. Which part do you take first, and why?",
       "options": [
         ["a", "The monthly run, because it shows at once whether the whole still works."],
         ["b", "The money-rounding routine, because it is a leaf, so a new fault stays close to the part you just changed."],

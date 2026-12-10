@@ -1,6 +1,5 @@
 {
   "n": 12,
-  "reading": "Chapter 8, Version control, and keeping a session on course",
   "intro": "An agent changes more code in an hour than you can read in a day, so you cannot make its work safe by reading alone. This module gives you 2 safeguards: a way back, which is version control used with discipline, and a way of seeing, which is noticing while a session runs that it has begun to drift. Together they let you work at the agent's speed, in turns of the spiral and with agents running in parallel, without losing control.",
   "ideas": [
     { "title": "3 demands, 1 tool", "text": "Agentic work demands speed, the spiral and concurrency at once. Version control meets all 3: it records every committed state, lets any of them be recovered, and keeps separate lines of work apart until they are merged with care." },

@@ -1,6 +1,5 @@
 {
   "n": 6,
-  "reading": "Chapter 6, Framing, specification, and the co-evolution spiral: sections 6.1 to 6.3 (framing), and steps 1 to 4 of section 6.6. Sections 6.4 and 6.5, on specification and the spiral, belong to module 10.",
   "intro": "This module is about the work that comes before anything is built: turning an idea into a clear intent and framing the project. You learn to find the real problem, state what the project is for and who it is for, read its constraints, and write the 4 deliverables of a first-draft framing. It matters because a project can be built with great skill and still be useless if its framing was wrong.",
   "ideas": [
     { "title": "The framing decides the outcome", "text": "A project can be built well and still be useless, because skill is applied to whatever was decided beforehand. An error in the framing stays hidden until the finished thing meets reality, while the same error found while the idea is a paragraph is fixed by rewriting the paragraph." },

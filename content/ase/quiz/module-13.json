@@ -25,7 +25,7 @@
       "source": "9.1"
     },
     {
-      "question": "In the book's discount example, which check found that the discount was applied before the tax?",
+      "question": "In the course's discount example, which check found that the discount was applied before the tax?",
       "options": [["a", "The type check."], ["b", "The linter."], ["c", "A test with a worked-out price."], ["d", "Manual review."]],
       "correct": "d",
       "source": "9.2"
@@ -37,7 +37,7 @@
       "source": "9.3"
     },
     {
-      "question": "How does the book suggest keeping tests and code from being 2 copies of 1 mistake?",
+      "question": "How does the course suggest keeping tests and code from being 2 copies of 1 mistake?",
       "options": [["a", "A different agent writes the tests from the specification, without seeing the code."], ["b", "The same agent writes twice as many tests for the code."], ["c", "The team raises the coverage target to 100 percent."], ["d", "The tests are run twice and the results compared."]],
       "correct": "a",
       "source": "9.3"
@@ -49,7 +49,7 @@
       "source": "9.3"
     },
     {
-      "question": "What remedy does the book give for gates that are bypassed under deadline pressure?",
+      "question": "What remedy does the course give for gates that are bypassed under deadline pressure?",
       "options": [["a", "Let only senior engineers override a failing gate."], ["b", "Merge anyway and fix the failures in the next turn."], ["c", "Remove the slowest gates so that none need bypassing."], ["d", "Make the tools refuse the merge and hold the rule as a team."]],
       "correct": "d",
       "source": "9.3"
@@ -61,7 +61,7 @@
       "source": "9.4"
     },
     {
-      "question": "How does the book say to verify that the code around a model call handles failures?",
+      "question": "How does the course say to verify that the code around a model call handles failures?",
       "options": [["a", "Wait for the model to misbehave in real use and watch."], ["b", "Feed it malformed or failed responses on purpose, through a stub."], ["c", "Ask the model to rate the quality of its own answers."], ["d", "Run the same prompt many times and compare the answers."]],
       "correct": "b",
       "source": "9.5"
@@ -73,7 +73,7 @@
       "source": "9.6"
     },
     {
-      "question": "In the Tribunal walkthrough, why does the book value the gate refusing the change once?",
+      "question": "In the Tribunal walkthrough, why does the course value the gate refusing the change once?",
       "options": [["a", "It proves that the linter is stricter than the tests."], ["b", "It shows the change was too large to merge at once."], ["c", "A gate that only ever approves has not been seen doing its job."], ["d", "A refused change earns an extra human review."]],
       "correct": "c",
       "source": "9.7"

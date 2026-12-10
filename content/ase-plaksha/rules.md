@@ -25,7 +25,7 @@ The 10 sessions are:
 9. Review, quality and secure software (Wednesday 23 December, 13:30 to 15:00)
 10. Startups and the future of software work (Thursday 24 December, 13:30 to 15:00)
 
-Each session combines a presentation with a discussion of the results of the test on the previous session. Each session covers 1 or more modules of the course; the study page of each module has its key ideas, the reading in the textbook and practice exercises. Practice answers count towards no grade.
+Each session combines a presentation with a discussion of the results of the test on the previous session. Each session covers 1 or more modules of the course; the study page of each module has its key ideas and practice exercises. Practice answers count towards no grade.
 
 ## Tests
 
@@ -54,9 +54,9 @@ The course has no final exam.
 
 Regular attendance is expected. If you must miss or be late to a class, tell the instructor's teaching fellow before the class starts. The course follows the academic policies of Plaksha University's Office of Academic Affairs.
 
-## Textbook and reading
+## Reading
 
-The course follows the instructor's textbook on agentic software engineering, to be published in 2027. Until then you read it on this site. The recommended reading includes Brooks, The Design of Design and The Mythical Man-Month; Polya, How to Solve It; Schön, The Reflective Practitioner; Simon, The Sciences of the Artificial; Alexander, Notes on the Synthesis of Form; Knuth, The Art of Computer Programming, Volume 1; and Raymond, The Cathedral and the Bazaar.
+The recommended reading includes Brooks, The Design of Design and The Mythical Man-Month; Polya, How to Solve It; Schön, The Reflective Practitioner; Simon, The Sciences of the Artificial; Alexander, Notes on the Synthesis of Form; Knuth, The Art of Computer Programming, Volume 1; and Raymond, The Cathedral and the Bazaar.
 
 ## Contact
 

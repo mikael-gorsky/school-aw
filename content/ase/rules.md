@@ -16,13 +16,13 @@ The course has 19 modules in 4 parts: the discipline (modules 1 to 5), the envir
 
 Each lesson has 2 quizzes on the Test your understanding page, which you take on your own time. The quiz before the lesson asks 3 general questions on what you already know; it opens 3 days before the lesson and closes when it starts. The quiz after the lesson asks 10 specific questions on what was taught; it opens when the lesson ends and closes 3 days later. You see the right answers and your score when a quiz closes. The quiz before the lesson is never graded; answering the quiz after the lesson may count towards class engagement. After the lesson you may rate it. Ratings never affect grades.
 
-Each module has a study page with key ideas, the reading in the textbook, and practice exercises. Practice answers count towards no grade.
+Each module has a study page with key ideas and practice exercises. Practice answers count towards no grade.
 
 ## Projects
 
 You build 2 projects in parallel, on the same module schedule, each in its own repository.
 
-The Tribunal is the running project. It takes a real historical decision, puts it before a panel of 7 agents and returns a protocol of separate, reasoned verdicts. The case is the penalty vote of the Athenian jury that convicted Socrates in 399 BC. 4 agents act as advocates, 2 for the vote and 2 against it, and 3 agents act as judges who reason from different principles. The system never combines the 3 verdicts into one answer. Each run starts from a charge sheet and produces 2 files, the protocol and a budget of the tokens and cost of the run. You move from 1 model for all roles toward several distinct models, reached through OpenRouter. The panel, the protocol, the charge sheet and the case are fixed; everything else about the application is your design. Appendix A of the textbook sets out the Tribunal in detail.
+The Tribunal is the running project. It takes a real historical decision, puts it before a panel of 7 agents and returns a protocol of separate, reasoned verdicts. The case is the penalty vote of the Athenian jury that convicted Socrates in 399 BC. 4 agents act as advocates, 2 for the vote and 2 against it, and 3 agents act as judges who reason from different principles. The system never combines the 3 verdicts into one answer. Each run starts from a charge sheet and produces 2 files, the protocol and a budget of the tokens and cost of the run. You move from 1 model for all roles toward several distinct models, reached through OpenRouter. The panel, the protocol, the charge sheet and the case are fixed; everything else about the application is your design.
 
 The individual (own) project is an independent application on a subject of your own choice. It follows the same steps as the Tribunal in the same weeks: when the class frames, specifies, verifies, reviews or audits the Tribunal, you do the same for this project. It needs a framing document, with a problem statement, a testable definition of done and an out-of-scope list, and a commit history covering at least 3 full turns of the specification spiral.
 
@@ -36,7 +36,7 @@ The reviewer agent checks the structure and history of a repository: public acce
 
 The course has no final exam. The final grade has 3 equal parts, and it grades the discipline you show in directing agents, not the app you produce:
 
-- Class engagement, 33%: reading the textbook, doing the exercises, substantial questions and answers in class, live demonstrations of your own workflow, and material you send the lecturer from following the field.
+- Class engagement, 33%: studying the course material on the site, doing the exercises, substantial questions and answers in class, live demonstrations of your own workflow, and material you send the lecturer from following the field.
 - The Tribunal, 33%: the charge sheet written as a specification, the 7 versioned agent prompts, a protocol that reports the 3 verdicts side by side, and the progression from 1 model toward several.
 - The individual project, 33%: the framing document and at least 3 turns of the specification spiral.
 
@@ -54,9 +54,9 @@ Course announcements, deadlines and grades are sent by email from the lecturer's
 
 The reference environment is Claude Code, preferably in the terminal. The recommended stack is GitHub for code and version history, Netlify for deployment and Supabase for the database, authentication and storage. You may use equivalent tools if you can keep pace with the course; nothing in the course depends on this exact set.
 
-## Textbook and reading
+## Reading
 
-The main text is the course textbook on agentic software engineering by Mikael Gorsky (2026), which you receive through the course site. Its 14 chapters and Appendix A, which sets out the Tribunal in detail, cover the course modules, and each chapter ends with exercises. The recommended reading includes Brooks, The Design of Design and The Mythical Man-Month; Polya, How to Solve It; Schön, The Reflective Practitioner; Boehm's spiral model; Cross and Dorst on the co-evolution of problem and solution; Hassan et al. on agentic software engineering; Meske et al. on vibe coding; Otoum and Elkhalili's literature review; and the OWASP Top 10 for Agentic Applications. The full reference list is in the Course overview section on Moodle.
+The recommended reading includes Brooks, The Design of Design and The Mythical Man-Month; Polya, How to Solve It; Schön, The Reflective Practitioner; Boehm's spiral model; Cross and Dorst on the co-evolution of problem and solution; Hassan et al. on agentic software engineering; Meske et al. on vibe coding; Otoum and Elkhalili's literature review; and the OWASP Top 10 for Agentic Applications. The full reference list is in the Course overview section on Moodle.
 
 ## Contact
 

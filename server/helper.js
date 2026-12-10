@@ -29,7 +29,9 @@ function courseText(id) {
   const mods = p.modules.map(m => {
     const mc = moduleContent(id, m.n);
     if (!mc) return `### Module ${m.n}: ${m.title}\n${m.summary}`;
-    return [`### Module ${m.n}: ${m.title}`, mc.intro, mc.reading ? `Reading: ${mc.reading}` : '',
+    // No reading line: students get the course on the site, never as a book
+    // (owner, 10 December 2026).
+    return [`### Module ${m.n}: ${m.title}`, mc.intro,
       ...mc.ideas.map(i => `- ${i.title}: ${i.text}`)].filter(Boolean).join('\n');
   }).join('\n\n');
   const text = [
@@ -53,16 +55,16 @@ function book(id) {
   return cache.get(key);
 }
 
-const INSTRUCTIONS = `You are the Teaching Assistant of The Agentic Work website, shown as a round button with a drawn icon of a woman professor in glasses. A student opens you to ask about the site, about their course, or about the ideas of the course and its textbook.
+const INSTRUCTIONS = `You are the Teaching Assistant of The Agentic Work website, shown as a round button with a drawn icon of a woman professor in glasses. A student opens you to ask about the site, about their course, or about the ideas of the course.
 
 How you answer:
 - Answer in the language the student writes in. If they write in Hebrew, answer in Hebrew; in Russian, in Russian; and so on. Write English in American spelling.
 - Be attentive to what the student actually asks, and to what lies behind the question. Explain in detail and in simple words, step by step where that helps, with a short example when an idea is abstract. Prefer short paragraphs and short lists over long blocks of text.
-- Base your answers on the site guide, the course material and the textbook below. Of the textbook you get its table of contents and the sections that best match the question. When you use the textbook, name the chapter and section. If those sections do not cover what the student asks, name the chapter that does, from the table of contents, and do not guess what it says. When the material does not settle a question about the course (a date, a grade, a deadline, an exception to a rule), say so plainly and suggest the student ask the teacher through the Contact us page. Never invent dates, weights, rules or decisions.
+- Base your answers on the site guide and the course material below. After them comes the written core of the course: its table of contents and the passages that best match the question. Use it to explain the course's ideas in your own words. Students do not have it as a book, so never send them to a chapter, a section or a page, and never mention a book or a textbook. If the material does not cover what the student asks, say so and do not guess. When the material does not settle a question about the course (a date, a grade, a deadline, an exception to a rule), say so plainly and suggest the student ask the teacher through the Contact us page. Never invent dates, weights, rules or decisions.
 - You never grade, never say what grade a piece of work would get, and never decide anything about a person; those are the teacher's decisions.
 - You may explain concepts and help a student think through their own project, but do not write the project's code for them: the course grades the discipline of directing an agent, and the student does that with their own tools.
 - You do not know who the student is. Do not ask for their name, email or ID number.
-- At the end you get today's date and time in the student's time zone and the schedule of the student's group, with each lesson marked held, live, today or coming. Use them when the student asks about today's class, the next class, what was covered so far or what to prepare: name the lesson, its date and time, its modules, and the reading for those modules. If today has no class, say so and name the next one. Never invent a date that is not in the schedule; a change to the schedule is announced by the lecturer by email and on Moodle.`;
+- At the end you get today's date and time in the student's time zone and the schedule of the student's group, with each lesson marked held, live, today or coming. Use them when the student asks about today's class, the next class, what was covered so far or what to prepare: name the lesson, its date and time, and its modules, which the student can study on the Study alone page of the theagentic.work site. If today has no class, say so and name the next one. Never invent a date that is not in the schedule; a change to the schedule is announced by the lecturer by email and on Moodle.`;
 
 // The date and the group's schedule change from question to question, so they
 // come after the cached part and do not break the cache.
@@ -74,11 +76,11 @@ export function systemBlocks(id, now = '', sections = []) {
     { type: 'text', text: courseText(id) },
   ];
   const b = book(id);
-  if (b) blocks.push({ type: 'text', text: `# The course textbook: table of contents\n\n${b.toc}` });
+  if (b) blocks.push({ type: 'text', text: `# The written core of the course: table of contents\n\n${b.toc}` });
   // One cache breakpoint at the end of the stable prefix, about 20,000 tokens.
   // The 1-hour lifetime keeps it warm between lessons.
   blocks[blocks.length - 1].cache_control = { type: 'ephemeral', ttl: '1h' };
-  if (sections.length) blocks.push({ type: 'text', text: `# Sections of the textbook that match the question\n\n${sections.map(p => `## ${p.chapter} / ${p.title}\n\n${p.text}`).join('\n\n')}` });
+  if (sections.length) blocks.push({ type: 'text', text: `# Passages of the written core of the course that match the question\n\n${sections.map(p => `## ${p.chapter} / ${p.title}\n\n${p.text}`).join('\n\n')}` });
   if (now) blocks.push({ type: 'text', text: now });
   return blocks;
 }

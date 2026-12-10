@@ -1,6 +1,5 @@
 {
   "n": 4,
-  "reading": "Chapter 4, The anatomy of an agentic workflow: sections 4.1 to 4.7",
   "intro": "This module turns from the agent and the human to the work itself. You learn the 7 parts that every agentic task has, from intent to the audit trail, and you see why a part you do not supply on purpose is supplied by the agent's assumption. You also learn why the audit trail is what turns coding into engineering.",
   "ideas": [
     { "title": "Coding and engineering", "text": "Coding is the production of code. Engineering is work that is framed, specified, checked and recorded, so that another person, or you at a later time, can reconstruct what was decided and why." },
@@ -31,7 +30,7 @@
     {
       "id": "e2",
       "kind": "choice",
-      "question": "Why does the book call the 7 parts the parts of one turn rather than the phases of a project?",
+      "question": "Why does the course call the 7 parts the parts of one turn rather than the phases of a project?",
       "options": [
         ["a", "Because all 7 are present in every turn, and a project is many turns, each revising what the last one settled."],
         ["b", "Because small tasks need only some of the 7 parts."],
@@ -45,7 +44,7 @@
     {
       "id": "e3",
       "kind": "choice",
-      "question": "Two engineers made the same design choice 6 months ago. Both wrote working code. What makes only one of them an engineer in the book's sense?",
+      "question": "Two engineers made the same design choice 6 months ago. Both wrote working code. What makes only one of them an engineer in the course's sense?",
       "options": [
         ["a", "Only one of them wrote tests."],
         ["b", "Only one of them used the most capable model."],

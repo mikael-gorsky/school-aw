@@ -1,6 +1,5 @@
 {
   "n": 3,
-  "reading": "Chapter 3, Mental models of the LLM: all sections, 3.1 to 3.11",
   "intro": "To direct an agent well, you need an accurate picture of how it takes in the world and acts in it. This module builds 5 mental models: the context window, the tools, the plan, the 4 failure modes and the jagged frontier. Each one names a place where an intuition trained on human colleagues will mislead you, and each is met by a discipline you will learn later in the course.",
   "ideas": [
     { "title": "An LLM, with tools and a loop", "text": "A coding agent is a large language model plus a set of tools through which it acts and a loop that feeds it the results of its actions. The LLM decides what the agent perceives, how it plans and how it fails; the tools and the loop in the harness decide what it can do and how much harm a mistake can cause." },
@@ -31,7 +30,7 @@
     {
       "id": "e2",
       "kind": "choice",
-      "question": "You must be certain that an agent cannot delete files in production. Which control does the book say is most reliable?",
+      "question": "You must be certain that an agent cannot delete files in production. Which control does the course say is most reliable?",
       "options": [
         ["a", "A clear instruction in the prompt never to delete anything in production."],
         ["b", "Asking the agent to confirm that it understands the rule."],

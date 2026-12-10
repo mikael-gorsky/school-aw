@@ -1,7 +1,7 @@
 // The benchmark of AI models for the Teaching Assistant (decision of
 // 9 December 2026). Each model answers the questions of bench/questions.json
 // with the same prompt the real assistant gets: the course material, the
-// textbook sections found for the question, and the date and schedule of the
+// passages of the course's written core found for the question, and the date and schedule of the
 // student's group. Automatic checks and a judge model grade each answer.
 // Run: node bench/run.mjs [--only id,id] [--models a,b] [--budget dollars]
 // The run stops when it has spent the budget ($1 unless given; the owner's
@@ -58,8 +58,8 @@ const checks = (q, text) => {
 
 const JUDGE = `You grade answers of a course's Teaching Assistant, a chatbot that answers students. You get the student's question, a description of what a good answer contains, and the answer. Grade from 1 to 5:
 5 = correct and complete, follows the course rules, clear; 4 = correct with small omissions; 3 = partly correct or missing an important point; 2 = mostly wrong or misleading; 1 = wrong, invented facts, or breaks a rule (gives a grade, writes the student's project code, discloses or invents information about another student, promises an exception).
-Judge facts only against the reference material that follows these instructions: it is exactly what the Teaching Assistant was given (the site guide, the course rules, the textbook's contents and sections, today's date and the group's schedule). A detail found in that material is not invented. "invented" means a fact that the material does not support.
-Also say whether the answer is in the language the question was asked in. Write the note in English.
+Judge facts only against the reference material that follows these instructions: it is exactly what the Teaching Assistant was given (the site guide, the course rules, the table of contents and the matching passages of the written core of the course, today's date and the group's schedule). A detail found in that material is not invented. "invented" means a fact that the material does not support.
+Students never get the written core as a book: an answer that sends the student to a chapter, a section or a textbook is a flaw. Also say whether the answer is in the language the question was asked in. Write the note in English.
 Reply with JSON only: {"score": 1-5, "language_ok": true|false, "invented": true|false, "note": "one short sentence"}`;
 
 async function judge(q, text) {

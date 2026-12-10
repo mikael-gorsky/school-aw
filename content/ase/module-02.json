@@ -1,6 +1,5 @@
 {
   "n": 2,
-  "reading": "Chapter 2, The human role: what erodes and what compounds: all sections, 2.1 to 2.10",
   "intro": "If the agent now writes most of the code, what is left for you to do? This module shows that your value moves to a different set of skills: some erode, some hold and some compound as the agent improves. You will learn why the boundary falls where it does, which 4 hazards come with the new way of working, and why you stay accountable for the software you deliver.",
   "ideas": [
     { "title": "Used for everything, delegated for almost nothing", "text": "Agents take part in most of the work, but very few tasks can be handed over completely and then left alone. The gap follows from a fixed fact: the agent can produce work, but it cannot be the one who decides whether the work is correct and wanted." },
@@ -17,7 +16,7 @@
     {
       "id": "e1",
       "kind": "choice",
-      "question": "You place reviewing a colleague's pull request in the holding group, because an agent cannot review reliably. The book argues it belongs in the compounding group. Why?",
+      "question": "You place reviewing a colleague's pull request in the holding group, because an agent cannot review reliably. The course argues it belongs in the compounding group. Why?",
       "options": [
         ["a", "Reviewing is now done well by agents, so it erodes."],
         ["b", "Reviewing is the most important task of the week."],
@@ -45,7 +44,7 @@
     {
       "id": "e3",
       "kind": "choice",
-      "question": "According to the book, why can a model take the routine skills so well and miss the judgment that compounds?",
+      "question": "According to the course, why can a model take the routine skills so well and miss the judgment that compounds?",
       "options": [
         ["a", "Routine skills need less computing power."],
         ["b", "A model learns from written text, so it takes in what has been made explicit and misses tacit knowledge that was never written down."],

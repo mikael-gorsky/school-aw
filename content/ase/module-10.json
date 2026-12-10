@@ -1,6 +1,5 @@
 {
   "n": 10,
-  "reading": "Chapter 6, Framing, specification, and the co-evolution spiral: sections 6.4 to 6.6 (section 6.3 on framing belongs to module 6)",
   "intro": "In module 6 you framed a project: its problem, its people, its definition of done and what it will not do. This module carries that framing into a specification, the document the agent builds from. You learn what a complete specification contains, how to let the agent find its gaps, and why you revise it after every build in the turns of the co-evolution spiral. In agentic work the specification, not the code, is your deliverable, so this is where the quality of your work is decided.",
   "ideas": [
     { "title": "The specification is the deliverable", "text": "The agent writes the code, and your craft moves to the specification, which decides what the agent builds. Effort spent on the specification improves everything built from it, while polishing code built from a vague specification improves only one instance of the wrong thing." },

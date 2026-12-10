@@ -34,7 +34,7 @@
   ],
   "after": [
     {
-      "question": "Why does the book say judgment about what to build matters more now than before?",
+      "question": "Why does the course say judgment about what to build matters more now than before?",
       "options": [
         ["a", "Agents refuse to build features that no one has asked for"],
         ["b", "Users now pay only for products that agents recommend"],
@@ -45,7 +45,7 @@
       "source": "2.3"
     },
     {
-      "question": "In the book's terms, when does a skill compound?",
+      "question": "In the course's terms, when does a skill compound?",
       "options": [
         ["a", "When it grows more valuable as the agent grows more capable"],
         ["b", "When the agent performs it well enough to replace the engineer"],
@@ -89,7 +89,7 @@
       "source": "6.3.2"
     },
     {
-      "question": "Why does the book say a user model is better wrong than vague?",
+      "question": "Why does the course say a user model is better wrong than vague?",
       "options": [
         ["a", "Evidence from real users can correct a stated model, but not a hidden one"],
         ["b", "A wrong model makes the product cheaper to build"],
@@ -122,7 +122,7 @@
       "source": "6.5.3"
     },
     {
-      "question": "After a product reaches users, what does the book say shows what it must become?",
+      "question": "After a product reaches users, what does the course say shows what it must become?",
       "options": [
         ["a", "The reviews that competitors publish about it"],
         ["b", "The list of features the team planned at the start"],
@@ -133,7 +133,7 @@
       "source": "14.2"
     },
     {
-      "question": "What does the book say better tools do to the work that needs human judgment?",
+      "question": "What does the course say better tools do to the work that needs human judgment?",
       "options": [
         ["a", "They remove most of it, leaving only routine approval"],
         ["b", "They leave it unchanged, since judgment is separate from tools"],

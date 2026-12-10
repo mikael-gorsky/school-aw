@@ -1,6 +1,5 @@
 {
   "n": 11,
-  "reading": "Chapter 7, Context engineering: the agent's briefing",
   "intro": "The agent knows only what its context window holds, so the context you give it decides most of how well it works. This module treats context in 3 ways: as a budget you spend with care, as context files you design like code, and as a system you keep current. You also learn to keep a lessons-learned file and to recognize the 5 ways context fails.",
   "ideas": [
     { "title": "Context outweighs the model", "text": "A model is the same for everyone who calls it, and what differs is the context each engineer gives it. Over the range that matters in daily work, better context yields more than a better model, which is why the field moved from prompt engineering to context engineering." },

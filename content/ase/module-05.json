@@ -1,6 +1,5 @@
 {
   "n": 5,
-  "reading": "Chapter 5, The typology of ADEs: sections 5.1 to 5.10",
   "intro": "This module gives you a way to judge any agentic development environment (ADE), including one that does not exist yet. You learn what an ADE is built from, where it places itself, how tightly it is bound to its model, and how the tools and permissions you grant set the damage a mistake can do. The products change within months, but these frameworks do not.",
   "ideas": [
     {
@@ -64,7 +63,7 @@
     {
       "id": "e2",
       "kind": "choice",
-      "question": "An agent with full permission over the file system, no sandbox and no confirmation step deletes a critical file while cleaning up temporary files. According to the book, whose fault is it?",
+      "question": "An agent with full permission over the file system, no sandbox and no confirmation step deletes a critical file while cleaning up temporary files. According to the course, whose fault is it?",
       "options": [
         [
           "a",
@@ -116,7 +115,7 @@
     {
       "id": "e4",
       "kind": "choice",
-      "question": "Which statement matches the book's view of how narrow an agent's permissions should be?",
+      "question": "Which statement matches the course's view of how narrow an agent's permissions should be?",
       "options": [
         [
           "a",

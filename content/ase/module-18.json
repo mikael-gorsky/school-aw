@@ -1,7 +1,6 @@
 {
   "n": 18,
-  "reading": "No chapter of the textbook covers entrepreneurship as such. The closest places are chapter 14, Next steps, section 14.2 (the spiral applied to the product and its market) and sections 14.3 and 14.4; chapter 2, The human role: what erodes and what compounds, section 2.3 (deciding what is worth building) and section 2.7; and chapter 6, Framing, specification, and the co-evolution spiral, sections 6.3.2, 6.3.3 and 6.5.3.",
-  "intro": "When agents make building fast and cheap, the hard question in making a product is no longer how to build it but whether it is worth building and for whom. This module gathers what the textbook says about that question: deciding what deserves to exist, stating the purpose and the user, and carrying the co-evolution spiral past the software into the product and the market, where users decide whether your software is worth keeping.",
+  "intro": "When agents make building fast and cheap, the hard question in making a product is no longer how to build it but whether it is worth building and for whom. This module gathers what the course says about that question: deciding what deserves to exist, stating the purpose and the user, and carrying the co-evolution spiral past the software into the product and the market, where users decide whether your software is worth keeping.",
   "ideas": [
     { "title": "Judgment now does the work cost once did", "text": "When building was slow and expensive, the cost itself stopped many bad ideas from being built. Now that building is fast and cheap, only your judgment stands between an idea and its construction, and the agent will willingly build features no one needs and products that solve no real problem." },
     { "title": "The advantage moves to judgment", "text": "The AI tools are available to everyone at much the same price. What is not available to everyone is the judgment to aim them at the right problems and to judge their output, so the advantage moves from owning the tools to the judgment that directs them." },
@@ -45,7 +44,7 @@
     {
       "id": "e3",
       "kind": "choice",
-      "question": "You are not sure who will use your product. What does the book advise?",
+      "question": "You are not sure who will use your product. What does the course advise?",
       "options": [
         ["a", "Wait to describe the user until you have real usage data."],
         ["b", "Leave the user open so that the product suits everyone."],

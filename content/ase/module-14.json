@@ -1,6 +1,5 @@
 {
   "n": 14,
-  "reading": "Chapter 10, Multi-agent decomposition and orchestration: sections 10.1 to 10.9",
   "intro": "In this module you learn how one task is divided among several agents and how those agents are arranged into a single flow of work. You will see when to take the arrangement over from the tool, what a clean decomposition looks like, the 5 workflow patterns, and when to set several agents on the same problem. Every arrangement multiplies token use, so you also learn to weigh what it costs against what it buys.",
   "ideas": [
     { "title": "Implicit and explicit orchestration", "text": "Your tool may already run several agents unseen on a substantial task: that is implicit orchestration. You design the arrangement yourself only when the default is not enough: the task is too large to stay coherent, resources need control, you need precise control over what each agent sees, or the work needs a role the tool would never create, such as a security-only reviewer." },

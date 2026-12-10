@@ -1,6 +1,5 @@
 {
   "n": 13,
-  "reading": "Chapter 9, Verification before trust: sections 9.1 to 9.9",
   "intro": "In this module you learn to treat everything an agent produces as a hypothesis until it has passed a check. You will see why verification is a family of checks rather than one, the 3 ways it fails in agentic work, and the rule that no output merges without passing a gate. You will also learn how to verify a system with a model inside it, and how to gather the evidence that a change is fit to merge.",
   "ideas": [
     { "title": "Every output is a hypothesis", "text": "The agent's report that a task is finished only records that the work looks finished to the agent. Every output stays a hypothesis until it has been checked, and nothing enters the project because it looks finished." },

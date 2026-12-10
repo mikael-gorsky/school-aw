@@ -139,7 +139,7 @@
       "source": "6.3.4"
     },
     {
-      "question": "A standing context of 10,000 tokens goes into every call of a session. How does the book describe it?",
+      "question": "A standing context of 10,000 tokens goes into every call of a session. How does the course describe it?",
       "options": [
         [
           "a",
@@ -254,7 +254,7 @@
       "source": "10.6"
     },
     {
-      "question": "Building 3 analytics displays in parallel cost 3.1 times one display. What did the textbook conclude?",
+      "question": "Building 3 analytics displays in parallel cost 3.1 times one display. What did the course conclude?",
       "options": [
         [
           "a",

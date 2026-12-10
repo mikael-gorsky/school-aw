@@ -45,7 +45,7 @@
       "source": "5.2"
     },
     {
-      "question": "According to the book, what is the simplest valuable use of multi-agent coordination?",
+      "question": "According to the course, what is the simplest valuable use of multi-agent coordination?",
       "options": [
         ["a", "Separating the agent that produces a change from the one that checks it."],
         ["b", "Running the same prompt on several agents and keeping the fastest answer."],
@@ -89,7 +89,7 @@
       "source": "5.3"
     },
     {
-      "question": "Before which steps does the book place a confirmation gate?",
+      "question": "Before which steps does the course place a confirmation gate?",
       "options": [
         ["a", "Before every file the agent reads."],
         ["b", "Before the agent writes its plan."],
@@ -122,7 +122,7 @@
       "source": "5.5"
     },
     {
-      "question": "Besides judging an ADE, how does the book say the 7 questions can be used?",
+      "question": "Besides judging an ADE, how does the course say the 7 questions can be used?",
       "options": [
         ["a", "As a ranking that names the best ADE on the market."],
         ["b", "Set beside a task, as a specification for the ADE that the task requires."],

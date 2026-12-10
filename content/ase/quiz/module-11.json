@@ -19,25 +19,25 @@
   ],
   "after": [
     {
-      "question": "In the book's square of model and context, which combination gives confident work that does not fit the project?",
+      "question": "In the course's square of model and context, which combination gives confident work that does not fit the project?",
       "options": [["a", "A poorer model given good context."], ["b", "A better model given poor context."], ["c", "A better model given good context."], ["d", "A poorer model given no context at all."]],
       "correct": "b",
       "source": "7.1"
     },
     {
-      "question": "Where in a long context does a model pay the least attention, according to the book?",
+      "question": "Where in a long context does a model pay the least attention, according to the course?",
       "options": [["a", "At the very beginning."], ["b", "At the very end."], ["c", "In the middle."], ["d", "Evenly spread, with no weak spot."]],
       "correct": "c",
       "source": "7.2"
     },
     {
-      "question": "The book says every tool given to an agent costs twice. What are the 2 costs?",
+      "question": "The course says every tool given to an agent costs twice. What are the 2 costs?",
       "options": [["a", "Tokens on every call, and one more choice the agent must weigh."], ["b", "A license fee, and the time needed to install it."], ["c", "Slower answers, and a higher error rate in tests."], ["d", "Disk space, and memory used by the harness."]],
       "correct": "a",
       "source": "7.2"
     },
     {
-      "question": "When an agent produces wrong work, what does the book advise you to try first?",
+      "question": "When an agent produces wrong work, what does the course advise you to try first?",
       "options": [["a", "Add a new rule that forbids the mistake."], ["b", "Add an example of the correct output."], ["c", "Switch to a larger model and run the task again."], ["d", "Remove the material that hides the instruction that mattered."]],
       "correct": "d",
       "source": "7.2"
@@ -49,25 +49,25 @@
       "source": "7.3"
     },
     {
-      "question": "What did the study cited in the book find about context files that a model generated?",
+      "question": "What did the study cited in the course find about context files that a model generated?",
       "options": [["a", "They raised success more than files written by developers."], ["b", "They made no difference to success or cost."], ["c", "They lowered success slightly and raised the cost of inference."], ["d", "They cut cost by about a fifth with no loss of success."]],
       "correct": "c",
       "source": "7.3"
     },
     {
-      "question": "Which test does the book give for putting a rule in the context file rather than in a task's specification?",
+      "question": "Which test does the course give for putting a rule in the context file rather than in a task's specification?",
       "options": [["a", "It would otherwise have to be repeated in every specification."], ["b", "It was written by the engineer rather than the agent."], ["c", "It is shorter than 1 line of text."], ["d", "It concerns code style rather than behavior."]],
       "correct": "a",
       "source": "7.4"
     },
     {
-      "question": "Which entry is a real lesson for a lessons-learned file, by the book's standard?",
+      "question": "Which entry is a real lesson for a lessons-learned file, by the course's standard?",
       "options": [["a", "The output was in the wrong format again."], ["b", "The agent keeps making formatting mistakes."], ["c", "State the required output format at the head and the foot of the prompt."], ["d", "Formatting errors cost the team an hour today."]],
       "correct": "c",
       "source": "7.5"
     },
     {
-      "question": "When does the book say the context files should be reviewed and updated?",
+      "question": "When does the course say the context files should be reviewed and updated?",
       "options": [["a", "Only when the agent starts making visible mistakes."], ["b", "Once at the start of the project and once at the end."], ["c", "Whenever a new model version is released."], ["d", "At the commit point of every turn of the spiral."]],
       "correct": "d",
       "source": "7.6"

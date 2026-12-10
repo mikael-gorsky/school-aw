@@ -57,7 +57,7 @@ test('the found sections go after the cached part, and the whole book is never s
   const found = await findSections('testbook', [{ role: 'user', content: 'What is the briefing file?' }]);
   const blocks = systemBlocks('ase', 'Today is Tuesday.', found);
   const cached = blocks.findIndex(b => b.cache_control);
-  const sections = blocks.findIndex(b => /Sections of the textbook that match/.test(b.text));
+  const sections = blocks.findIndex(b => /Passages of the written core of the course that match/.test(b.text));
   assert.ok(sections > cached);
   assert.match(blocks[sections].text, /1\.2 Briefing/);
   assert.doesNotMatch(blocks[sections].text, /Verification means/);

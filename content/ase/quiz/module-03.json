@@ -34,7 +34,7 @@
   ],
   "after": [
     {
-      "question": "The book splits an agent into an LLM and a harness. What do the tools and the loop in the harness decide?",
+      "question": "The course splits an agent into an LLM and a harness. What do the tools and the loop in the harness decide?",
       "options": [
         ["a", "What the agent is able to do and how much harm a mistake can cause."],
         ["b", "How the agent plans and which failure modes it shows."],
@@ -67,7 +67,7 @@
       "source": "3.2"
     },
     {
-      "question": "Which agent does the book describe as having a small blast radius?",
+      "question": "Which agent does the course describe as having a small blast radius?",
       "options": [
         ["a", "One with direct access to a running production system."],
         ["b", "One that may run any command on the machine."],
@@ -89,7 +89,7 @@
       "source": "3.4"
     },
     {
-      "question": "Why does the book say that hallucination is not lying?",
+      "question": "Why does the course say that hallucination is not lying?",
       "options": [
         ["a", "The agent always marks its guesses as uncertain."],
         ["b", "The false statements come from bad files in the context."],
@@ -100,7 +100,7 @@
       "source": "3.5"
     },
     {
-      "question": "What remedy does the book give for sycophancy?",
+      "question": "What remedy does the course give for sycophancy?",
       "options": [
         ["a", "Check the agent's facts against a source of truth."],
         ["b", "Write a more detailed specification before the agent begins."],
@@ -111,7 +111,7 @@
       "source": "3.5"
     },
     {
-      "question": "According to the book, why can an agent miscount the letters in a long word?",
+      "question": "According to the course, why can an agent miscount the letters in a long word?",
       "options": [
         ["a", "Counting is too hard a task for any language model."],
         ["b", "The way it divides text into tokens does not match counting single letters."],

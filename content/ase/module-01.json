@@ -1,6 +1,5 @@
 {
   "n": 1,
-  "reading": "Chapter 1, What is agentic software engineering?: all sections, 1.1 to 1.10",
   "intro": "This module sets out agentic software engineering as a discipline, not a tool skill. You will learn its 3 duties, respect, equip and verify, and see why the gap between how fast an agent produces work and how fast you can check it makes the discipline necessary now. You will also learn to place any coding tool on the autonomy scale and to say what its level asks of you.",
   "ideas": [
     { "title": "Good software has 9 qualities", "text": "What makes software good is set by an industry standard, not by taste: functional suitability, reliability, security, maintainability, usability, efficiency, compatibility, portability and flexibility, and safety. Every practice in the course exists to secure one or more of these qualities." },
@@ -17,7 +16,7 @@
     {
       "id": "e1",
       "kind": "choice",
-      "question": "2 engineers give the same agent the task of adding password reset. One gets work that fits the system cleanly, the other spends days undoing wrong guesses. According to the book, what made the difference?",
+      "question": "2 engineers give the same agent the task of adding password reset. One gets work that fits the system cleanly, the other spends days undoing wrong guesses. According to the course, what made the difference?",
       "options": [
         ["a", "The first engineer wrote a cleverer and longer prompt."],
         ["b", "The first engineer used a tool with a higher autonomy level."],
@@ -25,7 +24,7 @@
         ["d", "The first engineer let the agent settle the open points by its own judgment."]
       ],
       "correct": "c",
-      "right": "Correct. The book says the second engineer composed no cleverer instructions; the difference was the structure around the agent's work.",
+      "right": "Correct. The course says the second engineer composed no cleverer instructions; the difference was the structure around the agent's work.",
       "wrong": "Not quite. Read idea 2 again."
     },
     {
@@ -45,7 +44,7 @@
     {
       "id": "e3",
       "kind": "choice",
-      "question": "An agent writes a change and the tests it wrote for it, and all tests pass. Why does the book say this establishes less than it appears to?",
+      "question": "An agent writes a change and the tests it wrote for it, and all tests pass. Why does the course say this establishes less than it appears to?",
       "options": [
         ["a", "The agent wrote the tests from the same understanding it built against, so a shared misreading would make code and tests agree and both be wrong."],
         ["b", "Tests written by an agent are never run correctly."],
@@ -59,7 +58,7 @@
     {
       "id": "e4",
       "kind": "choice",
-      "question": "Why does the book say that equipping and verifying are both needed, rather than one being enough?",
+      "question": "Why does the course say that equipping and verifying are both needed, rather than one being enough?",
       "options": [
         ["a", "Equipping is only for beginners, and verifying is only for experts."],
         ["b", "Equipping lowers the chance of errors before the agent acts, and verifying catches the errors that remain after it acts."],

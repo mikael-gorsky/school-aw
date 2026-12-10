@@ -161,7 +161,7 @@
       "key": "live",
       "title": "class engagement",
       "weight": "33%",
-      "text": "Reading the textbook, doing the exercises, substantial questions and answers in class, live demonstrations of your own workflow, and material you send the lecturer from following the field."
+      "text": "Studying the course material on the site, doing the exercises, substantial questions and answers in class, live demonstrations of your own workflow, and material you send the lecturer from following the field."
     },
     {
       "key": "tribunal",
@@ -223,7 +223,6 @@
     }
   ],
   "reading": {
-    "textbook": "The main text is the course textbook on agentic software engineering by Mikael Gorsky (2026), which you receive through the course site. Its 14 chapters and Appendix A, which sets out the Tribunal in detail, cover the course modules, and each chapter ends with exercises.",
     "list": [
       "Brooks, F. P. (2010). The Design of Design: Essays from a Computer Scientist. Addison-Wesley.",
       "Brooks, F. P. (1995). The Mythical Man-Month, anniversary edition. Addison-Wesley.",

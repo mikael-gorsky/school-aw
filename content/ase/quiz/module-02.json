@@ -34,7 +34,7 @@
   ],
   "after": [
     {
-      "question": "Agents take part in most tasks, yet few tasks can be fully delegated. How does the book explain this gap?",
+      "question": "Agents take part in most tasks, yet few tasks can be fully delegated. How does the course explain this gap?",
       "options": [
         ["a", "The tools are still too slow, and faster tools will close the gap."],
         ["b", "The agent can produce work but cannot decide whether it is correct and wanted."],
@@ -45,7 +45,7 @@
       "source": "2.2"
     },
     {
-      "question": "Which task does the book place in the holding group?",
+      "question": "Which task does the course place in the holding group?",
       "options": [
         ["a", "Knowing who in the organization must approve a change, and how to get it."],
         ["b", "Writing the configuration files that connect the parts of a program."],
@@ -67,7 +67,7 @@
       "source": "2.3"
     },
     {
-      "question": "When an agent can produce 10 designs in a minute, what does the book say becomes the scarce thing?",
+      "question": "When an agent can produce 10 designs in a minute, what does the course say becomes the scarce thing?",
       "options": [
         ["a", "The time needed to run all 10 designs."],
         ["b", "The computing power needed to produce more designs."],
@@ -78,7 +78,7 @@
       "source": "2.3"
     },
     {
-      "question": "Using the book's test, what follows if a skill could be taught completely from a book?",
+      "question": "Using the course's test, what follows if a skill could be taught completely from a book?",
       "options": [
         ["a", "A model can learn it from the world's books, so expect the agent to gain it."],
         ["b", "The skill is tacit, so it will stay valuable in the engineer's hands."],
@@ -89,7 +89,7 @@
       "source": "2.4"
     },
     {
-      "question": "When an engineer's skill erodes through disuse, which loss does the book call the dangerous one?",
+      "question": "When an engineer's skill erodes through disuse, which loss does the course call the dangerous one?",
       "options": [
         ["a", "Losing the speed of typing code by hand."],
         ["b", "Losing the memory of a language's exact syntax."],
@@ -111,7 +111,7 @@
       "source": "2.5"
     },
     {
-      "question": "Which 3 practices does the book say close the responsibility gap in daily work?",
+      "question": "Which 3 practices does the course say close the responsibility gap in daily work?",
       "options": [
         ["a", "A longer prompt, a stronger model and a second agent."],
         ["b", "A contract with the model maker, insurance and a legal review."],
@@ -133,7 +133,7 @@
       "source": "2.7"
     },
     {
-      "question": "When sorting a week of work, why does the book sort the list by hand before asking an agent?",
+      "question": "When sorting a week of work, why does the course sort the list by hand before asking an agent?",
       "options": [
         ["a", "Agents cannot sort tasks that last longer than 1 hour."],
         ["b", "Once the agent answers first, its answer is hard to disagree with."],

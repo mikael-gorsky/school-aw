@@ -1,6 +1,5 @@
 {
   "n": 15,
-  "reading": "Chapter 11, Designing multi-agent workflows: sections 11.1 to 11.10",
   "intro": "Module 14 gave you the parts of a multi-agent build. In this module you learn to compose them into a workflow you write down, review and trust before any agent runs. You will learn to place each rule at the right level of control, to match the arrangement to the task, to build the interfaces between agents in code, and to use the 3 patterns of cooperation.",
   "ideas": [
     { "title": "3 levels of control", "text": "Part of an arrangement can be left to the tool, part fixed in code, and part entrusted to an agent's instructions. Code runs the same way every time, and instructions are more flexible but less predictable, so the decisions that must be reliable are kept in code." },
