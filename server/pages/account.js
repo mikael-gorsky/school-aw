@@ -27,6 +27,8 @@ function readonly(id, label, value) {
 
 function groupFields(g) {
   if (!g) return '';
+  // The example account names no institution or group (decision of 10 December 2026).
+  if (!g.institution) return readonly('ap', 'programme', programme(g.programme).title);
   return `${readonly('ai', 'institution', g.institution)}<div class="cols" style="--b:200px;gap:16px">${readonly('ag', 'group', g.code)}${readonly('ap', 'programme', programme(g.programme).title)}</div>`;
 }
 
@@ -45,7 +47,7 @@ export function accountPage(ctx) {
   if (ctx.role === 'visitor') {
     const sample = { first_name: 'Noa', last_name: 'C.', email: 'noa.cohen@gmail.com', role: 'student', comment: 'I work full time, so I join most lessons on Zoom.' };
     return `<div class="wrap page" style="max-width:820px">${head('whoami', 'My account', 'This page shows your name, the program and group you belong to, and a comment for your teacher.')}
-     ${exFrame('the account of a student', form(sample, { institution: 'Holon Institute of Technology', code: '1', programme: 'ase' }, false))}
+     ${exFrame('the account of a student', form(sample, { programme: 'ase' }, false))}
      ${signStrip('Sign in to see your own account.', ['your first name and the first letter of your last name, which you can correct', 'the institution, group and program from your teacher’s list', 'a comment that only you and the teacher see'])}</div>`;
   }
   const u = get('SELECT * FROM users WHERE id = ?', ctx.user.id);

@@ -203,3 +203,7 @@ The Teaching Assistant, @tutor, the search words for the textbook and the themes
 ### 10 December 2026: the site writes the description of each uploaded file, and several files can be uploaded at once
 
 The teacher can choose several files in one upload. Each one waits under New files, unseen by students, named after the file, while the site writes its description of at most 200 characters: PowerPoint and Word files are read on the site (they are zip archives of XML), and a PDF goes to OpenRouter's free PDF reader; openai/gpt-6-luna writes the description. The teacher can change the name and the description, then publishes each file or all of them. A file the site cannot read (an image, an old .ppt or .doc, a PDF over 30 MB) asks the teacher to write the description. Reason: the owner asked that the site write descriptions instead of the teacher. Only the teacher's file goes to the AI, never anything about a student. Approved by the owner with its texts.
+
+### 10 December 2026: example screens name no institution and no group
+
+Before sign-in the site does not know which group a visitor belongs to, so the example screens of My program and My account show no institution and no group, only the program. Reason: a Plaksha visitor saw "Holon Institute of Technology · group 62121-31", and students must never learn that other groups exist. A test checks every page a visitor can open.

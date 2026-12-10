@@ -25,3 +25,12 @@ for (const [email, others] of [
     }
   });
 }
+
+// Before sign-in the site does not know the visitor, so the example screens
+// name no institution and no group (decision of 10 December 2026).
+test('a visitor sees no institution or group on any page', async () => {
+  for (const p of PAGES) {
+    const r = await req('GET', p);
+    for (const re of [/Holon/, /62121/, /\bHIT\b/, /Plaksha/, /MSAI/]) assert.doesNotMatch(r.text, re, `${p} shows ${re}`);
+  }
+});
