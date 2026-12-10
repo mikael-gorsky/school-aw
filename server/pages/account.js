@@ -28,8 +28,8 @@ function readonly(id, label, value) {
 function groupFields(g) {
   if (!g) return '';
   // The example account names no institution or group (decision of 10 December 2026).
-  if (!g.institution) return readonly('ap', 'programme', programme(g.programme).title);
-  return `${readonly('ai', 'institution', g.institution)}<div class="cols" style="--b:200px;gap:16px">${readonly('ag', 'group', g.code)}${readonly('ap', 'programme', programme(g.programme).title)}</div>`;
+  if (!g.institution) return readonly('ap', 'program', programme(g.programme).title);
+  return `${readonly('ai', 'institution', g.institution)}<div class="cols" style="--b:200px;gap:16px">${readonly('ag', 'group', g.code)}${readonly('ap', 'program', programme(g.programme).title)}</div>`;
 }
 
 function form(u, g, interactive) {
@@ -67,7 +67,7 @@ export function teacherStudentPage(ctx, id) {
   const row = (k, v) => `<div class="li"><div class="t"><span>${k}</span><b style="font-weight:600">${v}</b></div></div>`;
   return `<div class="wrap page" style="max-width:820px">${head('whois', esc(name), g ? esc(M.groupLabel(g)) : '')}
    <div class="card"><div class="row" style="gap:18px;flex-wrap:nowrap;margin-bottom:8px">${avatar(u)}<div style="min-width:0"><p style="margin:0;font-weight:800;font-size:20px">${esc(name)}</p><p class="mono small" style="margin:4px 0 0">${esc(u.email)}</p></div></div>
-   ${row('programme', g ? esc(programme(g.programme).title) : '–')}${row('registered', esc(fmtDay(u.registered_at)))}${row('last sign-in', esc(fmtDay(u.last_seen)))}
+   ${row('program', g ? esc(programme(g.programme).title) : '–')}${row('registered', esc(fmtDay(u.registered_at)))}${row('last sign-in', esc(fmtDay(u.last_seen)))}
    <p class="ch" style="margin-top:18px">comment</p><p class="fg2" style="margin:0;white-space:pre-wrap">${u.comment ? esc(u.comment) : '<span class="muted">No comment.</span>'}</p>
    <div class="row" style="margin-top:18px">${u.role === 'student' ? `<a class="btn sec" href="mailto:${esc(u.email)}">Write</a>` : ''}<a class="btn out" href="/teacher/progress${g ? `?group=${g.id}` : ''}">Back to class progress</a></div></div></div>`;
 }

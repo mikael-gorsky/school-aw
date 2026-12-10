@@ -162,7 +162,7 @@ export function signin(ctx) {
 export function register(ctx) {
   if (ctx.query.done && ctx.user && ctx.group) {
     return `<div class="wrap page"><div class="card hl" style="max-width:680px;margin:20px auto 0"><p class="eyebrow"><span class="p">$</span> register</p><h1 class="h2">You are registered</h1><p class="fg2" style="margin:0 0 16px">${agS('registrar')} found your address on the list your teacher keeps, and placed you in your group.</p>
-     <dl class="kv" style="margin:0 0 20px"><dt>address</dt><dd>${esc(ctx.user.email)}</dd><dt>institution</dt><dd>${esc(ctx.group.institution)}</dd><dt>group</dt><dd>${esc(ctx.group.code)}</dd><dt>programme</dt><dd>${esc(ctx.programme ? ctx.programme.title : ctx.group.programme)}</dd></dl>
+     <dl class="kv" style="margin:0 0 20px"><dt>address</dt><dd>${esc(ctx.user.email)}</dd><dt>institution</dt><dd>${esc(ctx.group.institution)}</dd><dt>group</dt><dd>${esc(ctx.group.code)}</dd><dt>program</dt><dd>${esc(ctx.programme ? ctx.programme.title : ctx.group.programme)}</dd></dl>
      <p class="small" style="margin:0 0 18px">From now on, sign in with the same address.</p><a class="btn pri" href="/program">Go to my program</a></div></div>`;
   }
   const err = errorFor(ctx) || (ctx.query.e ? `<p class="alert">${esc(ctx.query.e)}</p>` : '');
