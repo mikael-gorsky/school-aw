@@ -348,3 +348,6 @@ if (draftForm) {
   };
   setTimeout(poll, 3000);
 }
+
+// While a benchmark runs, the AI models page shows its progress every 10 seconds.
+if (document.querySelector('[data-bench-running]')) setTimeout(() => location.reload(), 10000);

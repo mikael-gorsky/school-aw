@@ -448,7 +448,7 @@ const PERMS = {
 };
 
 // The paid AI services: their spending, and the teacher's stop and allow controls.
-function aiCard() {
+export function aiCard() {
   const stopped = aiStopped();
   return `<div class="card section${stopped ? ' warnb' : ''}"><p class="ch"${stopped ? ' style="color:var(--warn)"' : ''}>Teaching Assistant and @tutor <span class="r">${stopped ? 'stopped' : 'running'}</span></p>
    <p class="fg2" style="margin:0 0 14px">Spent on AI models so far: <b>$${totalSpend().toFixed(2)}</b> in total, $${monthSpend().toFixed(2)} this month. ${stopped ? 'They stay stopped until you allow more.' : `They stop by themselves at $${spendLimit().toFixed(2)}.`} You are told each time another $10 is spent.</p>
@@ -473,7 +473,6 @@ export function tAgents(ctx) {
   }
   const log = all('SELECT * FROM agent_log ORDER BY id DESC LIMIT 30');
   return `<div class="wrap page">${head('ps agents', 'Agents', 'What each agent did today and what waits for your decision.', `<span class="chip">${activeAgents().length} running</span><span class="chip${aiStopped() ? ' warn' : ''}">AI ${aiStopped() ? 'stopped' : 'running'}: $${totalSpend().toFixed(2)} of $${spendLimit().toFixed(2)}</span>`)}
-   ${aiCard()}
    <div class="card hl"><p class="ch">waiting for you <span class="r">daily brief by @steward</span></p>${wait.map(w => `<div class="li"><span class="agent" style="flex:0 0 110px">@${w[0]}</span><span class="t" style="flex:999 1 240px">${esc(w[1])}</span><a class="btn out" href="${w[2]}">open</a></div>`).join('') || '<p class="fg2" style="margin:0">Nothing waits for your decision.</p>'}</div>
    <div class="cols section" style="--b:300px">${activeAgents().map(a => { const p = PERMS[a.id]; return `<article class="card" style="display:flex;flex-direction:column;gap:10px"><div class="row" style="justify-content:space-between"><span class="agent" style="font-size:15px">@${a.id}</span><span class="chip ok"><span class="dot"></span>running</span></div><p class="mono small" style="margin:0">${esc(a.role.toLowerCase())} · ${today[a.id] || 0} action${today[a.id] === 1 ? "" : "s"} today</p><dl class="kv" style="margin:0;font-size:14px"><dt>does alone</dt><dd>${p[0]}</dd><dt>asks you first</dt><dd>${p[1]}</dd></dl></article>`; }).join('')}</div>
    <div class="section card"><p class="ch">activity <span class="r">latest 30 actions</span></p><div class="log">${log.length ? logLines(log.map(l => [l.agent, `${fmtDate(l.at)} · ${l.text}`])) : '<p class="fg2" style="margin:0">No activity yet.</p>'}</div></div></div>`;
@@ -551,25 +550,3 @@ export function tFiles(ctx) {
    <div class="section"><div class="sechead"><h2 class="h2">Files of your groups</h2></div><div class="stack" style="gap:12px">${list || '<p class="fg2">No files yet.</p>'}</div></div></div>`;
 }
 
-// ---------- AI models ----------
-// The latest benchmark of models for the Teaching Assistant (decision of
-// 9 December 2026): the table of results and every answer, by question.
-const KIND_NAME = { concept: 'course concepts', schedule: 'schedule', rules: 'rules', refuse: 'must refuse or pass to you', hebrew: 'in Hebrew', plaksha: 'Plaksha student' };
-export function tModels(ctx) {
-  const b = latestBench();
-  if (!b) return `<div class="wrap page">${head('analyst --models', 'Models for the Teaching Assistant', `The Teaching Assistant uses ${esc(config.helperModel)}. No benchmark has been run yet.`)}</div>`;
-  const usd = v => (v == null ? '–' : v < 0.01 ? `$${v.toFixed(4)}` : `$${v.toFixed(3)}`);
-  const sorted = [...b.summary].sort((x, y) => (y.score || 0) - (x.score || 0));
-  const n = b.questions.length;
-  const table = `<div class="card" style="padding:6px 0"><div class="scroll"><table class="tbl" style="min-width:900px"><thead><tr><th>model</th><th>judge score</th><th>checks passed</th><th>rule failures</th><th>wrong language</th><th>invented facts</th><th>cost per answer</th><th>time per answer</th></tr></thead><tbody>${sorted.map(s => `<tr><td class="mono" style="font-size:13.5px">${esc(s.model)}${s.routedTo && s.routedTo.length ? `<span class="small" style="display:block;font-family:var(--sans)">chose ${esc(s.routedTo.join(', '))}</span>` : ''}</td><td class="m"><b>${s.score == null ? '–' : s.score.toFixed(2)}</b> of 5</td><td class="m">${s.checksPassed} of ${s.answered}</td><td class="m">${s.ruleFailures}</td><td class="m">${s.languageMisses}</td><td class="m">${s.invented}</td><td class="m">${usd(s.costPerAnswer)}</td><td class="m">${s.msMedian == null ? '–' : `${(s.msMedian / 1000).toFixed(1)} s`}</td></tr>`).join('')}</tbody></table></div></div>`;
-  const byQ = b.questions.map(q => {
-    const rows = sorted.map(s => {
-      const a = b.results.find(r => r.model === s.model).answers.find(x => x.id === q.id) || {};
-      return `<details style="margin:6px 0"><summary class="fg2" style="font-size:14.5px"><span class="mono">${esc(s.model)}</span> · ${a.error ? 'error' : `score ${a.judge && a.judge.score != null ? a.judge.score : '–'}${a.fails && a.fails.length ? ` · ${a.fails.length} check${a.fails.length > 1 ? 's' : ''} failed` : ''}`}</summary>${a.error ? `<p class="small">${esc(a.error)}</p>` : `<p class="small" style="margin:8px 0">${esc((a.judge && a.judge.note) || '')}</p><div class="fg2" style="white-space:pre-wrap;font-size:14px;border-left:2px solid var(--line2);padding-left:12px">${esc(a.text)}</div>`}</details>`;
-    }).join('');
-    return `<div class="card"><p class="ch">${esc(q.id)} · ${esc(KIND_NAME[q.kind] || q.kind)}</p><p style="margin:0 0 6px;font-weight:700">${esc(q.q)}</p><p class="small" style="margin:0 0 8px">A good answer: ${esc(q.expect)}</p>${rows}</div>`;
-  }).join('');
-  return `<div class="wrap page">${head('analyst --models', 'Models for the Teaching Assistant', `The Teaching Assistant uses ${esc(config.helperModel)}. ${b.summary.length} models answered the same ${n} questions on ${esc(fmtDate(b.last))}, graded by ${esc(b.judge)}, which did not know which model wrote each answer. The benchmark cost $${b.spent.toFixed(2)}.`)}
-   <div class="section">${table}<p class="note">Judge score: the average grade from 1 to 5. Checks passed: answers that contain every required item and nothing forbidden. Rule failures: answers that gave a grade, wrote project code, spoke about another student or promised an exception. Time per answer: the middle value.</p></div>
-   <div class="section"><h2 class="h2">Every answer, by question</h2><div class="stack" style="gap:12px">${byQ}</div></div></div>`;
-}

@@ -207,3 +207,7 @@ The teacher can choose several files in one upload. Each one waits under New fil
 ### 10 December 2026: example screens name no institution and no group
 
 Before sign-in the site does not know which group a visitor belongs to, so the example screens of My program and My account show no institution and no group, only the program. Reason: a Plaksha visitor saw "Holon Institute of Technology · group 62121-31", and students must never learn that other groups exist. A test checks every page a visitor can open.
+
+### 10 December 2026: the AI models page runs the AI: a model per use, its work, and the benchmark
+
+The AI models page now sets the model of each of the 5 AI uses (Teaching Assistant, @tutor, search words for the textbook, themes of comments, descriptions of files), one model per use, chosen only among models the benchmark has tested (owner's choice: no untested model). A model not yet tested is first added to a benchmark, which the teacher starts from the page with the models and a budget (default $1, at most $5); it runs in its own process and stops at its budget. Each AI call is now recorded (use, model, cost, time, success, and the student who asked), and the page shows the last 30 days per use, with the number of students who used each AI (owner's choice). The spending card with its limit moved here from the Agents page. Sub-pages: Benchmark history (each run and its answers) and How the benchmark works. Reason: the owner wanted the page to be where the model is changed and tested, not only a report. Texts approved by the owner.

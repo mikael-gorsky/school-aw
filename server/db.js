@@ -169,6 +169,19 @@ CREATE TABLE IF NOT EXISTS downloads(
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   at TEXT NOT NULL
 );
+-- Every call to an AI model (decision of 10 December 2026): the use, the
+-- model, its cost and time, and the student who asked, if one did.
+CREATE TABLE IF NOT EXISTS ai_calls(
+  id INTEGER PRIMARY KEY,
+  use TEXT NOT NULL,
+  model TEXT NOT NULL,
+  cost REAL NOT NULL DEFAULT 0,
+  ms INTEGER,
+  ok INTEGER NOT NULL,
+  user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ai_calls_use_at ON ai_calls(use, at);
 CREATE TABLE IF NOT EXISTS practice(
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   module INTEGER NOT NULL,

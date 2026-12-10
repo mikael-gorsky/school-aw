@@ -11,6 +11,9 @@ import * as Q from './quiz.js';
 import * as P from './pages/public.js';
 import * as S from './pages/student.js';
 import * as T from './pages/teacher.js';
+import * as MP from './pages/models.js';
+import { setModel } from './aiuse.js';
+import { startBench } from './bench.js';
 import * as A from './pages/account.js';
 import * as O from './onboarding.js';
 import { resetDemo } from './demo.js';
@@ -299,7 +302,7 @@ on('POST', '/api/tutor', { roles: STU }, async ctx => {
   const left = 19 - used;
   try {
     // Only the question text goes to the AI service: no name and no address.
-    const a = await askTutor(q, ctx.group.programme);
+    const a = await askTutor(q, ctx.group.programme, ctx.user.id);
     if (a.passed) {
       run('INSERT INTO tutor_passed(programme, question, at) VALUES(?, ?, ?)', ctx.group.programme, q, now());
       log('tutor', 'passed a question outside the rules to the teacher');
@@ -328,7 +331,7 @@ on('POST', '/api/helper', { roles: STU }, async ctx => {
     // Only the conversation text goes to the AI service: no name and no address.
     // With it go today's date and the schedule of the student's group, by group
     // code only (decision of 1 November 2026).
-    const a = await askHelper(ctx.group.programme, turns, scheduleContext(ctx.group));
+    const a = await askHelper(ctx.group.programme, turns, scheduleContext(ctx.group), ctx.user.id);
     return { json: { text: a.text, left: HELPER_DAILY - used - 1 } };
   } catch (e) {
     console.error(`Helper failed: ${e.message}`);
@@ -568,7 +571,24 @@ on('POST', '/teacher/ai/seen', { roles: TEACHER }, () => { dismissAlerts(); retu
 const groupList = v => [...new Set([].concat(v || []).join(',').split(',').map(Number).filter(n => n > 0 && M.groupById(n)))];
 on('GET', '/teacher/files', { roles: TEACHER, title: 'Files' }, ctx => T.tFiles(ctx));
 // The benchmark of AI models for the Teaching Assistant (decision of 9 December 2026).
-on('GET', '/teacher/models', { roles: TEACHER, title: 'AI models' }, ctx => T.tModels(ctx));
+on('GET', '/teacher/models', { roles: TEACHER, title: 'AI models' }, () => MP.tModels());
+on('GET', '/teacher/models/history', { roles: TEACHER, title: 'Benchmark history' }, () => MP.tModelsHistory());
+on('GET', '/teacher/models/history/([0-9TZ-]+)', { roles: TEACHER, title: 'Benchmark' }, (ctx, id) => MP.tModelsRun(id));
+on('GET', '/teacher/models/how', { roles: TEACHER, title: 'How the benchmark works' }, () => MP.tModelsHow());
+// The model of each use, chosen only among models the benchmark has tested
+// (decision of 10 December 2026).
+on('POST', '/teacher/models/use', { roles: TEACHER }, ctx => {
+  const model = str(ctx.form.model, 120);
+  if (!MP.testedModels().some(s => s.model === model)) return { redirect: '/teacher/models', flash: 'Only a model the benchmark has tested can be chosen.' };
+  setModel(str(ctx.form.use, 20), model);
+  return { redirect: '/teacher/models' };
+});
+on('POST', '/teacher/models/bench', { roles: TEACHER }, ctx => {
+  const models = [].concat(ctx.form.models || []).map(String);
+  const other = str(ctx.form.other, 120);
+  const r = startBench(other ? [...models, other] : models, str(ctx.form.budget, 10));
+  return { redirect: '/teacher/models', ...(r.error ? { flash: r.error } : {}) };
+});
 on('POST', '/teacher/files/upload', { roles: TEACHER, raw: true }, async ctx => {
   const q = ctx.query;
   const r = await F.saveUpload(ctx.req, { name: q.name, description: q.description, groups: groupList(q.groups), type: ctx.req.headers['content-type'], filename: q.filename });

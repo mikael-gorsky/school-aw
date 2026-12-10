@@ -99,6 +99,8 @@ function summarize() {
 function save(done) {
   const report = {
     started, finished: done ? new Date().toISOString() : null, budget: BUDGET, spent, stoppedAtBudget: spent >= BUDGET,
+    // The site shows a run with no finish time as running while this process lives.
+    pid: process.pid, models,
     judge: M.judge, questions: Q, summary: summarize(), results,
     judgeCost: results.flatMap(r => r.answers).reduce((s, a) => s + ((a.judge && a.judge.cost) || 0), 0),
   };
@@ -121,6 +123,7 @@ async function runModel(model) {
   }
 }
 
+save(false);
 await Promise.all(models.map(runModel));
 save(true);
 console.log(`\nWritten ${file}, spent $${spent.toFixed(3)}`);

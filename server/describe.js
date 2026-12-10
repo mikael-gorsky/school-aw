@@ -8,8 +8,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { config } from './config.js';
-import { chat } from './openrouter.js';
-import { recordCost, aiStopped } from './spend.js';
+import { aiStopped } from './spend.js';
+import { callAi } from './aiuse.js';
 
 export const DESC_MAX = 200;
 const TEXT_MAX = 12000; // enough to say what a file covers, and cheap
@@ -82,11 +82,10 @@ export async function describe(file, name) {
     if (fs.statSync(file).size > PDF_MAX) return null;
     content = [{ type: 'text', text: `File name: ${name}` }, { type: 'file', file: { filename: `${path.basename(name)}.pdf`, file_data: `data:application/pdf;base64,${fs.readFileSync(file).toString('base64')}` } }];
   } else return null;
-  const r = await chat({
-    key: config.openrouterKey, model: config.filesModel, system: PROMPT, maxTokens: 400, timeout: 120e3,
+  const r = await callAi('files', {
+    system: PROMPT, maxTokens: 400, timeout: 120e3,
     messages: [{ role: 'user', content }],
     ...(ext === '.pdf' ? { plugins: [{ id: 'file-parser', pdf: { engine: 'pdf-text' } }] } : {}),
   });
-  recordCost(r.cost);
   return fit(r.text) || null;
 }

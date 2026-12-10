@@ -9,8 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { config } from './config.js';
 import { programme, rulesText, moduleContent } from './content.js';
-import { recordCost } from './spend.js';
-import { chat } from './openrouter.js';
+import { callAi } from './aiuse.js';
 import { indexBook } from './book.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'content');
@@ -87,28 +86,27 @@ export function systemBlocks(id, now = '', sections = []) {
 // The book is in English. A question in Hebrew, Russian or another language
 // is first turned into English search words by a small model, so that the
 // search can match it. Only the question goes there, never a name.
-async function searchWords(question) {
+async function searchWords(question, userId) {
   const latin = (question.match(/[a-z]/gi) || []).length;
   const letters = (question.match(/\p{L}/gu) || []).length;
   if (!letters || latin / letters > 0.7) return question;
   try {
-    const r = await chat({
-      key: config.openrouterKey, model: config.searchModel, maxTokens: 300, timeout: 30e3,
+    const r = await callAi('search', {
+      maxTokens: 300, timeout: 30e3,
       system: 'You turn a student question about a software engineering course into English search words for its English textbook. Reply with the words only, at most 25, separated by spaces.',
       messages: [{ role: 'user', content: question }],
-    });
-    recordCost(r.cost);
+    }, userId);
     return r.text ? `${r.text} ${question}` : question;
   } catch { return question; }
 }
 
 // The last 2 questions of the student, so that a follow-up such as "and how
 // do I check it?" still finds the sections of the topic before it.
-export async function findSections(id, turns) {
+export async function findSections(id, turns, userId = null) {
   const b = book(id);
   if (!b) return [];
   const asked = turns.filter(t => t.role === 'user').slice(-2).map(t => t.content).join('\n');
-  return b.find(await searchWords(asked));
+  return b.find(await searchWords(asked, userId));
 }
 
 // The conversation comes from the browser. Only roles and text are kept, the
@@ -127,10 +125,9 @@ export function cleanTurns(turns) {
   return out.length && out[out.length - 1].role === 'user' ? out : [];
 }
 
-export async function askHelper(id, turns, now = '', model = config.helperModel) {
-  const sections = await findSections(id, turns);
-  const r = await chat({ key: config.openrouterKey, model, system: systemBlocks(id, now, sections), messages: turns, maxTokens: 4000, effort: 'medium', timeout: 120e3 });
-  recordCost(r.cost);
+export async function askHelper(id, turns, now = '', userId = null) {
+  const sections = await findSections(id, turns, userId);
+  const r = await callAi('helper', { system: systemBlocks(id, now, sections), messages: turns, maxTokens: 4000, effort: 'medium', timeout: 120e3 }, userId);
   if (r.finish === 'content_filter') return { text: 'I cannot help with that question. Please ask your teacher through the Contact us page.' };
   return { text: r.text || 'I could not answer just now. Please try again.', usage: r.usage };
 }
