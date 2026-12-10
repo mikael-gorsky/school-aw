@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { config } from './config.js';
+import { setting as settingOf, setSetting as setSettingOf } from './db.js';
 
 const avg = xs => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : null);
 const dir = () => path.join(config.dataDir, 'bench');
@@ -101,4 +102,33 @@ export function startBench(models, budget) {
   });
   child.unref();
   return { ok: true };
+}
+
+// ---------- after a run: the recommendation and the teacher's decision ----------
+// A model changes only after a benchmark, by the teacher's decision on its
+// result (owner, 10 December 2026). The rule of the recommendation: the
+// cheapest model that scored at least 4.5 of 5 with at most 1 invented fact,
+// among the models that answered every question of the run.
+export const RULE = { minScore: 4.5, maxInvented: 1 };
+export const completeModels = run => run.summary.filter(s => s.answered === run.questions.length && s.answered > 0);
+export function recommend(run) {
+  return completeModels(run)
+    .filter(s => s.score != null && s.score >= RULE.minScore && s.invented <= RULE.maxInvented)
+    .sort((a, b) => a.costPerAnswer - b.costPerAnswer)[0] || null;
+}
+
+// Runs before 10 December 2026 were decided in chat: the owner chose
+// openai/gpt-6-luna for every use.
+const DECIDED_BEFORE = '2026-12-10';
+export function decisionOf(id) {
+  try { return JSON.parse(settingOf(`bench_decision:${id}`, '')); } catch { return null; }
+}
+// The newest finished run, if the teacher has not decided on it yet.
+export function runAwaitingDecision() {
+  const r = benchRuns().find(x => !x.running);
+  if (!r || r.id < DECIDED_BEFORE || decisionOf(r.id)) return null;
+  return benchRun(r.id);
+}
+export function recordDecision(id, decision) {
+  setSettingOf(`bench_decision:${id}`, JSON.stringify({ ...decision, at: new Date().toISOString() }));
 }

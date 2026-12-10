@@ -12,8 +12,8 @@ import * as P from './pages/public.js';
 import * as S from './pages/student.js';
 import * as T from './pages/teacher.js';
 import * as MP from './pages/models.js';
-import { setModel } from './aiuse.js';
-import { startBench } from './bench.js';
+import { setModel, modelFor, USES } from './aiuse.js';
+import { startBench, runAwaitingDecision, completeModels, recordDecision } from './bench.js';
 import * as A from './pages/account.js';
 import * as O from './onboarding.js';
 import { resetDemo } from './demo.js';
@@ -574,13 +574,22 @@ on('GET', '/teacher/files', { roles: TEACHER, title: 'Files' }, ctx => T.tFiles(
 on('GET', '/teacher/models', { roles: TEACHER, title: 'AI models' }, () => MP.tModels());
 on('GET', '/teacher/models/history', { roles: TEACHER, title: 'Benchmark history' }, () => MP.tModelsHistory());
 on('GET', '/teacher/models/history/([0-9TZ-]+)', { roles: TEACHER, title: 'Benchmark' }, (ctx, id) => MP.tModelsRun(id));
-on('GET', '/teacher/models/how', { roles: TEACHER, title: 'How the benchmark works' }, () => MP.tModelsHow());
-// The model of each use, chosen only among models the benchmark has tested
-// (decision of 10 December 2026).
-on('POST', '/teacher/models/use', { roles: TEACHER }, ctx => {
-  const model = str(ctx.form.model, 120);
-  if (!MP.testedModels().some(s => s.model === model)) return { redirect: '/teacher/models', flash: 'Only a model the benchmark has tested can be chosen.' };
-  setModel(str(ctx.form.use, 20), model);
+on('GET', '/teacher/models/how', { roles: TEACHER, title: 'How the theagentic.work universal benchmark works' }, () => MP.tModelsHow());
+// A model changes only after a benchmark: the teacher decides on the run
+// awaiting a decision, choosing for each use among the models that answered
+// every question of it, or keeping the model in use (decisions of 10 December 2026).
+on('POST', '/teacher/models/decide', { roles: TEACHER }, ctx => {
+  const run = runAwaitingDecision();
+  if (!run || run.id !== str(ctx.form.run, 40)) return { redirect: '/teacher/models' };
+  const changes = [];
+  if (one(ctx.form.action) === 'apply') {
+    const allowed = completeModels(run).map(s => s.model);
+    for (const u of USES) {
+      const to = str(ctx.form[`model_${u.key}`], 120), from = modelFor(u.key);
+      if (to !== from && allowed.includes(to)) { setModel(u.key, to); changes.push({ use: u.key, from, to }); }
+    }
+  }
+  recordDecision(run.id, { action: changes.length ? 'apply' : 'keep', changes });
   return { redirect: '/teacher/models' };
 });
 on('POST', '/teacher/models/bench', { roles: TEACHER }, ctx => {

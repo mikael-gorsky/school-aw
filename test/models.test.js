@@ -33,16 +33,59 @@ test('only the teacher opens the AI models pages', async () => {
     assert.notEqual((await req('GET', p, { jar: s.jar })).status, 200, p);
   }
   const page = (await req('GET', '/teacher/models', { jar: teacher.jar })).text;
-  for (const t of ['models in use', 'Teaching Assistant', 'Descriptions of files', 'AI work in the last 30 days', 'Start the benchmark', 'acme/tested-1 · 5.00 of 5']) assert.ok(page.includes(t), t);
+  for (const t of ['models in use', 'Teaching Assistant', 'Descriptions of files', 'AI work in the last 30 days', 'Start the benchmark', 'run the theagentic.work universal benchmark']) assert.ok(page.includes(t), t);
   assert.match((await req('GET', '/teacher/models/how', { jar: teacher.jar })).text, /30 questions of the kinds students ask/);
 });
 
-test('a use can move only to a model the benchmark has tested', async () => {
-  await req('POST', '/teacher/models/use', { jar: teacher.jar, form: { use: 'helper', model: 'acme/untested' } });
+// A run after 10 December: 2 models answered every question, 1 did not.
+const answer = (score, invented, cost) => ({ id: 'c1', text: 'An answer.', ms: 1000, cost, fails: [], judge: { score, invented, language_ok: true, note: '' } });
+function writeRun(id, results) {
+  fs.writeFileSync(path.join(benchDir, `${id}.json`), JSON.stringify({
+    started: id.replace(/T(\d\d)-(\d\d)-(\d\d)-(\d+)Z/, 'T$1:$2:$3.$4Z'), finished: '2026-12-11T10:05:00.000Z', budget: 1, spent: 0.05, judge: 'openai/gpt-6.1-terra',
+    models: results.map(r => r.model),
+    questions: [{ id: 'c1', kind: 'concept', q: 'What is a context file?', expect: 'The file the agent reads first.' }],
+    results,
+  }));
+}
+
+test('there is no model picker: a model changes only by a decision after a benchmark', async () => {
+  // The run of 9 December was decided in chat, so nothing waits.
+  let page = (await req('GET', '/teacher/models', { jar: teacher.jar })).text;
+  assert.doesNotMatch(page, /after the benchmark of/);
+  assert.doesNotMatch(page, /<select/);
+  assert.match(page, /A model changes only after a benchmark\. Run one below\./);
+  assert.notEqual((await req('POST', '/teacher/models/use', { jar: teacher.jar, form: { use: 'helper', model: 'acme/tested-1' } })).status, 303);
   assert.equal(modelFor('helper'), 'openai/gpt-6-luna');
-  await req('POST', '/teacher/models/use', { jar: teacher.jar, form: { use: 'helper', model: 'acme/tested-1' } });
-  assert.equal(modelFor('helper'), 'acme/tested-1');
-  assert.equal(modelFor('tutor'), 'openai/gpt-6-luna');
+
+  writeRun('2026-12-11T10-00-00-000Z', [
+    { model: 'acme/best', answers: [answer(5, false, 0.02)] },
+    { model: 'acme/cheap', answers: [answer(4.5, false, 0.001)] },
+    { model: 'acme/cheaper-but-weak', answers: [answer(4, false, 0.0001)] },
+    { model: 'acme/broken', answers: [{ id: 'c1', error: 'OpenRouter answered 404' }] },
+  ]);
+  page = (await req('GET', '/teacher/models', { jar: teacher.jar })).text;
+  assert.match(page, /after the benchmark of/);
+  assert.match(page, /Recommended: <b class="mono">acme\/cheap<\/b>, the cheapest model that scored at least 4\.5 of 5 with at most 1 invented fact\./);
+  assert.match(page, /<option value="acme\/cheap" selected>/);
+  assert.doesNotMatch(page, /<option value="acme\/broken"/);
+  // A model outside the run is refused; the rest is applied.
+  await req('POST', '/teacher/models/decide', { jar: teacher.jar, form: { run: '2026-12-11T10-00-00-000Z', action: 'apply', model_helper: 'acme/cheap', model_tutor: 'acme/best', model_search: 'acme/elsewhere', model_themes: 'openai/gpt-6-luna', model_files: 'acme/cheap' } });
+  assert.equal(modelFor('helper'), 'acme/cheap');
+  assert.equal(modelFor('tutor'), 'acme/best');
+  assert.equal(modelFor('search'), 'openai/gpt-6-luna');
+  assert.equal(modelFor('themes'), 'openai/gpt-6-luna');
+  assert.doesNotMatch((await req('GET', '/teacher/models', { jar: teacher.jar })).text, /after the benchmark of/);
+  const run = (await req('GET', '/teacher/models/history/2026-12-11T10-00-00-000Z', { jar: teacher.jar })).text;
+  assert.match(run, /You changed Teaching Assistant: openai\/gpt-6-luna → acme\/cheap; @tutor: openai\/gpt-6-luna → acme\/best; Descriptions of files: openai\/gpt-6-luna → acme\/cheap\./);
+
+  // The next run: no model meets the rule, and the teacher keeps the models.
+  writeRun('2026-12-12T10-00-00-000Z', [{ model: 'acme/weak', answers: [answer(3, false, 0.001)] }]);
+  page = (await req('GET', '/teacher/models', { jar: teacher.jar })).text;
+  assert.match(page, /No model in this benchmark meets the rule, so none is recommended\./);
+  assert.match(page, /<option value="acme\/cheap" selected>acme\/cheap \(in use now\)<\/option>/);
+  await req('POST', '/teacher/models/decide', { jar: teacher.jar, form: { run: '2026-12-12T10-00-00-000Z', action: 'keep', model_helper: 'acme/weak' } });
+  assert.equal(modelFor('helper'), 'acme/cheap');
+  assert.match((await req('GET', '/teacher/models/history/2026-12-12T10-00-00-000Z', { jar: teacher.jar })).text, /You kept the models in use\./);
 });
 
 test('each AI call is recorded with its use, model, cost and student, and counted on the page', async () => {
@@ -56,7 +99,7 @@ test('each AI call is recorded with its use, model, cost and student, and counte
     assert.equal((await req('POST', '/api/helper', { jar: s.jar, json: { turns: [{ role: 'user', text: 'What is module 1 about?' }] } })).status, 200);
   } finally { globalThis.fetch = original; }
   const c = db.get("SELECT * FROM ai_calls WHERE use = 'helper' ORDER BY id DESC LIMIT 1");
-  assert.equal(c.model, 'acme/tested-1');
+  assert.equal(c.model, 'acme/cheap');
   assert.equal(c.cost, 0.002);
   assert.equal(c.ok, 1);
   assert.equal(c.user_id, db.get("SELECT id FROM users WHERE email = 'ai.count@gmail.com'").id);
