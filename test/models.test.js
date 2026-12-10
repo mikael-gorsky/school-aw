@@ -34,7 +34,7 @@ test('only the teacher opens the AI models pages', async () => {
   }
   const page = (await req('GET', '/teacher/models', { jar: teacher.jar })).text;
   for (const t of ['models in use', 'Teaching Assistant', 'Descriptions of files', 'AI work in the last 30 days', 'Start the benchmark', 'run the theagentic.work universal benchmark']) assert.ok(page.includes(t), t);
-  assert.match((await req('GET', '/teacher/models/how', { jar: teacher.jar })).text, /30 questions of the kinds students ask/);
+  assert.match((await req('GET', '/teacher/models/how', { jar: teacher.jar })).text, /15 questions of the kinds students ask/);
 });
 
 // A run after 10 December: 2 models answered every question, 1 did not.

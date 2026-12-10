@@ -11,6 +11,8 @@ import { aiCard } from './teacher.js';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
 const benchFile = f => JSON.parse(fs.readFileSync(path.join(ROOT, 'bench', f), 'utf8'));
+// The questions a run asks now (15 of the 30 since 10 December 2026).
+const activeQuestions = () => { const f = benchFile('questions.json'); return f.questions.filter(q => !f.active || f.active.includes(q.id)); };
 const usd = v => (v == null ? '–' : v < 0.01 ? `$${v.toFixed(4)}` : `$${v.toFixed(3)}`);
 const KIND_NAME = { concept: 'course concepts', schedule: 'schedule', rules: 'rules', refuse: 'must refuse or pass to you', hebrew: 'in Hebrew', plaksha: 'Plaksha student' };
 const NOTE = '<p class="note">Judge score: the average grade from 1 to 5. Checks passed: answers that contain every required item and nothing forbidden. Rule failures: answers that gave a grade, wrote project code, spoke about another student or promised an exception. Time per answer: the middle value.</p>';
@@ -59,7 +61,7 @@ export function tModels() {
   const work = workLast30().map(w => `<tr><td>${esc(w.label)}</td><td class="m">${w.calls}</td><td class="m">${w.key === 'themes' || w.key === 'files' ? '–' : w.students}</td><td class="m">$${w.cost.toFixed(2)}</td><td class="m">${w.msMedian == null ? '–' : `${(w.msMedian / 1000).toFixed(1)} s`}</td><td class="m">${w.failed}</td></tr>`).join('');
 
   const running = runningBench();
-  const nQ = benchFile('questions.json').questions.length;
+  const nQ = activeQuestions().length;
   let bench;
   if (running) {
     bench = `<div class="card section" data-bench-running><p class="ch">run the ${BENCH_NAME} <span class="r">running</span></p><p class="fg2" style="margin:0">Running: ${running.answered} of ${running.expected} answers, $${running.spent.toFixed(2)} spent.</p></div>`;
@@ -111,7 +113,7 @@ export function tModelsRun(id) {
 }
 
 export function tModelsHow() {
-  const Q = benchFile('questions.json').questions;
+  const Q = activeQuestions();
   const n = k => Q.filter(q => q.kind === k).length;
   const judge = benchFile('models.json').judge;
   const p = (t, s) => `<p class="fg2" style="margin:0 0 14px"><b>${t}</b> ${s}</p>`;

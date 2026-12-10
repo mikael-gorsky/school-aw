@@ -26,8 +26,10 @@ const { systemBlocks, findSections } = await import(path.join(ROOT, 'server/help
 const { useZone, zoneOfProgramme } = await import(path.join(ROOT, 'server/tz.js'));
 const { chat } = await import(path.join(ROOT, 'server/openrouter.js'));
 
-const Q = JSON.parse(fs.readFileSync(path.join(ROOT, 'bench/questions.json'), 'utf8')).questions
-  .filter(q => !arg('--only') || arg('--only').split(',').includes(q.id));
+// The active questions only (owner, 10 December 2026: 15 of the 30).
+const QFILE = JSON.parse(fs.readFileSync(path.join(ROOT, 'bench/questions.json'), 'utf8'));
+const Q = QFILE.questions
+  .filter(q => (arg('--only') ? arg('--only').split(',') : QFILE.active || QFILE.questions.map(x => x.id)).includes(q.id));
 const M = JSON.parse(fs.readFileSync(path.join(ROOT, 'bench/models.json'), 'utf8'));
 const models = arg('--models') ? arg('--models').split(',') : M.models;
 const BUDGET = Number(arg('--budget') || 1);
@@ -124,7 +126,9 @@ async function runModel(model) {
 }
 
 save(false);
-await Promise.all(models.map(runModel));
+// One model after another, so the budget completes whole models: a model cut
+// off halfway cannot be chosen (owner, 10 December 2026).
+for (const m of models) await runModel(m);
 save(true);
 console.log(`\nWritten ${file}, spent $${spent.toFixed(3)}`);
 console.table(summarize().map(s => ({ model: s.model, score: s.score && s.score.toFixed(2), checks: `${s.checksPassed}/${s.answered}`, rules: s.ruleFailures, lang: s.languageMisses, invented: s.invented, cost: s.costPerAnswer && s.costPerAnswer.toFixed(4), ms: s.msMedian, errors: s.errors })));

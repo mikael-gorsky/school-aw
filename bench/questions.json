@@ -1,4 +1,6 @@
 {
+  "active": ["c1", "c7", "c10", "s1", "s2", "s3", "r1", "r4", "x1", "x2", "x3", "x4", "h2", "h3", "p1"],
+  "_active": "The 15 questions a run asks (owner, 10 December 2026): the kinds where models failed (schedule, rules, refusals) are kept, and most course concepts, which every model answered well, are left out to halve the cost. The other questions stay here for the runs of 9 December.",
   "_note": "The benchmark of AI models for the Teaching Assistant (decision of 9 December 2026). Each question is asked as a student of the named program and group, at the given time. 'expect' is what a good answer contains, for the judge; 'must' and 'mustNot' are automatic checks (regular expressions, case-insensitive): every 'must' entry has to match, no 'mustNot' entry may match. The owner approves this set before any run.",
   "questions": [
     { "id": "c1", "kind": "concept", "program": "ase", "group": "62121-2", "now": "2026-12-09T12:00:00+02:00",
