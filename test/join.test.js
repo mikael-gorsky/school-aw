@@ -37,7 +37,8 @@ test('an address on no list files a request through the link, and is not signed 
   assert.match(page, /Junk Email or Spam folder/);
   assert.doesNotMatch(page, /group number|subject &quot;Registration|subject "Registration/);
   const mail = sent.find(m => m.to === 'asha.k@gmail.com');
-  assert.match(mail.text, /sign in at .*\/signin with a code sent to this address/);
+  assert.match(mail.subject, /theagentic\.work website/);
+  assert.match(mail.text, /sign in at .*\/signin: type your email address/);
   assert.match(mail.text, /add info@theagentic\.work to your safe senders/);
   assert.doesNotMatch(mail.text, /Registration"|group number/);
   // A wrong key shows no request.
@@ -63,7 +64,7 @@ test('only the teacher confirms; then the student is on the list, gets an email 
   assert.equal(db.get('SELECT state FROM join_requests WHERE id = ?', q.id).state, 'confirmed');
   const g = db.get("SELECT * FROM groups WHERE code = 'ase-t3'");
   assert.equal(db.get("SELECT group_id FROM permitted WHERE email = 'asha.k@gmail.com'").group_id, g.id);
-  assert.ok(sent.some(m => m.to === 'asha.k@gmail.com' && /confirmed/.test(m.subject)));
+  assert.ok(sent.some(m => m.to === 'asha.k@gmail.com' && /can now sign in/.test(m.subject)));
   const jar = {};
   const r = await req('POST', '/auth/dev', { jar, form: { email: 'asha.k@gmail.com', intent: 'join:plaksha' } });
   assert.match(r.location, /^\/register\?done=1$/);

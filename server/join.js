@@ -10,7 +10,7 @@ import { all, get, run, now, log, lastInitial } from './db.js';
 import { config } from './config.js';
 import { programme } from './content.js';
 import { sendMail } from './mail.js';
-import { SPAM_TEXT } from './codes.js';
+import { SPAM_TEXT, SIGNATURE } from './codes.js';
 
 export const CODE_RE = /^[a-z0-9][a-z0-9-]{2,31}$/;
 export const linkOf = code => get('SELECT j.code, g.* FROM join_links j JOIN groups g ON g.id = j.group_id WHERE j.code = ? AND g.is_demo = 0', code);
@@ -35,6 +35,18 @@ export function waitingText(g, email) {
   ];
 }
 
+// The emails to students are conversational and name the theagentic.work
+// website (owner's rule of 13 December 2026).
+const hello = r => `Hello${r.first_name ? ` ${r.first_name}` : ''},`;
+function waitingEmail(g, r) {
+  return [hello(r), '',
+    `Thank you for registering on the theagentic.work website for ${programTitle(g)} at ${g.institution}, with the address ${r.email}.`, '',
+    'Your registration now waits for your teacher, Mikael Gorsky, to confirm it. He checks new registrations regularly, so this usually does not take long. As soon as he has confirmed it, you get another email from us.', '',
+    `After that, you sign in at ${config.baseUrl}/signin: type your email address, and the website sends you a code, just like the one you used today.`, '',
+    'A tip, so that you do not miss that email: if this email reached your Junk Email or Spam folder, please mark it "Not junk" in Outlook, or "Report not spam" in Gmail. You can also add info@theagentic.work to your safe senders: in Outlook, go to Settings, then Mail, then Junk email, and add it under Safe senders and domains.', '',
+    'See you on the website,', SIGNATURE].join('\n');
+}
+
 // Files a request for an address that is on no list. Returns the request and
 // whether the email went out. Asking again does not file a second request.
 export async function requestJoin(email, code, profile = {}) {
@@ -52,7 +64,7 @@ export async function requestJoin(email, code, profile = {}) {
   r = get('SELECT * FROM join_requests WHERE email = ? AND group_id = ?', email, g.id);
   let emailed = Boolean(r.emailed);
   if (fresh || !r.emailed) {
-    emailed = await sendMail({ to: email, subject: 'Your registration at The Agentic Work', text: [`Hello${r.first_name ? ` ${r.first_name}` : ''},`, '', ...waitingText(g, email), '', 'The Agentic Work', config.baseUrl].join('\n') });
+    emailed = await sendMail({ to: email, subject: 'Your registration on the theagentic.work website', text: waitingEmail(g, r) });
     if (emailed) run('UPDATE join_requests SET emailed = 1 WHERE id = ?', r.id);
   }
   return { request: r, group: g, emailed };
@@ -72,10 +84,12 @@ export async function decide(id, confirm) {
   if (!listed) run('INSERT INTO permitted(email, group_id, added_at, first_name, last_name) VALUES(?, ?, ?, ?, ?)', r.email, g.id, now(), r.first_name, r.last_name);
   run("UPDATE join_requests SET state = 'confirmed', decided_at = ? WHERE id = ?", now(), id);
   log('registrar', `added a confirmed address to ${g.institution} · group ${g.code} on the teacher's decision`);
-  const emailed = await sendMail({ to: r.email, subject: 'Your registration is confirmed', text: [
-    `Hello${r.first_name ? ` ${r.first_name}` : ''},`, '',
-    `Your teacher has confirmed your registration for ${programTitle(g)} at ${g.institution}.`,
-    `Sign in at ${config.baseUrl}/signin with a code sent to this address: ${r.email}. If this address has a Google account, you can also sign in with Google.`, '',
-    'The Agentic Work', config.baseUrl].join('\n') });
+  const emailed = await sendMail({ to: r.email, subject: 'You can now sign in to the theagentic.work website', text: [
+    hello(r), '',
+    `Good news: your teacher, Mikael Gorsky, has confirmed your registration for ${programTitle(g)} at ${g.institution}.`, '',
+    `You can sign in now at ${config.baseUrl}/signin. Type your address, ${r.email}, press "Send me a code", and type the code the website emails you. If your address has a Google account, you can also simply press "Sign in with Google".`, '',
+    'The first time you sign in, the website asks you a short set of questions about your background and what you hope to do. Please take a few minutes to answer them: they help your teacher get to know the group.', '',
+    'After that, you will find everything for the course on the website: the study material for each session, the short tests after the sessions, and the Teaching Assistant, which you can ask about the course at any time.', '',
+    'See you on the website,', SIGNATURE].join('\n') });
   return { request: r, group: g, emailed };
 }

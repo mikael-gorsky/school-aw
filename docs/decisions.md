@@ -243,3 +243,7 @@ Plaksha students have Microsoft 365 addresses, not Google accounts, and the site
 ### 13 December 2026: no public registration page
 
 Registration is open only through a link the teacher sends, such as the Plaksha registration link. No page links to /register any more (the top bar, the menu, the home page and the "after you sign in" boxes lose their Register buttons), and /register sends a visitor to Sign in; it remains only for the "You are registered" step. A student whose address is on a list registers at the first sign-in, so the Sign in page says so under "first time here?". Reason: the owner's choice; the page never let anyone register who was not on a list, so nothing is lost.
+
+### 13 December 2026: emails to students are conversational and name the theagentic.work website
+
+The code email, the email after a registration and the email after the teacher's confirmation are longer and conversational: they greet the student by first name, say what happens next and why, and sign as "Theagentic.work". They call the system "the theagentic.work website". The confirmation email also asks the student to answer the questionnaire at the first sign-in. Reason: the owner's rule for every email to students.

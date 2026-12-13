@@ -10,7 +10,7 @@ useTestTransport();
 const teacher = await signInDev('teacher@example.com');
 await req('POST', '/teacher/access/join-link', { jar: teacher.jar, form: { institution: 'Plaksha University', code: 'code-t', programme: 'ase-plaksha', word: 'plaksha-c' } });
 const g = db.get("SELECT * FROM groups WHERE code = 'code-t'");
-const codeFor = email => sent.filter(m => m.to === email && /^Your code: \d{6}$/.test(m.subject)).at(-1)?.subject.slice(-6);
+const codeFor = email => sent.filter(m => m.to === email && m.subject === 'Your code for the theagentic.work website').at(-1)?.text.match(/website: (\d{6})/)?.[1];
 const tokenOf = loc => new URL(loc, 'http://x').searchParams.get('c');
 
 test('the registration page asks only for a first name and an email address', async () => {
@@ -96,8 +96,10 @@ test('a sign-in code goes only to an address on a list, never to the teacher', a
 test('after the teacher confirms, the student signs in with a code', async () => {
   const q = db.get("SELECT * FROM join_requests WHERE email = 'priya.s@plaksha.edu.in'");
   await req('POST', '/teacher/access/request', { jar: teacher.jar, form: { id: q.id, do: 'confirm' } });
-  const ok = sent.filter(m => m.to === 'priya.s@plaksha.edu.in' && /confirmed/.test(m.subject)).at(-1);
-  assert.match(ok.text, /with a code sent to this address/);
+  const ok = sent.filter(m => m.to === 'priya.s@plaksha.edu.in' && /can now sign in/.test(m.subject)).at(-1);
+  assert.match(ok.text, /^Hello Priya,/);
+  assert.match(ok.text, /press "Send me a code"/);
+  assert.match(ok.text, /Theagentic\.work$/);
   const jar = {};
   let r = await req('POST', '/auth/code', { jar, form: { email: 'priya.s@plaksha.edu.in' } });
   const token = tokenOf(r.location), code = codeFor('priya.s@plaksha.edu.in');

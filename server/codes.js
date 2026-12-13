@@ -12,6 +12,7 @@ import { sendMail, FROM } from './mail.js';
 
 export const CODE_MINUTES = 10;
 export const CODE_TRIES = 5;
+export const SIGNATURE = 'Theagentic.work';
 
 const hash = code => crypto.createHmac('sha256', config.sessionSecret).update(`code:${code}`).digest('hex');
 const expired = row => row.created_at < new Date(Date.now() - CODE_MINUTES * 60e3).toISOString();
@@ -32,10 +33,15 @@ export async function sendCode(email, purpose, firstName = null) {
   const token = crypto.randomBytes(16).toString('hex');
   run('INSERT INTO email_codes(token, email, purpose, first_name, code_hash, created_at) VALUES(?, ?, ?, ?, ?, ?)',
     token, email, purpose, firstName, hash(code), now());
-  const emailed = await sendMail({ to: email, subject: `Your code: ${code}`, text: [
-    `Your code for The Agentic Work is ${code}.`,
-    `It works for ${CODE_MINUTES} minutes. If you did not ask for it, ignore this email.`, '',
-    'The Agentic Work', config.baseUrl].join('\n') });
+  // Emails to students are conversational and name the theagentic.work
+  // website (owner's rule of 13 December 2026).
+  const name = firstName || get('SELECT first_name FROM users WHERE email = ?', email)?.first_name || get('SELECT first_name FROM permitted WHERE email = ?', email)?.first_name;
+  const emailed = await sendMail({ to: email, subject: 'Your code for the theagentic.work website', text: [
+    `Hello${name ? ` ${name}` : ''},`, '',
+    `Here is your code for the theagentic.work website: ${code}`, '',
+    `Type it on the page where you asked for it. The code works for the next ${CODE_MINUTES} minutes, and only once. If it has expired, simply ask for a new one on the same page.`, '',
+    'If you did not ask for this code, someone may have typed your address by mistake. You can safely ignore this email: nothing happens without the code.', '',
+    'Best wishes,', SIGNATURE].join('\n') });
   return { token, emailed };
 }
 
