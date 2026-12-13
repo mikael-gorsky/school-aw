@@ -21,7 +21,9 @@ const claim = (token, email, jar = {}) => req('POST', '/auth/claim', { jar, form
 
 test('the refused page asks for the address on the list', async () => {
   const token = await refused('other.one@gmail.com');
-  const page = await req('GET', `/register?e=refused&r=${token}`);
+  // The old address of the step now leads to Sign in, which shows it.
+  assert.equal((await req('GET', `/register?e=refused&r=${token}`)).location, `/signin?e=refused&r=${token}`);
+  const page = await req('GET', `/signin?e=refused&r=${token}`);
   assert.match(page.text, /action="\/auth\/claim"/);
   assert.match(page.text, new RegExp(`name="r" value="${token}"`));
 });
@@ -96,7 +98,7 @@ test('a teacher or demo address can never be claimed', async () => {
 });
 
 test('the sign-in pages tell students to leave the Gmail or WhatsApp app', async () => {
-  for (const p of ['/signin', '/register']) {
+  for (const p of ['/signin']) {
     const page = await req('GET', p);
     if (/Google sign-in is not set up/.test(page.text)) continue;
     assert.match(page.text, /not inside the Gmail or WhatsApp app/);

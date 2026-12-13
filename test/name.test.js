@@ -8,7 +8,7 @@ import { req, stop, db } from './helpers.js';
 after(stop);
 
 test('the pages carry the new name and a Contact us link, and never the old name', async () => {
-  for (const p of ['/', '/agents', '/contact', '/signin', '/register', '/privacy', '/program']) {
+  for (const p of ['/', '/agents', '/contact', '/signin', '/privacy', '/program']) {
     const r = await req('GET', p);
     assert.equal(r.status, 200, p);
     assert.match(r.text, /<title>[^<]*The Agentic Work<\/title>/, p);

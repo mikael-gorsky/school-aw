@@ -40,7 +40,7 @@ test('a permitted address registers into the group on the list', async () => {
 });
 
 test('a student never enters an institution or group: the form has no such field', async () => {
-  const page = await req('GET', '/register');
+  const page = await req('GET', '/signin');
   assert.doesNotMatch(page.text, /name="(institution|group|code|programme)"/);
 });
 
@@ -77,4 +77,13 @@ test('a form sent from another site is refused', async () => {
   const r = await req('POST', '/teacher/access/permit', { jar: teacher.jar, headers: { origin: 'https://evil.example' }, form: { emails: 'x@gmail.com', institution: 'X', code: '1' } });
   assert.equal(r.status, 403);
   assert.equal(db.get('SELECT * FROM permitted WHERE email = ?', 'x@gmail.com'), undefined);
+});
+
+// Registration is open only through the teacher's link (decision of 13
+// December 2026): no page links to a public registration page.
+test('no page offers a public registration, and /register leads to Sign in', async () => {
+  for (const p of ['/', '/signin', '/program', '/agents', '/contact']) {
+    assert.doesNotMatch((await req('GET', p)).text, /href="\/register|Register to use the service/, p);
+  }
+  assert.equal((await req('GET', '/register')).location, '/signin');
 });

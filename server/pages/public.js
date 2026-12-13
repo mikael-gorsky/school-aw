@@ -46,7 +46,7 @@ export function home(ctx) {
   const cta = signed(ctx)
     ? '<a class="btn pri" href="/program">Go to my program</a><a class="btn sec" href="/progress">My progress</a>'
     : ctx.role === 'teacher' ? '<a class="btn pri" href="/teacher/progress">Open class progress</a>'
-      : '<a class="btn pri" href="/signin">Sign in</a><a class="btn sec" href="/register">Register to use the service</a>';
+      : '<a class="btn pri" href="/signin">Sign in</a>';
   return `<section class="hero"><div class="wrap in"><div class="txt">
    <p class="eyebrow"><span class="p">$</span> whoami</p>
    <h1 class="display">The Agentic Work</h1>
@@ -170,7 +170,7 @@ export function signin(ctx) {
   const err = errorFor(ctx) || (ctx.query.e === 'demo' ? '<p class="alert">The demo login or password is wrong.</p>' : ctx.query.e ? `<p class="alert">${esc(ctx.query.e)}</p>` : '');
   return `<div class="wrap page"><div class="cols" style="align-items:flex-start;gap:32px;max-width:1080px;margin-inline:auto">
    <div style="--b:340px"><p class="eyebrow"><span class="p">$</span> sign-in</p><h1 class="h1">Sign in</h1><p class="lede" style="margin-bottom:22px">Sign in with the address you registered with. The site then opens your program.</p>
-   <div class="card flat"><p class="ch">not registered yet?</p><p class="fg2" style="margin:0 0 14px;font-size:15px">Register once, with the email address you gave your course organizer.</p><a class="btn sec" href="/register">Register to use the service</a></div></div>
+   <div class="card flat"><p class="ch">first time here?</p><p class="fg2" style="margin:0;font-size:15px">If your teacher has your email address, sign in with it: the site registers you at your first sign-in. If your teacher sent you a registration link, register through that link.</p></div></div>
    <div class="stack" style="--b:380px">${err}
    <div class="card" style="padding:26px">${googleButton('signin', 'Sign in with Google')}
    ${codeForm(ctx)}${devForm('signin')}</div>

@@ -149,9 +149,15 @@ on('GET', '/signin', { title: 'Sign in' }, ctx => {
   }
   return P.signin(ctx);
 });
+// Registration is open only through a link the teacher sends (decision of 13
+// December 2026), so no page links here; a visitor is sent to Sign in, where an
+// address on a list registers at its first sign-in. The page remains for the
+// "You are registered" step after that first sign-in.
 on('GET', '/register', { title: 'Register' }, ctx => {
   if (ctx.query.done && ctx.role !== 'visitor') return P.register({ ...ctx, programme: ctx.group ? programme(ctx.group.programme) : null });
-  return ctx.role === 'visitor' ? P.register(ctx) : { redirect: HOME[ctx.role] };
+  if (ctx.role !== 'visitor') return { redirect: HOME[ctx.role] };
+  const q = new URLSearchParams(Object.entries(ctx.query).filter(([k]) => ['e', 'r', 'm'].includes(k)).map(([k, v]) => [k, String(v)])).toString();
+  return { redirect: `/signin${q ? `?${q}` : ''}` };
 });
 on('GET', '/healthz', {}, () => ({ text: 'ok' }));
 on('GET', /^\/join\/([a-z0-9-]{3,32})$/, { title: 'Register' }, (ctx, code) => {
@@ -240,7 +246,7 @@ on('POST', '/auth/claim', {}, ctx => {
   const token = str(ctx.form.r, 64);
   if (limited(`claim:${token}`, 5, 3600e3) || limited(`claim-ip:${ctx.ip}`, 30, 3600e3)) return { redirect: `/register?e=refused&r=${encodeURIComponent(token)}&m=limit` };
   const c = claimListed(token, str(ctx.form.email, 200));
-  if (c.error) return { redirect: c.error === 'expired' ? '/register?e=' + encodeURIComponent('This step has expired. Register with Google again.') : `/register?e=refused&r=${encodeURIComponent(token)}&m=${c.error}` };
+  if (c.error) return { redirect: c.error === 'expired' ? '/register?e=' + encodeURIComponent('This step has expired. Sign in with Google again.') : `/register?e=refused&r=${encodeURIComponent(token)}&m=${c.error}` };
   return signInAs(ctx, c.email, 'register');
 });
 // Sign-in with a code sent by email (decision of 13 December 2026), for a
