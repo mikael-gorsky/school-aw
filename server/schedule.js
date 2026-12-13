@@ -107,16 +107,19 @@ export function scheduleContext(group, t = new Date()) {
     return lines.join('\n');
   }
   lines.push('', `# The schedule of the student's group (${group.is_demo ? 'the demo group, a sample' : `group ${group.code}, ${group.institution}`})`);
+  // The room on campus (decision of 17 November 2026). A lesson without a
+  // room, among lessons that have one, is on Zoom only (decision of 13
+  // December 2026), so each lesson then names its place.
+  const rooms = [...new Set(ls.map(l => l.room).filter(Boolean))];
+  const mixed = rooms.length > 0 && ls.some(l => !l.room);
   for (const l of ls) {
     const when = l.starts_at ? `${dayLabel(l.starts_at)}, ${timeLabel(l.starts_at)}${l.ends_at ? `–${timeLabel(l.ends_at)}` : ''}` : 'date not set';
     const mods = lessonModules(l);
-    lines.push(`- Lesson ${l.number}, ${when} [${lessonPhase(l, t)}]: ${lessonTitle(group.programme, l) || 'no content set'}${mods.length ? ` (module${mods.length > 1 ? 's' : ''} ${mods.join(' and ')})` : ''}`);
+    lines.push(`- Lesson ${l.number}, ${when} [${lessonPhase(l, t)}]: ${lessonTitle(group.programme, l) || 'no content set'}${mods.length ? ` (module${mods.length > 1 ? 's' : ''} ${mods.join(' and ')})` : ''}${mixed ? (l.room ? `, on campus in room ${l.room}` : ', on Zoom only') : ''}`);
   }
-  // The room on campus (decision of 17 November 2026), and the Zoom link for
-  // when a class cannot be held there (decision of 10 November 2026). Each is
-  // the same for every lesson, so each is named once.
-  const rooms = [...new Set(ls.map(l => l.room).filter(Boolean))];
-  if (rooms.length) lines.push('', `Classes are on campus, in room ${rooms.join(', ')} (building ${rooms[0].split('-')[0]}).`);
+  // The Zoom link is for a class that cannot be held on campus (decision of
+  // 10 November 2026).
+  if (rooms.length) lines.push('', `${mixed ? 'Lessons' : 'Classes'} are on campus, in room ${rooms.join(', ')} (building ${rooms[0].split('-')[0]})${mixed ? ', except those marked on Zoom only' : ''}.`);
   // Only the link of the lessons still ahead: a group whose link changed
   // (the Sunday group on 10 December 2026) must not be given the old one.
   const ahead = ls.filter(l => lessonPhase(l, t) !== 'held');

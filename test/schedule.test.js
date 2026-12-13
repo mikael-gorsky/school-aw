@@ -61,6 +61,15 @@ test('the Teaching Assistant gets the date and the group schedule, without names
   const later = scheduleContext(g, new Date('2026-11-01T12:00:00Z'));
   assert.match(later, /moves to Zoom: https:\/\/zoom\.example\/j\/2/);
   assert.ok(!later.includes('zoom.example/j/1'));
+  // A lesson without a room is on Zoom only (decision of 13 December 2026),
+  // and the Teaching Assistant must not send its students to the room.
+  db.run('UPDATE lessons SET room = NULL WHERE group_id = ? AND number = 3', g.id);
+  const zoomOnly = scheduleContext(g, new Date('2026-11-01T06:00:00Z'));
+  assert.match(zoomOnly, /Lesson 3, [^\n]*, on Zoom only/);
+  assert.match(zoomOnly, /Lesson 2, [^\n]*, on campus in room 3-101/);
+  assert.match(zoomOnly, /Lessons are on campus, in room 3-101 \(building 3\), except those marked on Zoom only\./);
+  assert.ok(!zoomOnly.includes('Classes are on campus'));
+  db.run("UPDATE lessons SET room = '3-101' WHERE group_id = ? AND number = 3", g.id);
 });
 
 test('My program shows the schedule of the student\'s own group', async () => {
