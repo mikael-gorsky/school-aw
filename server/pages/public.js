@@ -4,6 +4,7 @@ import { asset } from '../assets.js';
 import { config, googleConfigured } from '../config.js';
 import { groupLabel } from '../model.js';
 import { hasExam, programme } from '../content.js';
+import { CODE_MINUTES, SPAM_TEXT } from '../codes.js';
 
 // @examiner works only in a program with a final exam, and ASE has none
 // (decision of 31 October 2026).
@@ -145,6 +146,26 @@ function refusedClaim(ctx) {
 }
 const errorFor = ctx => ctx.query.e === 'refused' ? refusedClaim(ctx) : null;
 
+// Sign-in with a code sent by email (decision of 13 December 2026), for an
+// address that is not a Google account, such as a Plaksha address.
+function codeForm(ctx) {
+  return `<form method="post" action="/auth/code" style="margin-top:22px;border-top:1px solid var(--line);padding-top:18px"><p class="ch">or sign in with a code</p>
+   <p class="fg2" style="margin:0 0 12px;font-size:15px">We send a 6-digit code to the address you registered with.</p>
+   <label class="f" for="ce">email address</label><div class="row" style="flex-wrap:nowrap"><input class="inp" id="ce" name="email" type="email" required autocomplete="email" value="${esc(String(ctx.query.a || '').slice(0, 200))}" placeholder="name@example.com"><button class="btn sec" type="submit">Send me a code</button></div></form>`;
+}
+
+// The page where the code is typed, for sign-in and for registration.
+export function codePage(ctx, { action, token, email, emailed, left, eyebrow, back }) {
+  return `<div class="wrap page"><div class="card hl" style="max-width:640px;margin:20px auto 0"><p class="eyebrow"><span class="p">$</span> ${eyebrow}</p>
+   <h1 class="h2">Type the code we sent you</h1>
+   ${left ? `<p class="alert">This code is not right. You have ${left} ${left === 1 ? 'try' : 'tries'} left.</p>` : ''}
+   ${emailed ? `<p class="fg2" style="margin:0 0 16px">We sent a 6-digit code to ${esc(email)}. It works for ${CODE_MINUTES} minutes.</p>` : '<p class="alert">The site could not send the email with the code. Try again in a few minutes.</p>'}
+   <form method="post" action="${action}"><input type="hidden" name="c" value="${esc(token)}"><label class="f" for="cd">code</label>
+   <div class="row" style="flex-wrap:nowrap"><input class="inp" id="cd" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required placeholder="123456"><button class="btn pri" type="submit">Continue</button></div></form>
+   ${SPAM_TEXT.map(t => `<p class="small" style="margin:14px 0 0;font-size:14px">${esc(t)}</p>`).join('')}
+   <p class="small" style="margin:14px 0 0;font-size:14px">Wrong address, or no code? <a href="${back}">Start again</a>.</p></div></div>`;
+}
+
 export function signin(ctx) {
   const err = errorFor(ctx) || (ctx.query.e === 'demo' ? '<p class="alert">The demo login or password is wrong.</p>' : ctx.query.e ? `<p class="alert">${esc(ctx.query.e)}</p>` : '');
   return `<div class="wrap page"><div class="cols" style="align-items:flex-start;gap:32px;max-width:1080px;margin-inline:auto">
@@ -152,7 +173,7 @@ export function signin(ctx) {
    <div class="card flat"><p class="ch">not registered yet?</p><p class="fg2" style="margin:0 0 14px;font-size:15px">Register once, with the email address you gave your course organizer.</p><a class="btn sec" href="/register">Register to use the service</a></div></div>
    <div class="stack" style="--b:380px">${err}
    <div class="card" style="padding:26px">${googleButton('signin', 'Sign in with Google')}
-   <p class="small" style="margin-top:14px;font-size:13px">If your address is not a Google address, or the site does not let you in, write to us through the <a href="/contact">Contact us</a> page.</p>${devForm('signin')}</div>
+   ${codeForm(ctx)}${devForm('signin')}</div>
    ${config.demoPassword ? `<form method="post" action="/auth/demo" class="card dash" style="padding:22px"><p class="ch">demo login</p><p class="fg2" style="margin:0 0 14px;font-size:15px">For people who have received a demo login. It opens the site as a sample student.</p>
    <div class="cols" style="--b:160px;gap:12px"><div><label class="f" for="dl">login</label><input class="inp" id="dl" name="login" autocomplete="username" placeholder="demo"></div><div><label class="f" for="dp">password</label><input class="inp" id="dp" name="password" type="password" autocomplete="current-password" placeholder="password"></div></div>
    <button type="submit" class="btn out" style="margin-top:14px">sign in to the demo</button></form>` : ''}
@@ -170,7 +191,7 @@ export function register(ctx) {
    <div style="--b:360px"><p class="eyebrow"><span class="p">$</span> register</p><h1 class="h1">Register to use the service</h1><p class="lede" style="margin-bottom:22px">You register once. After that, you sign in with the same address.</p>
    <div class="card warnb"><p class="ch" style="color:var(--warn)">use the right address</p><p class="fg2" style="margin:0 0 10px">Register with the email address you gave your course organizer. If it is a Gmail address, register with Google.</p><p class="fg2" style="margin:0">The site accepts only addresses that your teacher has put on a group list. It reads your institution and group from that list, so you do not enter them yourself.</p></div></div>
    <div class="stack" style="--b:380px">${err}<div class="card" style="padding:26px">${googleButton('register', 'Register with Google')}
-   <div style="margin-top:22px;border-top:1px solid var(--line);padding-top:18px"><p class="ch">if your address is not a Google address</p><p class="fg2" style="margin:0;font-size:15px">Registration by an email link is not available yet. Write to us through the <a href="/contact">Contact us</a> page, and say which program and group you are in.</p></div>${devForm('register')}</div>
+   <div style="margin-top:22px;border-top:1px solid var(--line);padding-top:18px"><p class="ch">if your address is not a Google address</p><p class="fg2" style="margin:0;font-size:15px">Open the <a href="/signin">Sign in</a> page and sign in with a code sent to your address. If your teacher sent you a registration link, register through that link.</p></div>${devForm('register')}</div>
    <div class="card flat"><p class="ch">what the site keeps</p><p class="fg2" style="margin:0 0 6px;font-size:15px">Only what your course needs: your email address, your work, and your first name with the first letter of your last name. Ratings never affect grades.</p><a href="/privacy" style="min-height:44px;display:inline-flex;align-items:center">Read the privacy notice</a><p class="small" style="font-size:13px">By registering, you confirm that you have read the privacy notice.</p></div>
    </div></div></div>`;
 }
@@ -185,15 +206,18 @@ export function joinPage(ctx, g, code, r, lines, emailed) {
     return `<div class="wrap page"><div class="card hl" style="max-width:720px;margin:20px auto 0"><p class="eyebrow"><span class="p">$</span> register</p>
      <h1 class="h2">${done ? 'Your registration is confirmed' : 'Your registration waits for your teacher'}</h1>
      ${done ? `<p class="fg2" style="margin:0 0 18px">Your teacher has confirmed your registration. Sign in with Google, using ${esc(r.email)}.</p><a class="btn pri" href="/signin">Sign in</a>`
-      : `${lines.map(t => (t.startsWith('- ') ? '' : `<p class="fg2" style="margin:0 0 10px">${esc(t)}</p>`)).slice(0, 2).join('')}
-     <div class="card flat" style="margin:6px 0 16px"><dl class="kv" style="margin:0"><dt>from</dt><dd>${esc(r.email)}</dd><dt>to</dt><dd><a href="mailto:info@theagentic.work?subject=Registration">info@theagentic.work</a></dd><dt>subject</dt><dd>Registration</dd><dt>message</dt><dd>your full name and your group number</dd></dl></div>
-     <p class="fg2" style="margin:0 0 10px">${esc(lines[lines.length - 1])}</p>
-     <p class="small" style="margin:0">${emailed ? `We have also sent these steps to ${esc(r.email)}.` : 'Keep these steps: the site could not email them to you.'}</p>`}</div></div>`;
+      : `${lines.slice(0, 2).map(t => `<p class="fg2" style="margin:0 0 10px">${esc(t)}</p>`).join('')}
+     ${lines.slice(2).map(t => `<p class="small" style="margin:0 0 10px;font-size:14px">${esc(t)}</p>`).join('')}
+     <p class="small" style="margin:0">${emailed ? `We have also sent this to ${esc(r.email)}.` : 'Keep this page: the site could not email it to you.'}</p>`}</div></div>`;
   }
   return `<div class="wrap page"><div class="cols" style="align-items:flex-start;gap:32px;max-width:1080px;margin-inline:auto">
    <div style="--b:360px"><p class="eyebrow"><span class="p">$</span> register</p><h1 class="h1">Register for ${esc(prog ? prog.title : 'your program')}</h1><p class="lede" style="margin-bottom:22px">${esc(g.institution)}. Register with your main email address.</p>
-   <div class="card warnb"><p class="ch" style="color:var(--warn)">how registration works</p><p class="fg2" style="margin:0 0 10px">1. Register with Google, using your main email address.</p><p class="fg2" style="margin:0 0 10px">2. Send an email from the same address to info@theagentic.work, with the subject "Registration" and your full name and group number in the message. The site shows you these steps again after you register.</p><p class="fg2" style="margin:0">3. Your teacher confirms your registration, and you get an email. Then you sign in.</p></div></div>
-   <div class="stack" style="--b:380px"><div class="card" style="padding:26px">${googleButton(`join:${code}`, 'Register with Google')}${devForm(`join:${code}`)}</div>
+   <div class="card warnb"><p class="ch" style="color:var(--warn)">how registration works</p><p class="fg2" style="margin:0 0 10px">1. Write your first name and your email address.</p><p class="fg2" style="margin:0 0 10px">2. Type the 6-digit code we send to that address. This shows that the address is yours.</p><p class="fg2" style="margin:0">3. Your teacher confirms your registration, and you get an email. Then you sign in with a code sent to your address.</p></div></div>
+   <div class="stack" style="--b:380px">${ctx.query.e ? `<p class="alert">${esc(ctx.query.e)}</p>` : ''}<form method="post" action="/join/${code}" class="card" style="padding:26px">
+   <label class="f" for="jf">first name</label><input class="inp" id="jf" name="first_name" required maxlength="80" autocomplete="given-name" value="${esc(String(ctx.query.f || '').slice(0, 80))}">
+   <label class="f" for="je" style="margin-top:14px">email address</label><input class="inp" id="je" name="email" type="email" required autocomplete="email" value="${esc(String(ctx.query.a || '').slice(0, 200))}" placeholder="name@example.com">
+   <p class="small" style="margin:8px 0 16px;font-size:13px">Use the address you will sign in with.</p>
+   <button class="btn pri wide" type="submit">Register</button></form>${devForm(`join:${code}`)}
    <div class="card flat"><p class="ch">what the site keeps</p><p class="fg2" style="margin:0 0 6px;font-size:15px">Only what your course needs: your email address, your work, and your first name with the first letter of your last name. Ratings never affect grades.</p><a href="/privacy" style="min-height:44px;display:inline-flex;align-items:center">Read the privacy notice</a><p class="small" style="font-size:13px">By registering, you confirm that you have read the privacy notice.</p></div>
    </div></div></div>`;
 }

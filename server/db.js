@@ -65,6 +65,19 @@ CREATE TABLE IF NOT EXISTS join_requests(
   emailed INTEGER NOT NULL DEFAULT 0,
   UNIQUE(email, group_id)
 );
+-- Codes sent by email for sign-in and registration (decision of 13 December
+-- 2026); only a keyed hash of each code is kept, and old rows are deleted.
+CREATE TABLE IF NOT EXISTS email_codes(
+  id INTEGER PRIMARY KEY,
+  token TEXT NOT NULL UNIQUE,
+  email TEXT NOT NULL,
+  purpose TEXT NOT NULL,
+  first_name TEXT,
+  code_hash TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  tries INTEGER NOT NULL DEFAULT 0,
+  used INTEGER NOT NULL DEFAULT 0
+);
 CREATE TABLE IF NOT EXISTS refused(
   id INTEGER PRIMARY KEY,
   email TEXT NOT NULL,

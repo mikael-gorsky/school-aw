@@ -29,14 +29,17 @@ test('an address on no list files a request through the link, and is not signed 
   assert.equal(db.get("SELECT * FROM permitted WHERE email = 'asha.k@gmail.com'"), undefined);
   const q = db.get("SELECT * FROM join_requests WHERE email = 'asha.k@gmail.com'");
   assert.equal(q.state, 'waiting');
-  // The screen and the email both say what to send, and from where.
+  // The screen and the email say that the teacher confirms and how to sign in
+  // then; nobody is asked to send an email (decision of 13 December 2026).
   const page = (await req('GET', r.location)).text;
   assert.match(page, /waits for your teacher/);
-  assert.match(page, /Registration/);
   assert.match(page, /asha\.k@gmail\.com/);
+  assert.match(page, /Junk Email or Spam folder/);
+  assert.doesNotMatch(page, /group number|subject &quot;Registration|subject "Registration/);
   const mail = sent.find(m => m.to === 'asha.k@gmail.com');
-  assert.match(mail.text, /subject "Registration"/);
-  assert.match(mail.text, /info@theagentic\.work/);
+  assert.match(mail.text, /sign in at .*\/signin with a code sent to this address/);
+  assert.match(mail.text, /add info@theagentic\.work to your safe senders/);
+  assert.doesNotMatch(mail.text, /Registration"|group number/);
   // A wrong key shows no request.
   assert.doesNotMatch((await req('GET', `/join/plaksha?q=${q.id}&k=000000000000000000000000`)).text, /asha\.k@gmail\.com/);
   // Asking again files no second request and sends no second email.

@@ -25,6 +25,7 @@ import { overBudget, allowMore, stopAi, dismissAlerts } from './spend.js';
 import { markNoticeSent, cancelNotice } from './retention.js';
 import { serveAsset } from './assets.js';
 import * as J from './join.js';
+import * as C from './codes.js';
 import { useZone, zoneOfProgramme } from './tz.js';
 import { scheduleContext, importSchedule } from './schedule.js';
 import { mailConfigured, sendMail } from './mail.js';
@@ -139,7 +140,15 @@ function emailToTeacher(m) {
 function contactMailText({ name, email, topic, body }) {
   return [`A message from the Contact us page of theagentic.work.`, '', `From: ${name || 'no name'} <${email}>`, `About: ${topic}`, '', body, '', 'Reply to this email to answer the sender.'].join('\n');
 }
-on('GET', '/signin', { title: 'Sign in' }, ctx => (ctx.role === 'visitor' ? P.signin(ctx) : { redirect: HOME[ctx.role] }));
+on('GET', '/signin', { title: 'Sign in' }, ctx => {
+  if (ctx.role !== 'visitor') return { redirect: HOME[ctx.role] };
+  if (ctx.query.c) {
+    const p = C.pending(str(ctx.query.c, 40));
+    if (!p || p.purpose !== 'signin') return { redirect: `/signin?e=${encodeURIComponent('This code has expired. Ask for a new one.')}` };
+    return P.codePage(ctx, { action: '/auth/code/verify', token: p.token, email: p.email, emailed: Boolean(ctx.query.m), left: Number(ctx.query.left) || 0, eyebrow: 'sign-in', back: '/signin' });
+  }
+  return P.signin(ctx);
+});
 on('GET', '/register', { title: 'Register' }, ctx => {
   if (ctx.query.done && ctx.role !== 'visitor') return P.register({ ...ctx, programme: ctx.group ? programme(ctx.group.programme) : null });
   return ctx.role === 'visitor' ? P.register(ctx) : { redirect: HOME[ctx.role] };
@@ -149,9 +158,40 @@ on('GET', /^\/join\/([a-z0-9-]{3,32})$/, { title: 'Register' }, (ctx, code) => {
   const g = J.linkOf(code);
   if (!g) return { status: 404, title: 'Not found', body: P.notFound() };
   if (ctx.role !== 'visitor') return { redirect: HOME[ctx.role] };
+  if (ctx.query.c) {
+    const p = C.pending(str(ctx.query.c, 40));
+    if (!p || p.purpose !== `join:${code}`) return { redirect: `/join/${code}?e=${encodeURIComponent('This code has expired. Write your name and address again.')}` };
+    return P.codePage(ctx, { action: `/join/${code}/verify`, token: p.token, email: p.email, emailed: Boolean(ctx.query.m), left: Number(ctx.query.left) || 0, eyebrow: 'register', back: `/join/${code}` });
+  }
   const id = Number(ctx.query.q);
   const r = id && str(ctx.query.k, 40) === reqKey(id) ? get('SELECT * FROM join_requests WHERE id = ? AND group_id = ?', id, g.id) : null;
   return P.joinPage(ctx, g, code, r, r ? J.waitingText(g, r.email) : null, Boolean(ctx.query.m));
+});
+
+// Registration with a code (decision of 13 December 2026): the student writes
+// a first name and an address, and types the code emailed to it, which proves
+// the address is theirs before the request reaches the teacher. The limits keep
+// anyone from flooding an address or the mailbox: 3 codes for an address in 15
+// minutes, and 30 an hour for a connection, since a class shares the campus one.
+on('POST', /^\/join\/([a-z0-9-]{3,32})$/, {}, async (ctx, code) => {
+  const g = J.linkOf(code);
+  if (!g) return { status: 404, title: 'Not found', body: P.notFound() };
+  const first = str(ctx.form.first_name, 80), email = normEmail(str(ctx.form.email, 200));
+  const back = m => ({ redirect: `/join/${code}?e=${encodeURIComponent(m)}&f=${encodeURIComponent(first)}&a=${encodeURIComponent(email)}` });
+  if (!first) return back('Write your first name.');
+  if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email)) return back('Write a valid email address.');
+  if (config.teacherEmails.includes(email)) return back('This address cannot register here.');
+  if (limited(`code:${email}`, 3, 900e3) || limited(`code-ip:${ctx.ip}`, 30, 3600e3)) return back('Too many codes were asked for. Wait 15 minutes and try again.');
+  const { token, emailed } = await C.sendCode(email, `join:${code}`, first);
+  return { redirect: `/join/${code}?c=${token}${emailed ? '&m=1' : ''}` };
+});
+on('POST', /^\/join\/([a-z0-9-]{3,32})\/verify$/, {}, async (ctx, code) => {
+  if (!J.linkOf(code)) return { status: 404, title: 'Not found', body: P.notFound() };
+  const token = str(ctx.form.c, 40);
+  const c = C.checkCode(token, str(ctx.form.code, 20));
+  if (c.error === 'wrong') return { redirect: `/join/${code}?c=${token}&left=${c.left}` };
+  if (c.error || c.purpose !== `join:${code}`) return { redirect: `/join/${code}?e=${encodeURIComponent('This code has expired. Write your name and address again.')}` };
+  return signInAs(ctx, c.email, `join:${code}`, { first: c.firstName });
 });
 
 // ---------- sign-in ----------
@@ -202,6 +242,25 @@ on('POST', '/auth/claim', {}, ctx => {
   const c = claimListed(token, str(ctx.form.email, 200));
   if (c.error) return { redirect: c.error === 'expired' ? '/register?e=' + encodeURIComponent('This step has expired. Register with Google again.') : `/register?e=refused&r=${encodeURIComponent(token)}&m=${c.error}` };
   return signInAs(ctx, c.email, 'register');
+});
+// Sign-in with a code sent by email (decision of 13 December 2026), for a
+// student whose address is on a group's list. The teacher signs in with Google.
+on('POST', '/auth/code', {}, async ctx => {
+  const email = normEmail(str(ctx.form.email, 200));
+  const back = m => ({ redirect: `/signin?e=${encodeURIComponent(m)}&a=${encodeURIComponent(email)}` });
+  if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email)) return back('Write a valid email address.');
+  const listed = !config.teacherEmails.includes(email) && get('SELECT 1 FROM permitted p JOIN groups g ON g.id = p.group_id WHERE p.email = ? AND g.is_demo = 0', email);
+  if (!listed) return back('This address is not registered. Check that it is the address you registered with. If you have not registered yet, use the registration link your teacher sent you.');
+  if (limited(`code:${email}`, 3, 900e3) || limited(`code-ip:${ctx.ip}`, 30, 3600e3)) return back('Too many codes were asked for. Wait 15 minutes and try again.');
+  const { token, emailed } = await C.sendCode(email, 'signin');
+  return { redirect: `/signin?c=${token}${emailed ? '&m=1' : ''}` };
+});
+on('POST', '/auth/code/verify', {}, async ctx => {
+  const token = str(ctx.form.c, 40);
+  const c = C.checkCode(token, str(ctx.form.code, 20));
+  if (c.error === 'wrong') return { redirect: `/signin?c=${token}&left=${c.left}` };
+  if (c.error || c.purpose !== 'signin') return { redirect: `/signin?e=${encodeURIComponent('This code has expired. Ask for a new one.')}` };
+  return signInAs(ctx, c.email, 'signin');
 });
 on('POST', '/auth/dev', {}, ctx => {
   if (!config.devLogin) return { status: 404, title: 'Not found', body: P.notFound() };
