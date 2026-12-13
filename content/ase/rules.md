@@ -8,13 +8,13 @@ The course is LLM-Augmented Software Practice (vibe coding), course number 62121
 
 The course teaches you to build software by directing AI agents and checking what they produce. You frame the problem, write the specification and judge the result, and the agent writes the code. Your side of the work is called equipping and verifying.
 
-You need programming and software engineering knowledge at the level of a third-year computer science student. The course does not teach programming or software engineering basics. Set up accounts for the course tools before the first lesson.
+You need programming and software engineering knowledge at the level of a third-year computer science student. The course does not teach programming or software engineering basics. Set up accounts for the course tools before the first class.
 
-## Modules and lessons
+## Modules and classes
 
-The course has 19 modules in 4 parts: the discipline (modules 1 to 5), the environment (6 to 9), the engineering (10 to 17) and the market (18 and 19). Your teacher decides which modules each lesson covers, often 2 in one lesson; the lesson calendar on My program shows them. Some meetings of the semester are used for project work and project presentations.
+The course has 19 modules in 4 parts: the discipline (modules 1 to 5), the environment (6 to 9), the engineering (10 to 17) and the market (18 and 19). Your teacher decides which modules each class covers, often 2 in one class; the class calendar on My program shows them. Some meetings of the semester are used for project work and project presentations.
 
-Each lesson has 2 quizzes on the Test your understanding page, which you take on your own time. The quiz before the lesson asks 3 general questions on what you already know; it opens 3 days before the lesson and closes when it starts. The quiz after the lesson asks 10 specific questions on what was taught; it opens when the lesson ends and closes 3 days later. You see the right answers and your score when a quiz closes. The quiz before the lesson is never graded; answering the quiz after the lesson may count towards class engagement. After the lesson you may rate it. Ratings never affect grades.
+Each class has 2 quizzes on the Test your understanding page, which you take on your own time. The quiz before the class asks 3 general questions on what you already know; it opens 3 days before the class and closes when it starts. The quiz after the class asks 10 specific questions on what was taught; it opens when the class ends and closes 3 days later. You see the right answers and your score when a quiz closes. The quiz before the class is never graded; answering the quiz after the class may count towards class engagement. After the class you may rate it. Ratings never affect grades.
 
 Each module has a study page with key ideas and practice exercises. Practice answers count towards no grade.
 

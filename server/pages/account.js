@@ -45,7 +45,7 @@ function form(u, g, interactive) {
 
 export function accountPage(ctx) {
   if (ctx.role === 'visitor') {
-    const sample = { first_name: 'Noa', last_name: 'C.', email: 'noa.cohen@gmail.com', role: 'student', comment: 'I work full time, so I join most lessons on Zoom.' };
+    const sample = { first_name: 'Noa', last_name: 'C.', email: 'noa.cohen@gmail.com', role: 'student', comment: 'I work full time, so I join most classes on Zoom.' };
     return `<div class="wrap page" style="max-width:820px">${head('whoami', 'My account', 'This page shows your name, the program and group you belong to, and a comment for your teacher.')}
      ${exFrame('the account of a student', form(sample, { programme: 'ase' }, false))}
      ${signStrip('Sign in to see your own account.', ['your first name and the first letter of your last name, which you can correct', 'the institution, group and program from your teacher’s list', 'a comment that only you and the teacher see'])}</div>`;

@@ -1,6 +1,6 @@
 // Queries and figures shared by the student and teacher pages.
 import { all, get, run, now, log, voterKey } from './db.js';
-import { programme, moduleContent, modulesWithContent, partOf } from './content.js';
+import { programme, moduleContent, modulesWithContent, partOf, words } from './content.js';
 import { ensureLessonQuizzes, quizState, KINDS, writtenTaskFor } from './quiz.js';
 
 export const MIN_GROUP = 5; // ratings are shown only from 5 or more answers (decision of 29 October 2026)
@@ -240,7 +240,7 @@ export function readiness(user, ctx) {
   const own = projectState(projs.own), trib = projectState(projs.tribunal);
   const conds = [
     { title: 'Study the modules taught so far', state: !withPage.length ? 'none' : studied === withPage.length ? 'ok' : 'warn', text: withPage.length ? `${studied} of ${withPage.length} studied` : 'no study pages for the modules taught yet' },
-    { title: 'Answer at least 80% of the quizzes after the lessons', state: live.eng == null ? 'none' : live.eng >= 80 ? 'ok' : 'bad', text: live.eng == null ? 'no quiz has closed yet' : `${live.eng}% answered` },
+    { title: `Answer at least 80% of the quizzes after the ${words(prog).many}`, state: live.eng == null ? 'none' : live.eng >= 80 ? 'ok' : 'bad', text: live.eng == null ? 'no quiz has closed yet' : `${live.eng}% answered` },
     { title: 'Reach 70% in practice for each part', state: !partVals.length ? 'none' : partVals.every(v => v >= 70) ? 'ok' : 'warn', text: partVals.length ? Object.entries(parts).map(([k, v]) => `part ${k}: ${v}%`).join(', ') : 'no practice yet' },
     { title: 'Own project passes every check', state: own === 'passed' ? 'ok' : own === 'none' ? 'none' : 'bad', text: { passed: 'every check passed', none: 'not submitted', submitted: 'not checked yet', failed: `${projs.own.last ? projs.own.last.failed : 0} check failed`, warning: `${projs.own.last ? projs.own.last.warnings : 0} warning` }[own] },
     { title: 'Tribunal submitted and passes every check', state: trib === 'passed' ? 'ok' : trib === 'none' ? 'none' : 'bad', text: { passed: 'every check passed', none: 'not submitted', submitted: 'not checked yet', failed: `${projs.tribunal.last ? projs.tribunal.last.failed : 0} check failed`, warning: `${projs.tribunal.last ? projs.tribunal.last.warnings : 0} warning` }[trib] },
@@ -380,9 +380,9 @@ export function trendOf(live, lessons) {
   return b - a > 0.2 ? 'up' : a - b > 0.2 ? 'down' : 'flat';
 }
 
-export function flagFor(person, live, prac, projs, lessons, main = 'own') {
+export function flagFor(person, live, prac, projs, lessons, main = 'own', w = words('ase')) {
   const held = lessons.filter(l => l.state === 'ended').length;
-  if (held >= 2 && live.eng != null && live.eng < 60) return 'Answers fewer than 60% of the quizzes after the lessons';
+  if (held >= 2 && live.eng != null && live.eng < 60) return `Answers fewer than 60% of the quizzes after the ${w.many}`;
   if (trendOf(live, lessons) === 'down' && projectState(projs[main]) !== 'passed') return `Engagement falling and ${main === 'own' ? 'individual project' : 'Tribunal'} not passing`;
   const studied = Object.values(prac).filter(p => p.studied).length;
   if (held >= 6 && projectState(projs[main]) === 'none' && studied === 0) return 'No project submitted and no module studied';
@@ -405,7 +405,7 @@ export function classRows(groupId) {
       practice: avg(Object.values(prac).map(x => x.accuracy)),
       own: projectState(projs.own), trib: projectState(projs.tribunal),
       trend: trendOf(live, m.lessons),
-      flag: flagFor(p, live, prac, projs, m.lessons, mainKind(g.programme)),
+      flag: flagFor(p, live, prac, projs, m.lessons, mainKind(g.programme), words(g.programme)),
     };
   });
   const notRegistered = all(`SELECT p.email, p.first_name, p.last_name FROM permitted p LEFT JOIN users u ON u.email = p.email WHERE p.group_id = ? AND u.id IS NULL ORDER BY p.email`, groupId);

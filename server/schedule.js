@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { all, get, run, log } from './db.js';
 import { addLesson, lessonsOf } from './model.js';
 import { ensureLessonQuizzes } from './quiz.js';
-import { lessonModules, lessonTitle } from './content.js';
+import { lessonModules, lessonTitle, words } from './content.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'content');
 import { currentZone, zoneName, zoneOfProgramme } from './tz.js';
@@ -75,7 +75,7 @@ export function importSchedule(progId, sched = scheduleFile(progId)) {
       });
   }
   }
-  log('registrar', `imported the ${sched.term || ''} schedule: ${lessons} lessons in ${groups} groups`.replace('  ', ' '));
+  log('registrar', `imported the ${sched.term || ''} schedule: ${lessons} ${words(progId).many} in ${groups} groups`.replace('  ', ' '));
   return { groups, lessons };
 }
 
@@ -102,6 +102,9 @@ export function scheduleContext(group, t = new Date()) {
   const lines = [`Today is ${new Date(t).toLocaleString('en-US', { timeZone: tz, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })}, ${zoneName(tz)}.`];
   if (!group) return lines.join('\n');
   const ls = lessonsOf(group.id);
+  // The program's word for a meeting: class, or session at Plaksha (decision
+  // of 13 December 2026).
+  const w = words(group.programme);
   if (!ls.length) {
     lines.push('The schedule of the student\'s group is not on the site yet.');
     return lines.join('\n');
@@ -115,16 +118,16 @@ export function scheduleContext(group, t = new Date()) {
   for (const l of ls) {
     const when = l.starts_at ? `${dayLabel(l.starts_at)}, ${timeLabel(l.starts_at)}${l.ends_at ? `–${timeLabel(l.ends_at)}` : ''}` : 'date not set';
     const mods = lessonModules(l);
-    lines.push(`- Lesson ${l.number}, ${when} [${lessonPhase(l, t)}]: ${lessonTitle(group.programme, l) || 'no content set'}${mods.length ? ` (module${mods.length > 1 ? 's' : ''} ${mods.join(' and ')})` : ''}${mixed ? (l.room ? `, on campus in room ${l.room}` : ', on Zoom only') : ''}`);
+    lines.push(`- ${w.One} ${l.number}, ${when} [${lessonPhase(l, t)}]: ${lessonTitle(group.programme, l) || 'no content set'}${mods.length ? ` (module${mods.length > 1 ? 's' : ''} ${mods.join(' and ')})` : ''}${mixed ? (l.room ? `, on campus in room ${l.room}` : ', on Zoom only') : ''}`);
   }
   // The Zoom link is for a class that cannot be held on campus (decision of
   // 10 November 2026).
-  if (rooms.length) lines.push('', `${mixed ? 'Lessons' : 'Classes'} are on campus, in room ${rooms.join(', ')} (building ${rooms[0].split('-')[0]})${mixed ? ', except those marked on Zoom only' : ''}.`);
+  if (rooms.length) lines.push('', `${w.Many} are on campus, in room ${rooms.join(', ')} (building ${rooms[0].split('-')[0]})${mixed ? ', except those marked on Zoom only' : ''}.`);
   // Only the link of the lessons still ahead: a group whose link changed
   // (the Sunday group on 10 December 2026) must not be given the old one.
   const ahead = ls.filter(l => lessonPhase(l, t) !== 'held');
   const zooms = [...new Set((ahead.length ? ahead : ls.slice(-1)).map(l => l.zoom_url).filter(Boolean))];
-  if (zooms.length) lines.push('', `${rooms.length ? '' : 'Classes are on campus. '}The Zoom link of the group, for a class that moves to Zoom: ${zooms.join(', ')}`);
+  if (zooms.length) lines.push('', `${rooms.length ? '' : `${w.Many} are on campus. `}The Zoom link of the group, for a ${w.one} that moves to Zoom: ${zooms.join(', ')}`);
   const sched = scheduleFile(group.programme);
   if (sched && sched.breaks && !group.is_demo) lines.push('', ...sched.breaks);
   return lines.join('\n');

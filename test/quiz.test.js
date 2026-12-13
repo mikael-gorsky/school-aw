@@ -50,7 +50,7 @@ test('a student answers an open quiz, may change the answers, and cannot answer 
   const l = db.get('SELECT * FROM lessons WHERE group_id = ? AND number = 1', g.id);
   const [q1, q2] = kindOf(l, 'before');
   const page = (await req('GET', '/class', { jar: one.jar })).text;
-  assert.match(page, /quiz before lesson 1/);
+  assert.match(page, /quiz before class 1/);
   assert.match(page, new RegExp(`name="q${q1.id}"`));
   let r = await req('POST', '/class/quiz', { jar: one.jar, form: { lesson: l.id, kind: 'before', [`q${q1.id}`]: 'a', [`q${q2.id}`]: 'b' } });
   assert.equal(r.status, 303);
@@ -96,7 +96,7 @@ test('scores count only when a quiz has closed, before and after apart', () => {
 
 test('the teacher sees the quizzes and the answers of the class; nobody starts a lesson any more', async () => {
   const page = (await req('GET', `/teacher/class?group=${g.id}`, { jar: teacher.jar })).text;
-  assert.match(page, /quiz before lesson 1/);
+  assert.match(page, /quiz before class 1/);
   assert.doesNotMatch(page, /Start lesson/);
   const r = await req('POST', '/teacher/class/act', { jar: teacher.jar, form: { group: g.id, action: 'start', lesson: db.get('SELECT id FROM lessons WHERE group_id = ? AND number = 1', g.id).id } });
   assert.equal(r.status, 303);

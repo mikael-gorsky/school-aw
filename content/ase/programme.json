@@ -17,7 +17,7 @@
     "The course teaches a discipline and not a single tool. Agents now produce code faster than people can review it, and much of that code is not ready to merge. What separates professional from casual use of the same agent is the structure around its work: specification, context, version control, verification gates, review and an audit trail. These methods rest on long-standing ideas from software engineering and design, so they stay useful when the tools change.",
     "You run your projects as a spiral of improvement and not as a single delivery. You revise the specification each time the agent's output shows something new about what is needed. You practice this on 2 projects that run through the semester: the Tribunal, which the whole class builds, and an individual (own) project on a subject you choose."
   ],
-  "prerequisites": "You need programming and software engineering knowledge at the level of a third-year computer science student. The course does not teach programming or software engineering basics. Set up accounts for the course tools before the first lesson.",
+  "prerequisites": "You need programming and software engineering knowledge at the level of a third-year computer science student. The course does not teach programming or software engineering basics. Set up accounts for the course tools before the first class.",
   "outcomes": [
     "Frame a software problem with a problem statement, a testable definition of done and an out-of-scope list.",
     "Write a specification that an agent can act on without constant intervention.",

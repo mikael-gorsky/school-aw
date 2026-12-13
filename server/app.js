@@ -5,7 +5,7 @@ import { config, secureCookies } from './config.js';
 import { all, get, run, now, log, setting, setSetting, lastInitial } from './db.js';
 import { COOKIE, createSession, sessionUser, endSession, admit, demoLogin, googleStart, googleFinish, applyProfile, normEmail, claimListed } from './auth.js';
 import { layout, HOME } from './html.js';
-import { programme, hasExam } from './content.js';
+import { programme, hasExam, words } from './content.js';
 import * as M from './model.js';
 import * as Q from './quiz.js';
 import * as P from './pages/public.js';
@@ -108,8 +108,8 @@ function on(method, pattern, opts, fn) {
 
 // School pages, open to everyone.
 on('GET', '/', { title: 'Home' }, ctx => P.home(ctx));
-on('GET', '/agents', { title: 'The agents' }, () => P.agents());
-on('GET', '/privacy', { title: 'Privacy notice' }, () => P.privacy());
+on('GET', '/agents', { title: 'The agents' }, ctx => P.agents(ctx));
+on('GET', '/privacy', { title: 'Privacy notice' }, ctx => P.privacy(ctx));
 on('GET', '/contact', { title: 'Contact us' }, ctx => P.contact(ctx));
 on('POST', '/contact', {}, ctx => {
   const email = normEmail(str(ctx.form.email, 200));
@@ -469,7 +469,7 @@ on('POST', '/teacher/class/act', { roles: TEACHER }, ctx => {
   const g = ctx.group, f = ctx.form;
   if (!g) return { redirect: '/teacher/access' };
   const lessonOf = id => get('SELECT * FROM lessons WHERE id = ? AND group_id = ?', Number(one(id)), g.id);
-  const a = str(f.action, 20);
+  const a = str(f.action, 20), w = words(g.programme);
   let flash;
   if (a === 'add-lesson') {
     const number = Number(one(f.number));
@@ -477,10 +477,10 @@ on('POST', '/teacher/class/act', { roles: TEACHER }, ctx => {
     const known = n => programme(g.programme).modules.some(m => m.n === n);
     const mods = [Number(one(f.module)), Number(one(f.module2))].filter((n, i, a) => known(n) && a.indexOf(n) === i);
     const zoom = str(f.zoom, 300);
-    if (!(number >= 1 && number <= 99) || !known(Number(one(f.module)))) flash = 'Give a lesson number and a module.';
-    else if (get('SELECT 1 FROM lessons WHERE group_id = ? AND number = ?', g.id, number)) flash = `Lesson ${number} already exists in this group.`;
+    if (!(number >= 1 && number <= 99) || !known(Number(one(f.module)))) flash = `Give a ${w.one} number and a module.`;
+    else if (get('SELECT 1 FROM lessons WHERE group_id = ? AND number = ?', g.id, number)) flash = `${w.One} ${number} already exists in this group.`;
     else if (zoom && !/^https:\/\/[^\s"<>]+$/.test(zoom)) flash = 'The Zoom link must start with https://.';
-    else { M.addLesson(g.id, number, mods, T.fromLocalInput(str(f.starts, 20)), zoom || null); flash = `Lesson ${number} is added.`; }
+    else { M.addLesson(g.id, number, mods, T.fromLocalInput(str(f.starts, 20)), zoom || null); flash = `${w.One} ${number} is added.`; }
   } else if (a === 'add-item') {
     // The teacher may add a question to a quiz that has not closed yet.
     const l = lessonOf(f.lesson);
@@ -493,7 +493,7 @@ on('POST', '/teacher/class/act', { roles: TEACHER }, ctx => {
     else {
       const seq = (get('SELECT MAX(seq) AS s FROM items WHERE lesson_id = ?', l.id).s || 0) + 1;
       run('INSERT INTO items(lesson_id, seq, label, question, options, correct, kind) VALUES(?, ?, ?, ?, ?, ?, ?)', l.id, seq, 'Added question', q, JSON.stringify(opts), correct, kind);
-      flash = `The question is added to the quiz ${kind} lesson ${l.number}.`;
+      flash = `The question is added to the quiz ${kind} ${w.one} ${l.number}.`;
     }
   }
   return back(ctx, '/teacher/class', flash);

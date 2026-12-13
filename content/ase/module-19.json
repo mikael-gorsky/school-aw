@@ -1,6 +1,6 @@
 {
   "n": 19,
-  "intro": "This module is about looking for work at a time when agents write much of the code. The lesson covers this topic. It matters because the same tools that make producing code cheap also change what employers look for, and the course shows which of your skills that change makes more valuable.",
+  "intro": "This module is about looking for work at a time when agents write much of the code. We cover this topic in class. It matters because the same tools that make producing code cheap also change what employers look for, and the course shows which of your skills that change makes more valuable.",
   "ideas": [
     { "title": "A handover moves skill to a new place", "text": "Each time the machine took over a layer of programming, from the assembler to the compiler to the agent, the need for skill did not disappear. It moved to the discipline of directing the machine well, and that discipline became the programmer's worth." },
     { "title": "What organizations need now", "text": "The author's view is that organizations no longer need junior developers who write code by hand, and they do not need vibe-coded software either. They need people who build software together with agents thoughtfully, methodically and reliably." },

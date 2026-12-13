@@ -24,6 +24,15 @@ export function programme(id = 'ase') {
   if (!cache.has(key)) cache.set(key, { ...programme(own.base), ...own, id });
   return cache.get(key);
 }
+// The word for a meeting of the course (decision of 13 December 2026): Plaksha
+// says "session", as its course outline does, and every other program "class".
+// The site never says "lesson". The code keeps "lesson" for its own names.
+export function words(id) {
+  const one = (programme(id || 'ase') || {}).unit || 'class';
+  const many = one === 'class' ? 'classes' : one + 's';
+  const cap = t => t[0].toUpperCase() + t.slice(1);
+  return { one, many, One: cap(one), Many: cap(many), abbr: one[0].toUpperCase() };
+}
 // The folder a program reads a content file from: its own, or its base's.
 function dirFor(id, file) {
   const own = path.join(ROOT, id, file);

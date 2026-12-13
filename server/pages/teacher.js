@@ -3,7 +3,7 @@
 // Rating figures come from model.satisfaction(), which hides any figure that
 // rests on fewer than 5 answers (decision of 29 October 2026).
 import { esc, pad, I, stat, ag, agS, head, logLines, tiles, hbars, cols, chart, fmtDate, fmtDay } from '../html.js';
-import { programmeIds, programme, moduleContent, moduleTitle, hasExam, lessonTitle, lessonModulesLabel, lessonModules } from '../content.js';
+import { programmeIds, programme, moduleContent, moduleTitle, hasExam, lessonTitle, lessonModulesLabel, lessonModules, words } from '../content.js';
 import { all, get, setting } from '../db.js';
 import { aiAvailable } from '../ai.js';
 import { activeAgents } from './public.js';
@@ -89,6 +89,8 @@ function quizCell(l, kind, size) {
 }
 
 function quizDetail(ctx, l, kind, size) {
+  // The program's word for a meeting (decision of 13 December 2026).
+  const wd = words(ctx.group ? ctx.group.programme : 'ase');
   const items = Q.quizItems(l.id, kind);
   const w = Q.windowOf(l, kind);
   const st = Q.quizState(l, kind);
@@ -108,12 +110,13 @@ function quizDetail(ctx, l, kind, size) {
      ${['a', 'b', 'c', 'd'].map(k => `<label class="f" for="io${kind}${k}" style="margin-top:8px">option ${k.toUpperCase()}</label><input class="inp" id="io${kind}${k}" name="opt_${k}" maxlength="200"${k < 'c' ? ' required' : ''}>`).join('')}
      <label class="f" for="ic${kind}" style="margin-top:8px">correct answer</label><select class="inp" id="ic${kind}" name="correct" required><option>a</option><option>b</option><option>c</option><option>d</option></select>
      <button class="btn pri" type="submit" style="margin-top:12px">Add the question</button></form></details>` : '';
-  return `<div class="card" style="--b:420px"><p class="ch">quiz ${kind} lesson ${l.number} ${QSTATE[st]} <span class="r">${esc(when)}</span></p>${items.length ? qs : '<p class="fg2" style="margin:0">This quiz has no questions.</p>'}${add}</div>`;
+  return `<div class="card" style="--b:420px"><p class="ch">quiz ${kind} ${wd.one} ${l.number} ${QSTATE[st]} <span class="r">${esc(when)}</span></p>${items.length ? qs : '<p class="fg2" style="margin:0">This quiz has no questions.</p>'}${add}</div>`;
 }
 
 export function tClass(ctx) {
   const g = ctx.group;
   if (!g) return noGroup();
+  const wd = words(g.programme);
   const size = M.members(g.id).length;
   const lessons = M.lessonsOf(g.id);
   const nextNo = lessons.length ? Math.max(...lessons.map(l => l.number)) + 1 : 1;
@@ -129,16 +132,16 @@ export function tClass(ctx) {
     || [...lessons].reverse().find(l => Q.KINDS.some(k => Q.quizState(l, k) === 'closed') && has(l))
     || lessons.find(l => has(l));
   const rows = lessons.map(l => `<tr${pickL && l.id === pickL.id ? ' style="background:var(--accent-wash)"' : ''}><td class="m">${l.number}</td><td><span class="mono small" style="display:block">${esc(lessonModulesLabel(l))}</span>${esc(lessonTitle(g.programme, l))}</td><td class="m">${esc(fmtDate(l.starts_at))}</td><td>${quizCell(l, 'before', size)}</td><td>${quizCell(l, 'after', size)}</td><td>${has(l) ? `<a class="mono small" href="/teacher/class${gq(ctx)}${gq(ctx) ? '&' : '?'}lesson=${l.id}">answers</a>` : ''}</td></tr>`).join('');
-  const detail = pickL ? `<div class="section"><div class="sechead"><h2 class="h2">Lesson ${pickL.number} · ${esc(lessonTitle(g.programme, pickL))}</h2><p class="small">You see the answers while a quiz is open. Students see the right answers when it closes.</p></div><div class="cols" style="align-items:flex-start">${Q.KINDS.map(k => quizDetail(ctx, pickL, k, size)).join('')}</div></div>` : '';
-  return `<div class="wrap page">${head('proctor --quiz', 'Test your understanding', `Quizzes before and after each lesson · ${scope(ctx)}`, groupSwitch(ctx) + ag('proctor'))}
-   <div class="cols" style="align-items:flex-start"><div class="card" style="--b:520px;flex:999 1 520px;padding:6px 0"><p class="ch" style="padding:16px 20px 0">lessons of this group <span class="r">students who answered</span></p>${lessons.length ? `<div class="scroll"><table class="tbl"><thead><tr><th>lesson</th><th>modules</th><th>starts</th><th>before</th><th>after</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="fg2" style="padding:0 20px 16px;margin:0">No lessons yet. Add the first lesson.</p>'}
-    <p class="note" style="padding:0 20px 12px">The quiz before a lesson opens 3 days before it and closes when it starts. The quiz after it opens when it ends and stays open for 3 days. ${agS('proctor')} opens and closes them; nothing needs your signal.</p></div>
-    <form method="post" action="/teacher/class/act" class="card" style="flex:1 1 320px">${hidden(ctx)}<input type="hidden" name="action" value="add-lesson"><p class="ch">add a lesson</p>
-      <div class="cols" style="--b:120px;gap:12px"><div style="flex:0 1 110px"><label class="f" for="ln">lesson</label><input class="inp" id="ln" name="number" type="number" min="1" max="99" value="${nextNo}" required></div><div><label class="f" for="lm">module</label><select class="inp" id="lm" name="module">${prog.modules.map(m => `<option value="${m.n}"${m.n === nextMod ? ' selected' : ''}>${pad(m.n)} ${esc(m.title)}</option>`).join('')}</select></div></div>
-      <label class="f" for="lm2" style="margin-top:12px">second module in the same lesson (optional)</label><select class="inp" id="lm2" name="module2"><option value="">none</option>${prog.modules.map(m => `<option value="${m.n}">${pad(m.n)} ${esc(m.title)}</option>`).join('')}</select>
+  const detail = pickL ? `<div class="section"><div class="sechead"><h2 class="h2">${wd.One} ${pickL.number} · ${esc(lessonTitle(g.programme, pickL))}</h2><p class="small">You see the answers while a quiz is open. Students see the right answers when it closes.</p></div><div class="cols" style="align-items:flex-start">${Q.KINDS.map(k => quizDetail(ctx, pickL, k, size)).join('')}</div></div>` : '';
+  return `<div class="wrap page">${head('proctor --quiz', 'Test your understanding', `Quizzes before and after each ${wd.one} · ${scope(ctx)}`, groupSwitch(ctx) + ag('proctor'))}
+   <div class="cols" style="align-items:flex-start"><div class="card" style="--b:520px;flex:999 1 520px;padding:6px 0"><p class="ch" style="padding:16px 20px 0">${wd.many} of this group <span class="r">students who answered</span></p>${lessons.length ? `<div class="scroll"><table class="tbl"><thead><tr><th>${wd.one}</th><th>modules</th><th>starts</th><th>before</th><th>after</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="fg2" style="padding:0 20px 16px;margin:0">No ${wd.many} yet. Add the first ${wd.one}.</p>'}
+    <p class="note" style="padding:0 20px 12px">The quiz before a ${wd.one} opens 3 days before it and closes when it starts. The quiz after it opens when it ends and stays open for 3 days. ${agS('proctor')} opens and closes them; nothing needs your signal.</p></div>
+    <form method="post" action="/teacher/class/act" class="card" style="flex:1 1 320px">${hidden(ctx)}<input type="hidden" name="action" value="add-lesson"><p class="ch">add a ${wd.one}</p>
+      <div class="cols" style="--b:120px;gap:12px"><div style="flex:0 1 110px"><label class="f" for="ln">${wd.one}</label><input class="inp" id="ln" name="number" type="number" min="1" max="99" value="${nextNo}" required></div><div><label class="f" for="lm">module</label><select class="inp" id="lm" name="module">${prog.modules.map(m => `<option value="${m.n}"${m.n === nextMod ? ' selected' : ''}>${pad(m.n)} ${esc(m.title)}</option>`).join('')}</select></div></div>
+      <label class="f" for="lm2" style="margin-top:12px">second module in the same ${wd.one} (optional)</label><select class="inp" id="lm2" name="module2"><option value="">none</option>${prog.modules.map(m => `<option value="${m.n}">${pad(m.n)} ${esc(m.title)}</option>`).join('')}</select>
       <label class="f" for="ls" style="margin-top:12px">starts (${zoneName()})</label><input class="inp" id="ls" name="starts" type="datetime-local">
       <label class="f" for="lz" style="margin-top:12px">Zoom link</label><input class="inp" id="lz" name="zoom" type="url" placeholder="https://zoom.us/j/...">
-      <button class="btn pri" type="submit" style="margin-top:14px">Add the lesson</button><p class="note">@proctor takes the quiz questions of the modules from the question bank.</p></form></div>
+      <button class="btn pri" type="submit" style="margin-top:14px">Add the ${wd.one}</button><p class="note">@proctor takes the quiz questions of the modules from the question bank.</p></form></div>
    ${detail}</div>`;
 }
 
@@ -146,6 +149,7 @@ export function tClass(ctx) {
 export function tStudy(ctx) {
   const g = ctx.group;
   if (!g) return noGroup();
+  const wd = words(g.programme);
   const prog = programme(g.programme);
   const people = M.members(g.id);
   const week = new Date(Date.now() - 7 * 864e5).toISOString();
@@ -167,7 +171,7 @@ export function tStudy(ctx) {
     <label class="sr" for="qa${x.id}">your answer</label><textarea class="inp" id="qa${x.id}" name="answer" rows="2" maxlength="2000" placeholder="Your answer"></textarea>
     <label class="tog" style="margin-top:8px"><input type="checkbox" name="rule" value="1" checked><span>@tutor uses this answer from now on</span></label>
     <div class="row" style="margin-top:10px"><button type="submit" name="do" value="answer" class="btn sec" style="min-height:40px;font-size:14px">Answer</button><button type="submit" name="do" value="ignore" class="btn out" style="min-height:40px" formnovalidate>ignore</button></div></form>`).join('');
-  return `<div class="wrap page">${head('tutor --report', 'Study alone', `How the class studies between lessons, and what ${agS('tutor')} could not answer · ${scope(ctx)}`, groupSwitch(ctx))}
+  return `<div class="wrap page">${head('tutor --report', 'Study alone', `How the class studies between ${wd.many}, and what ${agS('tutor')} could not answer · ${scope(ctx)}`, groupSwitch(ctx))}
    ${tiles([['practice sessions this week', String(sessions)], ['questions to @tutor', String(asked), 'this week'], ['passed to you', String(passed.length), 'questions outside the rules', passed.length ? 'down' : ''], ['weakest module', weakest ? pad(weakest.n) : '–', weakest ? `practice accuracy ${weakest.v}%` : 'no practice yet', weakest ? 'down' : '']])}
    <div class="cols section" style="align-items:flex-start"><div class="card" style="--b:460px;flex:999 1 460px"><p class="ch">practice accuracy by module <span class="r">class average</span></p>${pm.length ? hbars(pm, { max: 100, fmt: v => `${v}%` }) : '<p class="fg2" style="margin:0">No module has a study page yet.</p>'}<p class="note">Bars in yellow are below 65%. Only modules with a study page are shown.</p></div>
    <div class="card" style="flex:1 1 340px"><p class="ch">questions @tutor passed to you</p>${q || '<p class="fg2" style="margin:0">No questions wait for you. When @tutor cannot answer from the rules, the question appears here without the name of the student who asked.</p>'}
@@ -232,6 +236,7 @@ export function tExam(ctx) {
 export function tProgress(ctx) {
   const g = ctx.group;
   if (!g) return noGroup();
+  const wd = words(g.programme);
   const cr = M.classRows(g.id);
   const prog = programme(g.programme);
   const rows = cr.rows;
@@ -246,8 +251,8 @@ export function tProgress(ctx) {
   const ownPass = rows.filter(r => (hasOwn ? r.own : r.trib) === 'passed').length, ready = rows.filter(r => r.ready.met >= 5).length;
   const exam = hasExam(g.programme);
   const flagged = rows.filter(r => r.flag);
-  const labels = cr.matrix.lessons.map(l => `L${l.number}`);
-  const tips = cr.matrix.lessons.map(l => `Lesson ${l.number}, ${lessonTitle(g.programme, l)}`);
+  const labels = cr.matrix.lessons.map(l => `${wd.abbr}${l.number}`);
+  const tips = cr.matrix.lessons.map(l => `${wd.One} ${l.number}, ${lessonTitle(g.programme, l)}`);
   const bands = [['under 50%', 0, 49], ['50–69%', 50, 69], ['70–84%', 70, 84], ['85–100%', 85, 100]].map((b, i) => { const k = engs.filter(e => e >= b[1] && e <= b[2]).length; return { l: b[0], v: k, tip: `${b[0]} of quiz questions answered\n${k} students`, c: ['var(--seq2)', 'var(--seq3)', 'var(--seq4)', 'var(--seq5)'][i] }; });
   const mc = prog.modules.map(m => {
     const has = moduleContent(g.programme, m.n);
@@ -259,9 +264,9 @@ export function tProgress(ctx) {
   const tr = list.map(r => `<tr><td>${who(r.user)}${r.flag ? ' <span class="chip warn" style="margin-left:6px">flag</span>' : ''}</td><td>${r.live.eng == null ? '–' : `<span class="mini"><i><b style="width:${r.live.eng}%"></b></i><span class="mono" style="font-size:13px">${r.live.eng}%</span></span>`}</td><td class="m">${r.live.beforeScore == null ? '–' : r.live.beforeScore + '%'}</td><td class="m">${r.live.score == null ? '–' : r.live.score + '%'}</td><td class="m">${r.practice == null ? '–' : Math.round(r.practice) + '%'}</td><td class="m">${r.studied} / ${prog.modules.length}</td>${hasOwn ? `<td>${projStat(r.own, r.projs.own)}</td>` : ''}${hasTrib ? `<td>${projStat(r.trib, r.projs.tribunal)}</td>` : ''}${exam ? `<td class="m">${r.ready.met} / ${r.ready.conds.length}</td>` : ''}<td>${trendIc(r.trend)}</td></tr>`).join('')
     + (onlyFlagged ? '' : cr.notRegistered.map(p => `<tr><td>${who(p, null)}</td><td colspan="${(exam ? 9 : 8) - (hasOwn ? 0 : 1) - (hasTrib ? 0 : 1)}" class="muted" style="font-size:14px">Not registered on the site yet</td></tr>`).join(''));
   const pctFmt = { type: 'line', labels, tips, min: 0, max: 100, ticks: [0, 25, 50, 75, 100], fmt: 'pct' };
-  return `<div class="wrap page">${head('analyst --class', 'Class progress', `${scope(ctx)} · ${n} students · ${cr.held} lesson${cr.held === 1 ? '' : 's'} held`, groupSwitch(ctx) + ag('analyst'))}
-   ${tiles([['quiz questions answered', engs.length ? Math.round(M.avg(engs)) + '%' : '–', 'average of registered students'], ['quiz score after lessons', score == null ? '–' : Math.round(score) + '%', bscore == null ? (labels.length ? `lessons ${cr.matrix.lessons[0].number} to ${cr.matrix.lessons[cr.matrix.lessons.length - 1].number}` : 'no quiz closed yet') : `before lessons ${Math.round(bscore)}%`], ['modules studied', `${med}<small> of ${prog.modules.length}</small>`, 'median student'], [hasOwn ? 'individual projects passing' : 'tribunals passing', `${ownPass}<small> of ${n}</small>`],  ...(exam ? [['exam ready', `${ready}<small> of ${n}</small>`, '5 or 6 conditions met']] : []), ['flagged by @analyst', String(flagged.length), 'need your attention', flagged.length ? 'down' : '']])}
-   ${labels.length ? `<div class="cols section"><div class="card" style="--b:380px"><p class="ch">quiz questions answered <span class="r">per lesson</span></p>${chart({ ...pctFmt, aria: 'Share of quiz questions answered by the class, per lesson.', series: [{ name: 'Answered', values: avgs.map(a => a.answeredRate), color: '#3DDC97' }] }, 210)}</div><div class="card" style="--b:380px"><p class="ch">quiz score of the class <span class="r">before and after each lesson</span></p><div class="legend"><span><i></i>after</span><span><i style="background:#E3B341"></i>before</span></div>${chart({ ...pctFmt, aria: 'Average quiz score of the class before and after each lesson.', series: [{ name: 'After', values: avgs.map(a => a.score), color: '#3DDC97' }, { name: 'Before', values: avgs.map(a => a.beforeScore), color: '#E3B341' }] }, 210)}</div></div>` : ''}
+  return `<div class="wrap page">${head('analyst --class', 'Class progress', `${scope(ctx)} · ${n} students · ${cr.held} ${cr.held === 1 ? wd.one : wd.many} held`, groupSwitch(ctx) + ag('analyst'))}
+   ${tiles([['quiz questions answered', engs.length ? Math.round(M.avg(engs)) + '%' : '–', 'average of registered students'], [`quiz score after ${wd.many}`, score == null ? '–' : Math.round(score) + '%', bscore == null ? (labels.length ? `${wd.many} ${cr.matrix.lessons[0].number} to ${cr.matrix.lessons[cr.matrix.lessons.length - 1].number}` : 'no quiz closed yet') : `before ${wd.many} ${Math.round(bscore)}%`], ['modules studied', `${med}<small> of ${prog.modules.length}</small>`, 'median student'], [hasOwn ? 'individual projects passing' : 'tribunals passing', `${ownPass}<small> of ${n}</small>`],  ...(exam ? [['exam ready', `${ready}<small> of ${n}</small>`, '5 or 6 conditions met']] : []), ['flagged by @analyst', String(flagged.length), 'need your attention', flagged.length ? 'down' : '']])}
+   ${labels.length ? `<div class="cols section"><div class="card" style="--b:380px"><p class="ch">quiz questions answered <span class="r">per ${wd.one}</span></p>${chart({ ...pctFmt, aria: `Share of quiz questions answered by the class, per ${wd.one}.`, series: [{ name: 'Answered', values: avgs.map(a => a.answeredRate), color: '#3DDC97' }] }, 210)}</div><div class="card" style="--b:380px"><p class="ch">quiz score of the class <span class="r">before and after each ${wd.one}</span></p><div class="legend"><span><i></i>after</span><span><i style="background:#E3B341"></i>before</span></div>${chart({ ...pctFmt, aria: `Average quiz score of the class before and after each ${wd.one}.`, series: [{ name: 'After', values: avgs.map(a => a.score), color: '#3DDC97' }, { name: 'Before', values: avgs.map(a => a.beforeScore), color: '#E3B341' }] }, 210)}</div></div>` : ''}
    <div class="cols section"><div class="card" style="--b:300px"><p class="ch">students by quiz engagement</p>${cols(bands, { h: 180, aria: 'Students by share of quiz questions answered' })}</div><div class="card" style="--b:440px;flex:999 1 440px"><p class="ch">modules studied by the class <span class="r">% of students</span></p>${cols(mc, { h: 180, max: 100, aria: 'Share of students who studied each module' })}<p class="note">A module counts as studied when every practice exercise on its study page is done.</p></div></div>
    <div class="section card"><p class="ch">flags from @analyst <span class="r">${flagged.length} students</span></p>${flagged.slice(0, 8).map(r => `<div class="li"><div class="t"><b style="font-size:14px">${who(r.user)}</b><span>${esc(r.flag)}</span></div>${r.user.role === 'student' ? `<a class="btn sec" style="min-height:40px;font-size:14px" href="mailto:${esc(r.user.email)}?subject=${encodeURIComponent(prog.title)}">Write</a>` : ''}</div>`).join('') || '<p class="fg2" style="margin:0">No student is flagged.</p>'}</div>
    <div class="section"><div class="sechead"><h2 class="h2">Students</h2><div class="row"><a class="tog" aria-pressed="${onlyFlagged}" href="/teacher/progress${gq(ctx)}${onlyFlagged ? '' : '&flagged=1'}">show flagged only</a><a class="btn out" href="/teacher/export.csv${gq(ctx)}">export CSV for Moodle</a></div></div><div class="card" style="padding:6px 0"><div class="scroll"><table class="tbl" style="min-width:940px"><thead><tr><th>student</th><th>answered</th><th>before</th><th>after</th><th>practice</th><th>modules</th>${hasOwn ? '<th>individual project</th>' : ''}${hasTrib ? '<th>tribunal</th>' : ''}${exam ? '<th>exam</th>' : ''}<th>trend</th></tr></thead><tbody>${tr || '<tr><td colspan="10" class="muted">No students to show.</td></tr>'}</tbody></table></div></div></div></div>`;
@@ -283,12 +288,13 @@ function heatColor(v) {
 }
 
 function findings(s, g) {
+  const wd = words(g.programme);
   const out = [];
   const shown = s.lessons.filter(l => l.shown);
-  if (!shown.length) return ['No lesson has 5 ratings yet. The report fills in once 5 students have rated a lesson.'];
+  if (!shown.length) return [`No ${wd.one} has 5 ratings yet. The report fills in once 5 students have rated a ${wd.one}.`];
   if (s.first != null && s.last != null) {
     const half = Math.ceil(shown.length / 2);
-    const a = `lessons ${shown[0].number} to ${shown[half - 1].number}`, b = `lessons ${shown[half].number} to ${shown[shown.length - 1].number}`;
+    const a = `${wd.many} ${shown[0].number} to ${shown[half - 1].number}`, b = `${wd.many} ${shown[half].number} to ${shown[shown.length - 1].number}`;
     out.push(s.last < s.first - 0.05 ? `Satisfaction has slipped a little. ${a[0].toUpperCase() + a.slice(1)} averaged ${r1(s.first)} of 5, and ${b} averaged ${r1(s.last)}.` : s.last > s.first + 0.05 ? `Satisfaction has risen. ${a[0].toUpperCase() + a.slice(1)} averaged ${r1(s.first)} of 5, and ${b} averaged ${r1(s.last)}.` : `Satisfaction is steady at about ${r1(s.avgRating)} of 5.`);
   }
   if (s.dims) {
@@ -302,7 +308,7 @@ function findings(s, g) {
   if (shown.length >= 3) {
     const tally = all("SELECT blocked FROM lesson_ratings WHERE lesson_id = ?", lowest.id).flatMap(r => JSON.parse(r.blocked || '[]'));
     const top = Object.entries(tally.reduce((m, t) => ({ ...m, [t]: (m[t] || 0) + 1 }), {})).sort((a, b) => b[1] - a[1])[0];
-    out.push(`Lesson ${lowest.number} got the lowest rating, ${r1(lowest.avg)}${top && top[1] >= M.MIN_GROUP ? `, and the most common answer to what got in the way was "${top[0].toLowerCase()}"` : ''}.`);
+    out.push(`${wd.One} ${lowest.number} got the lowest rating, ${r1(lowest.avg)}${top && top[1] >= M.MIN_GROUP ? `, and the most common answer to what got in the way was "${top[0].toLowerCase()}"` : ''}.`);
   }
   return out;
 }
@@ -310,23 +316,24 @@ function findings(s, g) {
 export function tSatisfaction(ctx) {
   const g = ctx.group;
   if (!g) return noGroup();
+  const wd = words(g.programme);
   const s = M.satisfaction(g.id);
   const shown = s.lessons.filter(l => l.shown);
-  const rangeTxt = s.lessons.length ? `Lessons ${s.lessons[0].number} to ${s.lessons[s.lessons.length - 1].number}` : 'No lessons held yet';
+  const rangeTxt = s.lessons.length ? `${wd.Many} ${s.lessons[0].number} to ${s.lessons[s.lessons.length - 1].number}` : `No ${wd.many} held yet`;
   const weakest = s.dims ? [...s.dims].filter(d => d.v != null).sort((a, b) => a.v - b.v)[0] : null;
   const themesSaved = (() => { try { return JSON.parse(setting(`themes:${g.id}`, 'null')); } catch { return null; } })();
   const survey = M.openSurvey(g.id);
   const surveyAnswers = survey ? get('SELECT COUNT(*) AS n FROM survey_answers WHERE survey_id = ?', survey.id).n : 0;
   const half = Math.ceil(shown.length / 2);
-  const avgTxt = s.first != null ? `lessons ${shown[half].number}–${shown[shown.length - 1].number}: ${r1(s.last)}, lessons ${shown[0].number}–${shown[half - 1].number}: ${r1(s.first)}` : '';
+  const avgTxt = s.first != null ? `${wd.many} ${shown[half].number}–${shown[shown.length - 1].number}: ${r1(s.last)}, ${wd.many} ${shown[0].number}–${shown[half - 1].number}: ${r1(s.first)}` : '';
 
   const vals = s.lessons.map(l => (l.shown ? l.avg : null));
   const minV = Math.min(...vals.filter(v => v != null), 5);
   const lo = Math.max(1, Math.floor((minV - 0.3) * 2) / 2);
   const ticks = []; for (let t = lo; t <= 5.0001; t += (5 - lo) > 2 ? 1 : 0.5) ticks.push(Math.round(t * 10) / 10);
-  const trend = shown.length ? chart({ type: 'line', labels: s.lessons.map(l => `L${l.number}`), tips: s.lessons.map(l => `Lesson ${l.number}\n${l.n} of ${s.size} rated${l.shown ? '' : '\nfewer than 5 ratings, not shown'}`), min: lo, max: 5, ticks, fmt: 'r1', aria: 'Average lesson rating per lesson.', series: [{ name: 'Lesson rating', values: vals, color: '#3DDC97' }, { name: 'Course average', values: s.lessons.map(() => s.avgRating), color: '#8B949E', dash: true }] }) : '<p class="fg2" style="margin:0">The chart appears when a lesson has 5 ratings.</p>';
+  const trend = shown.length ? chart({ type: 'line', labels: s.lessons.map(l => `${wd.abbr}${l.number}`), tips: s.lessons.map(l => `${wd.One} ${l.number}\n${l.n} of ${s.size} rated${l.shown ? '' : '\nfewer than 5 ratings, not shown'}`), min: lo, max: 5, ticks, fmt: 'r1', aria: `Average ${wd.one} rating per ${wd.one}.`, series: [{ name: 'Lesson rating', values: vals, color: '#3DDC97' }, { name: 'Course average', values: s.lessons.map(() => s.avgRating), color: '#8B949E', dash: true }] }) : `<p class="fg2" style="margin:0">The chart appears when a ${wd.one} has 5 ratings.</p>`;
 
-  const resp = cols(s.lessons.map(l => ({ l: `L${l.number}`, v: l.rate || 0, tip: `Lesson ${l.number}\n${l.n} of ${s.size} rated (${l.rate || 0}%)` })), { h: 200, max: 100, fmt: v => v, aria: 'Response rate per lesson' });
+  const resp = cols(s.lessons.map(l => ({ l: `${wd.abbr}${l.number}`, v: l.rate || 0, tip: `${wd.One} ${l.number}\n${l.n} of ${s.size} rated (${l.rate || 0}%)` })), { h: 200, max: 100, fmt: v => v, aria: `Response rate per ${wd.one}` });
   const dimsCard = s.dims
     ? `${s.earlier ? '<div class="legend"><span><i class="sq"></i>latest survey</span><span><i style="width:2px;height:14px;background:var(--fg2)"></i>earlier survey</span></div>' : ''}${hbars(s.dims.map(d => ({ l: d.label, v: d.v, p: d.prev, w: d.v != null && d.v < 3.5, tip: `${d.label}\nlatest ${r1(d.v)}${d.prev != null ? ` · earlier ${r1(d.prev)}` : ''}` })), { min: 1, max: 5, fmt: v => r1(v) })}<p class="note">Scale from 1 to 5. Yellow bars are below 3.5.</p>`
     : '<p class="fg2" style="margin:0">The dimensions appear when a survey has 5 answers.</p>';
@@ -341,7 +348,7 @@ export function tSatisfaction(ctx) {
     const cmax = Math.max(...themesSaved.themes.map(t => t.count || 0), 1);
     const toneMap = { positive: ['ok', 'positive'], negative: ['bad', 'negative'], request: ['warn', 'request'] };
     themes = `<div class="scroll"><table class="tbl" style="min-width:820px"><thead><tr><th>theme</th><th>comments</th><th>tone</th><th>example comment</th></tr></thead><tbody>${themesSaved.themes.map(t => `<tr><td style="font-weight:700">${esc(t.theme)}</td><td><span class="mini"><i><b style="width:${((t.count || 0) / cmax) * 100}%"></b></i><span class="mono" style="font-size:13px">${t.count}</span></span></td><td>${stat(...(toneMap[t.tone] || ['none', t.tone || '']))}</td><td class="fg2" style="font-size:14px">“${esc(t.example)}”</td></tr>`).join('')}</tbody></table></div><p class="small" style="padding:10px 20px">Grouped ${esc(fmtDate(themesSaved.at))} from ${themesSaved.n} comments.</p>`;
-  } else themes = `<div style="padding:0 20px 16px">${s.comments.slice(-20).reverse().map(c => `<p class="fg2" style="margin:0 0 8px;font-size:14.5px">“${esc(c.text)}” <span class="mono small">lesson ${c.lesson}</span></p>`).join('')}</div>`;
+  } else themes = `<div style="padding:0 20px 16px">${s.comments.slice(-20).reverse().map(c => `<p class="fg2" style="margin:0 0 8px;font-size:14.5px">“${esc(c.text)}” <span class="mono small">${wd.one} ${c.lesson}</span></p>`).join('')}</div>`;
   const themeBtn = s.comments.length >= M.MIN_GROUP ? (aiAvailable() ? `<form method="post" action="/teacher/satisfaction/themes" class="inline" style="padding:0 20px 16px;display:block">${hidden(ctx)}<button class="btn out" type="submit">${themesSaved ? 'group the comments again' : 'group the comments into themes'}</button></form>` : '<p class="small" style="padding:0 20px 16px">Grouping comments into themes needs OPENROUTER_API_KEY in the pod. Until then, the latest comments are listed.</p>') : '';
 
   const surveyCard = survey
@@ -349,18 +356,18 @@ export function tSatisfaction(ctx) {
     : `<form method="post" action="/teacher/satisfaction/survey" class="card">${hidden(ctx)}<input type="hidden" name="action" value="open"><p class="ch">course survey</p><p class="fg2" style="margin:0 0 12px;font-size:15px">Open the survey of 6 dimensions twice in the program, at the start and in the middle.</p><label class="f" for="sl">name</label><select class="inp" id="sl" name="label"><option>First survey</option><option>Mid-course survey</option><option>End-of-course survey</option></select><button class="btn pri" style="margin-top:12px">Open the survey</button></form>`;
 
   return `<div class="wrap page">${head('analyst --satisfaction', 'Student satisfaction', `${rangeTxt} · ${scope(ctx)} · ${s.size} students. Ratings are shown only for groups of 5 or more.`, groupSwitch(ctx) + ag('analyst'))}
-   ${tiles([['satisfaction index', s.index == null ? '–' : `${s.index}<small> of 100</small>`, 'from lesson ratings'], ['average lesson rating', s.avgRating == null ? '–' : `${r1(s.avgRating)}<small> of 5</small>`, avgTxt, s.last != null && s.last < s.first ? 'down' : ''], ['response rate', s.responseRate == null ? '–' : `${s.responseRate}%`, 'of possible lesson ratings'], ['recommend score', s.recommend ? `${s.recommend.score > 0 ? '+' : ''}${s.recommend.score}` : '–', s.recommend ? `${s.recommend.prom}% promoters · ${s.recommend.det}% detractors` : 'from the latest survey'], ['weakest dimension', weakest ? esc(weakest.label) : '–', weakest ? `${r1(weakest.v)} of 5${weakest.prev != null ? `, ${weakest.v < weakest.prev ? 'down' : 'up'} from ${r1(weakest.prev)}` : ''}` : 'from the latest survey', weakest && weakest.prev != null && weakest.v < weakest.prev ? 'down' : ''], ['written comments', String(s.commentCount), themesSaved && themesSaved.themes ? `${themesSaved.themes.length} themes found by @analyst` : '']])}
+   ${tiles([['satisfaction index', s.index == null ? '–' : `${s.index}<small> of 100</small>`, `from ${wd.one} ratings`], [`average ${wd.one} rating`, s.avgRating == null ? '–' : `${r1(s.avgRating)}<small> of 5</small>`, avgTxt, s.last != null && s.last < s.first ? 'down' : ''], ['response rate', s.responseRate == null ? '–' : `${s.responseRate}%`, `of possible ${wd.one} ratings`], ['recommend score', s.recommend ? `${s.recommend.score > 0 ? '+' : ''}${s.recommend.score}` : '–', s.recommend ? `${s.recommend.prom}% promoters · ${s.recommend.det}% detractors` : 'from the latest survey'], ['weakest dimension', weakest ? esc(weakest.label) : '–', weakest ? `${r1(weakest.v)} of 5${weakest.prev != null ? `, ${weakest.v < weakest.prev ? 'down' : 'up'} from ${r1(weakest.prev)}` : ''}` : 'from the latest survey', weakest && weakest.prev != null && weakest.v < weakest.prev ? 'down' : ''], ['written comments', String(s.commentCount), themesSaved && themesSaved.themes ? `${themesSaved.themes.length} themes found by @analyst` : '']])}
    <div class="cols section" style="align-items:flex-start"><div class="card hl" style="--b:460px;flex:999 1 460px"><p class="ch">what @analyst found</p><div class="stack" style="gap:10px">${findings(s, g).map((t, i) => `<p class="row" style="flex-wrap:nowrap;align-items:flex-start;margin:0;font-size:15.5px"><span class="chip" style="flex:0 0 auto">${i + 1}</span><span class="fg2">${esc(t)}</span></p>`).join('')}</div></div><div style="flex:1 1 300px" class="stack">${surveyCard}<div class="card"><p class="ch">onboarding questionnaire</p><p style="margin:0 0 6px;font-size:28px;font-weight:800;line-height:1">${O.results(g.id).n} <span style="font-size:16px;color:var(--muted);font-weight:600">of ${s.size} answered</span></p><p class="fg2" style="margin:0 0 14px;font-size:15px">Each new student answers it once, after the first sign-in.</p><a class="btn sec" href="/teacher/onboarding${ctx.groupQuery}">See the questionnaire and the totals</a></div></div></div>
-   <div class="cols section"><div class="card" style="--b:440px;flex:999 1 440px"><p class="ch">lesson rating <span class="r">average of 1 to 5</span></p>${shown.length ? `<div class="legend"><span><i></i>Lesson rating</span><span><i class="ref"></i>Course average ${r1(s.avgRating)}</span></div>` : ''}${trend}
-    ${s.lessons.length ? `<details class="data"><summary>show as a table</summary><div class="scroll"><table class="tbl"><thead><tr><th>lesson</th><th>rating</th><th>answers</th></tr></thead><tbody>${s.lessons.map(l => `<tr><td class="m">${l.number}</td><td class="m">${l.shown ? r1(l.avg) : 'fewer than 5'}</td><td class="m">${l.n} of ${s.size}</td></tr>`).join('')}</tbody></table></div></details>` : ''}</div>
-   <div class="card" style="flex:1 1 320px"><p class="ch">response rate <span class="r">% of the class</span></p>${s.lessons.length ? resp : '<p class="fg2" style="margin:0">No lessons held yet.</p>'}<p class="note">Below 60% a lesson's rating is uncertain.</p></div></div>
+   <div class="cols section"><div class="card" style="--b:440px;flex:999 1 440px"><p class="ch">${wd.one} rating <span class="r">average of 1 to 5</span></p>${shown.length ? `<div class="legend"><span><i></i>${wd.One} rating</span><span><i class="ref"></i>Course average ${r1(s.avgRating)}</span></div>` : ''}${trend}
+    ${s.lessons.length ? `<details class="data"><summary>show as a table</summary><div class="scroll"><table class="tbl"><thead><tr><th>${wd.one}</th><th>rating</th><th>answers</th></tr></thead><tbody>${s.lessons.map(l => `<tr><td class="m">${l.number}</td><td class="m">${l.shown ? r1(l.avg) : 'fewer than 5'}</td><td class="m">${l.n} of ${s.size}</td></tr>`).join('')}</tbody></table></div></details>` : ''}</div>
+   <div class="card" style="flex:1 1 320px"><p class="ch">response rate <span class="r">% of the class</span></p>${s.lessons.length ? resp : `<p class="fg2" style="margin:0">No ${wd.many} held yet.</p>`}<p class="note">Below 60% a ${wd.one}'s rating is uncertain.</p></div></div>
    <div class="cols section"><div class="card" style="--b:420px"><p class="ch">dimensions <span class="r">${s.latest ? `${esc(s.latest.label.toLowerCase())} · ${s.latest.n} answers` : 'course survey'}</span></p>${dimsCard}</div>
    <div class="card" style="--b:420px"><p class="ch">what drives satisfaction <span class="r">importance against score</span></p>${drivers}</div></div>
    <div class="cols section"><div class="card" style="--b:440px;flex:999 1 440px"><p class="ch">ratings by module <span class="r">clarity, from the study pages</span></p>${modRows}</div>
    <div class="card" style="flex:1 1 320px"><p class="ch">would recommend the course <span class="r">0 to 10${s.recommend ? ` · ${s.recommend.n} answers` : ''}</span></p>${rec}</div></div>
    <div class="section card" style="padding:6px 0"><p class="ch" style="padding:16px 20px 0">${themesSaved && themesSaved.themes && s.comments.length >= M.MIN_GROUP ? 'themes in written comments' : 'written comments'} <span class="r">${s.commentCount} comments${themesSaved && themesSaved.themes ? ' · grouped by @analyst' : ''}</span></p>${themes}${themeBtn}</div>
    <div class="section card flat"><p class="ch">how satisfaction is measured</p><div class="cols" style="--b:220px;gap:18px">
-   ${[['After each lesson', 'A rating from 1 to 5, what helped, what got in the way, and an optional comment. It takes about 20 seconds.'], ['After each module', 'A clarity rating from 1 to 5 at the end of the study page.'], ['Twice per course', 'A survey of 6 dimensions and the question whether the student would recommend the course.'], ['Once, at the start', 'The <a href="/teacher/onboarding' + (ctx.groupQuery || '') + '">onboarding questionnaire</a>: what each student has done so far and where they are heading.'], ['Privacy', 'You see results only from 5 or more students, and no answer affects a grade.']].map(x => `<div><p style="margin:0 0 4px;font-weight:800">${x[0]}</p><p class="fg2" style="margin:0;font-size:14.5px">${x[1]}</p></div>`).join('')}
+   ${[[`After each ${wd.one}`, 'A rating from 1 to 5, what helped, what got in the way, and an optional comment. It takes about 20 seconds.'], ['After each module', 'A clarity rating from 1 to 5 at the end of the study page.'], ['Twice per course', 'A survey of 6 dimensions and the question whether the student would recommend the course.'], ['Once, at the start', 'The <a href="/teacher/onboarding' + (ctx.groupQuery || '') + '">onboarding questionnaire</a>: what each student has done so far and where they are heading.'], ['Privacy', 'You see results only from 5 or more students, and no answer affects a grade.']].map(x => `<div><p style="margin:0 0 4px;font-weight:800">${x[0]}</p><p class="fg2" style="margin:0;font-size:14.5px">${x[1]}</p></div>`).join('')}
    </div></div></div>`;
 }
 
@@ -408,7 +415,7 @@ export function tAccess(ctx) {
   const rt = g && !g.is_demo ? retentionOf(g) : null;
   const keepCard = !rt ? '' : `<div class="card section${rt.overdue ? ' warnb' : ''}"><p class="ch"${rt.overdue ? ' style="color:var(--warn)"' : ''}>data of this group</p>${
     rt.purged ? `<p style="margin:0">The personal data of this group was deleted on ${esc(fmtDay(rt.purged))}. Ratings and survey figures stay, with the names of the students deleted.</p>`
-    : !rt.courseEnd ? `<p style="margin:0">The group has no lessons yet, so its course has no end date.</p>`
+    : !rt.courseEnd ? `<p style="margin:0">The group has no ${words(g.programme).many} yet, so its course has no end date.</p>`
     : `<p style="margin:0 0 6px">The course ends on ${esc(fmtDay(rt.courseEnd))}. The notice to students is due on ${esc(fmtDay(rt.noticeDue))}, ${NOTICE_MONTHS} months later.</p>${
       rt.noticeSent ? `<p style="margin:0 0 10px"><b>Notice sent on ${esc(fmtDay(rt.noticeSent))}. The data will be deleted on ${esc(fmtDay(rt.deleteAt))}.</b></p><form method="post" action="/teacher/access/notice" class="inline" data-confirm="Stop the deletion? The data stays until you mark a notice sent again.">${hidden(ctx)}<button class="btn sec" name="action" value="cancel" style="min-height:40px;font-size:14px">Stop the deletion</button></form>`
       : rt.canSend ? `<p style="margin:0 0 10px">${rt.overdue ? '<b>The notice is overdue.</b> ' : ''}Email the students that they have ${NOTICE_DAYS} days to download their data from My account, then mark the notice sent.</p><form method="post" action="/teacher/access/notice" class="inline" data-confirm="Mark the notice sent? The site deletes the group's data in ${NOTICE_DAYS} days.">${hidden(ctx)}<button class="btn pri" name="action" value="sent" style="min-height:40px;font-size:14px">Notice sent</button></form>`
@@ -421,7 +428,7 @@ export function tAccess(ctx) {
     <div class="stack" style="--b:280px;gap:14px"><div><label class="f" for="pi">institution</label><input class="inp" id="pi" name="institution" maxlength="120" value="${esc(g && !g.is_demo ? g.institution : 'Holon Institute of Technology')}"></div><div><label class="f" for="pg">group</label><input class="inp" id="pg" name="code" maxlength="40" placeholder="62121-31" value="${esc(g && !g.is_demo ? g.code : '')}"></div><div><label class="f" for="pp">program</label><select class="inp" id="pp" name="programme">${progs.map(p => `<option value="${p}">${esc(programme(p).label || programme(p).title)}</option>`).join('')}</select></div></div></div>
     <div class="row" style="margin-top:16px"><button type="submit" class="btn pri">Add to the list</button><label class="btn sec" for="pf" style="cursor:pointer">Upload a CSV</label><input type="file" id="pf" accept=".csv,text/csv" class="sr" data-csv-file><span class="small">From a CSV file the site reads only 5 columns: first name, last name, email, group and institution. It never imports ID numbers. A group or institution in the file overrides the one above. Where a name is missing, it comes from the student’s Google account, and each student can change their name on My account.</span></div></form>
    ${g && !g.is_demo ? `<div class="card section" style="padding:0"><div class="row" style="justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line)"><h2 class="h3" style="margin:0">Permitted addresses · ${esc(M.groupLabel(g))}</h2><a class="btn out" href="/teacher/export.csv${gq(ctx)}">export CSV for Moodle</a></div>
-    <div class="scroll"><table class="tbl" style="min-width:640px"><thead><tr><th>email</th><th>status</th><th>last sign-in</th><th></th></tr></thead><tbody>${rows || '<tr><td colspan="4" class="muted">No addresses yet.</td></tr>'}</tbody></table></div><p class="small" style="padding:12px 20px">${permitted.length} addresses. The Moodle export has 4 columns, the email address, the engagement figure and the quiz scores before and after lessons, and Moodle matches each row by email.</p></div>` : ''}
+    <div class="scroll"><table class="tbl" style="min-width:640px"><thead><tr><th>email</th><th>status</th><th>last sign-in</th><th></th></tr></thead><tbody>${rows || '<tr><td colspan="4" class="muted">No addresses yet.</td></tr>'}</tbody></table></div><p class="small" style="padding:12px 20px">${permitted.length} addresses. The Moodle export has 4 columns, the email address, the engagement figure and the quiz scores before and after ${g ? words(g.programme).many : 'classes'}, and Moodle matches each row by email.</p></div>` : ''}
    ${joinCards(ctx, g)}
    ${keepCard}
    <div class="cols section" style="align-items:flex-start">
@@ -440,7 +447,7 @@ export function tAccess(ctx) {
 const PERMS = {
   steward: ['assign tasks, pass on messages, write the daily brief', 'nothing; it only reports'],
   registrar: ['check registrations, place students in groups', 'add an address to the list'],
-  proctor: ['open and close the lesson quizzes by the calendar, record answers', 'change a quiz question or a quiz time'],
+  proctor: ['open and close the quizzes by the calendar, record answers', 'change a quiz question or a quiz time'],
   tutor: ['answer from the rules and the materials', 'answer a question outside the rules'],
   reviewer: ['run checks, write feedback', 'nothing; it never grades'],
   examiner: ['track readiness against the conditions', 'publish an exam, change the conditions'],

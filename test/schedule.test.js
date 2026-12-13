@@ -49,8 +49,8 @@ test('the Teaching Assistant gets the date and the group schedule, without names
   const g = db.get("SELECT * FROM groups WHERE code = 'sched-1'");
   const t = scheduleContext(g, new Date('2026-11-01T06:00:00Z'));
   assert.match(t, /^Today is Sunday, November 1, 2026/);
-  assert.match(t, /Lesson 2, Sun, Nov 1, 2026, 10:00–13:00 \[today\]/);
-  assert.match(t, /Lesson 3, .*Project work and presentations/);
+  assert.match(t, /Class 2, Sun, Nov 1, 2026, 10:00–13:00 \[today\]/);
+  assert.match(t, /Class 3, .*Project work and presentations/);
   assert.match(t, /Hanukkah/);
   assert.match(t, /Classes are on campus, in room 3-101 \(building 3\)\./);
   db.run('UPDATE lessons SET zoom_url = ? WHERE group_id = ?', 'https://zoom.example/j/1', g.id);
@@ -65,10 +65,10 @@ test('the Teaching Assistant gets the date and the group schedule, without names
   // and the Teaching Assistant must not send its students to the room.
   db.run('UPDATE lessons SET room = NULL WHERE group_id = ? AND number = 3', g.id);
   const zoomOnly = scheduleContext(g, new Date('2026-11-01T06:00:00Z'));
-  assert.match(zoomOnly, /Lesson 3, [^\n]*, on Zoom only/);
-  assert.match(zoomOnly, /Lesson 2, [^\n]*, on campus in room 3-101/);
-  assert.match(zoomOnly, /Lessons are on campus, in room 3-101 \(building 3\), except those marked on Zoom only\./);
-  assert.ok(!zoomOnly.includes('Classes are on campus'));
+  assert.match(zoomOnly, /Class 3, [^\n]*, on Zoom only/);
+  assert.match(zoomOnly, /Class 2, [^\n]*, on campus in room 3-101/);
+  assert.match(zoomOnly, /Classes are on campus, in room 3-101 \(building 3\), except those marked on Zoom only\./);
+  assert.ok(!zoomOnly.includes('Classes are on campus, in room 3-101 (building 3).'));
   db.run("UPDATE lessons SET room = '3-101' WHERE group_id = ? AND number = 3", g.id);
 });
 

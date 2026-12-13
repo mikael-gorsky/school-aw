@@ -3,6 +3,7 @@
   "id": "ase-plaksha",
   "base": "ase",
   "title": "Agentic software engineering",
+  "unit": "session",
   "label": "ASE at Plaksha University",
   "exam": false,
   "timeZone": "Asia/Kolkata",

@@ -14,18 +14,18 @@ const DEMO_LESSONS = [[1], [2, 3], [4, 6], [5, 7], [8, 9], [10], [11], [12, 13],
 const HELPED = ['Quizzes', 'Examples', 'Slides', 'Pace', 'Questions and answers'];
 const BLOCKED = ['Too fast', 'Too slow', 'Unclear slides', 'Sound or video', 'Too much at once'];
 const COMMENTS = [
-  'The quiz after the lesson showed me what I had missed.',
+  'The quiz after the class showed me what I had missed.',
   'Too much material in the last block. I could not follow the pace.',
   'The examples from real projects helped most.',
-  'Please share the slides before the lesson.',
-  'Good lesson, but the sound on Zoom dropped twice.',
+  'Please share the slides before the class.',
+  'Good class, but the sound on Zoom dropped twice.',
   'I liked that we discussed the wrong answers, not only the right one.',
   'The pace was too fast after the break.',
   'The part about verifying the agent was the most useful so far.',
   'More time for questions at the end, please.',
   'Clear explanation of the context file.',
-  'Too many new terms in one lesson.',
-  'The quiz before the lesson is a good way to start.',
+  'Too many new terms in one class.',
+  'The quiz before the class is a good way to start.',
 ];
 
 function rng(seed) {
@@ -41,8 +41,8 @@ export function demoGroup() {
 function quizFor(modules, kind) {
   const real = quizItemsFor(DEMO.programme, modules, kind);
   if (real.length) return real;
-  const opts = [['a', 'The answer the lesson gave.'], ['b', 'A common mistake.'], ['c', 'A second common mistake.'], ['d', 'An answer outside the lesson.']];
-  return Array.from({ length: SIZE[kind] }, (_, i) => ({ kind, label: `Module ${modules[0]}`, question: `Sample question ${i + 1} ${kind} the lesson on module ${modules[0]}.`, options: opts, correct: 'a' }));
+  const opts = [['a', 'The answer the class gave.'], ['b', 'A common mistake.'], ['c', 'A second common mistake.'], ['d', 'An answer outside the class.']];
+  return Array.from({ length: SIZE[kind] }, (_, i) => ({ kind, label: `Module ${modules[0]}`, question: `Sample question ${i + 1} ${kind} the class on module ${modules[0]}.`, options: opts, correct: 'a' }));
 }
 
 function clear() {

@@ -173,7 +173,7 @@ export function saveQuizAnswers(user, lessonId, kind, choices, t = Date.now()) {
 export const myQuizAnswers = (userId, lessonId, kind) => Object.fromEntries(all(
   'SELECT a.item_id, a.choice FROM answers a JOIN items i ON i.id = a.item_id WHERE a.user_id = ? AND i.lesson_id = ? AND i.kind = ?', userId, lessonId, kind).map(r => [r.item_id, r.choice]));
 
-export const KIND_LABEL = { before: 'before the lesson', after: 'after the lesson' };
+export const KIND_LABEL = { before: 'before the class', after: 'after the class' };
 
 // ---------- the written task (decision of 10 December 2026) ----------
 // The test after a session may end with 1 written task, set per session in

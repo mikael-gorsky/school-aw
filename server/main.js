@@ -22,7 +22,7 @@ const keep = () => { try { retentionCheck(); } catch (e) { console.error(`The da
 keep();
 setInterval(keep, 10 * 60e3).unref();
 
-if (!config.sessionSecretIsSet) console.warn('SESSION_SECRET is not set. Sessions end on every restart, and students could rate a lesson again. Add it in the Secrets panel.');
+if (!config.sessionSecretIsSet) console.warn('SESSION_SECRET is not set. Sessions end on every restart, and students could rate a class again. Add it in the Secrets panel.');
 if (!config.teacherEmails.length) console.warn('TEACHER_EMAILS is not set. Nobody can sign in as the teacher.');
 if (config.devLogin) console.warn('DEV_LOGIN is set. Anyone can sign in as any address. Never set it in the pod.');
 
