@@ -6,7 +6,7 @@
 // address is theirs; that files the request. Only the teacher confirms a
 // request, which puts the address on the group's list; agents never add a
 // person to a group.
-import { all, get, run, now, log, lastInitial } from './db.js';
+import { all, get, run, now, log, lastInitial, setting } from './db.js';
 import { config } from './config.js';
 import { programme } from './content.js';
 import { sendMail } from './mail.js';
@@ -68,7 +68,21 @@ export async function requestJoin(email, code, profile = {}) {
     emailed = await sendMail({ to: email, subject: 'Your registration on the theagentic.work website', text: waitingEmail(g, r) });
     if (emailed) run('UPDATE join_requests SET emailed = 1 WHERE id = ?', r.id);
   }
+  if (fresh) await notifyTeacher(g, r);
   return { request: r, group: g, emailed };
+}
+
+// Each new request is announced to the teacher by email (owner's decision of
+// 14 December 2026). The address is the setting join_notify_email, kept in the
+// database and not in the code, since the repository is public.
+async function notifyTeacher(g, r) {
+  const to = setting('join_notify_email');
+  if (!to) return false;
+  const waiting = get("SELECT COUNT(*) AS n FROM join_requests WHERE group_id = ? AND state = 'waiting'", g.id).n;
+  return sendMail({ to, subject: `Registration request: ${r.first_name || r.email} (${g.institution})`, text: [
+    `${r.first_name || 'A student'} asked to register for ${g.institution} · group ${g.code}, with the address ${r.email}.`, '',
+    `Requests of this group waiting for you: ${waiting}.`, '',
+    `Confirm or decline on Groups and access: ${config.baseUrl}/teacher/access`].join('\n') });
 }
 
 // The teacher's decision on a request.

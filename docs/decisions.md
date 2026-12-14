@@ -255,3 +255,7 @@ A meeting of the course is a "session" in the Plaksha program, as its course out
 ### 14 December 2026: the onboarding questionnaire only at the start of a course
 
 The onboarding questionnaire is open only during the first 15% of a group's classes. Once more than 15% of the group's classes have been held, the card at the top of every page disappears and the questionnaire page sends the student to My program. The email after the teacher's confirmation mentions the questionnaire only while it is open. Answers already given stay. Reason: the questionnaire is there to learn about students before the course, and reminders make sense only in its first 15%. The HIT groups, on the course since October, were not supposed to get it; it reached them on 9 December by a mistake of the agent, and 1 student answered.
+
+### 14 December 2026: an email to the teacher for each registration request
+
+Each new registration request through a link sends the teacher an email with the student's first name, address and group, the number of requests of the group still waiting, and the link to Groups and access. The address is kept in the setting join_notify_email in the database, not in the code, because the repository is public. Reason: the owner wants to know at once when a student waits for his confirmation.

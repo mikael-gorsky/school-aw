@@ -79,3 +79,19 @@ test('a declined request puts nobody on the list', async () => {
   assert.equal(db.get('SELECT state FROM join_requests WHERE id = ?', q.id).state, 'declined');
   assert.equal(db.get("SELECT * FROM permitted WHERE email = 'nobody.here@gmail.com'"), undefined);
 });
+
+// Decision of 14 December 2026: each new request is announced to the teacher
+// by email, at the address kept in the setting join_notify_email.
+test('each new request emails the teacher once, when the address is set', async () => {
+  const { setSetting } = await import('../server/db.js');
+  setSetting('join_notify_email', 'notify@example.com');
+  await join('bina.r@gmail.com', 'plaksha');
+  const note = sent.filter(m => m.to === 'notify@example.com');
+  assert.equal(note.length, 1);
+  assert.match(note[0].subject, /Registration request: .*Plaksha University/);
+  assert.match(note[0].text, /bina\.r@gmail\.com/);
+  assert.match(note[0].text, /\/teacher\/access/);
+  await join('bina.r@gmail.com', 'plaksha');
+  assert.equal(sent.filter(m => m.to === 'notify@example.com').length, 1);
+  setSetting('join_notify_email', '');
+});
