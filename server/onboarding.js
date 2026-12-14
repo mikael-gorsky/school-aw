@@ -8,6 +8,21 @@ import { get, all, run, now } from './db.js';
 import { questionnaire } from './content.js';
 import { members } from './model.js';
 
+// The questionnaire is there to learn about students before the course, so it
+// is open only during the first 15% of a group's classes (owner's decision of
+// 14 December 2026): once more than 15% of them have been held, the card and
+// the page close. The HIT groups, on the course since October, never get it.
+export const OPEN_SHARE = 0.15;
+export function openForGroup(groupId, at = new Date()) {
+  const r = get('SELECT COUNT(*) AS n, SUM(ends_at <= ?) AS held FROM lessons WHERE group_id = ?', at.toISOString(), groupId);
+  return !r || !r.n || (r.held || 0) / r.n < OPEN_SHARE;
+}
+export function isOpen(user, at = new Date()) {
+  if (!user) return false;
+  if (user.role === 'demo') return true;
+  return user.group_id != null && openForGroup(user.group_id, at);
+}
+
 export function hasAnswered(user) {
   return !!(user && get('SELECT 1 FROM onboarding WHERE user_id = ?', user.id));
 }

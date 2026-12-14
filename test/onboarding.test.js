@@ -73,3 +73,28 @@ test('the student finds their own answers in Download my data', async () => {
   const d = (await req('GET', '/account/data.json', { jar: s.jar })).json();
   assert.equal(d.onboarding_answers.why, 'I like building things.');
 });
+
+// Decision of 14 December 2026: the questionnaire is for the start of a
+// course, so it closes once more than 15% of the group's classes are held.
+test('the questionnaire closes after the first 15% of the group\'s classes', async () => {
+  const { openForGroup } = await import('../server/onboarding.js');
+  const emails2 = ['onb.late.1@gmail.com', 'onb.late.2@gmail.com'];
+  await req('POST', '/teacher/access/permit', { jar: teacher.jar, form: { emails: emails2.join(', '), institution: 'Test', code: 'onb-late', programme: 'ase' } });
+  const g2 = db.get("SELECT * FROM groups WHERE code = 'onb-late'");
+  const iso = d => new Date(Date.now() + d * 864e5).toISOString();
+  db.run('DELETE FROM lessons WHERE group_id = ?', g2.id);
+  for (let n = 1; n <= 10; n++) db.run('INSERT INTO lessons(group_id, number, module, starts_at, ends_at) VALUES(?, ?, 1, ?, ?)', g2.id, n, iso(n - 2), iso(n - 2 + 0.1));
+  // 1 of 10 classes held: still open.
+  assert.equal(openForGroup(g2.id), true);
+  const s = await signInDev(emails2[0]);
+  assert.match((await req('GET', '/program', { jar: s.jar })).text, /Answer the questions/);
+  // 2 of 10 held (20%): closed, with no card and no page.
+  db.run('UPDATE lessons SET starts_at = ?, ends_at = ? WHERE group_id = ? AND number = 2', iso(-0.5), iso(-0.4), g2.id);
+  assert.equal(openForGroup(g2.id), false);
+  const late = await signInDev(emails2[1]);
+  assert.doesNotMatch((await req('GET', '/program', { jar: late.jar })).text, /Answer the questions/);
+  assert.equal((await req('GET', '/onboarding', { jar: late.jar })).status, 303);
+  await answer(late.jar);
+  const u = db.get('SELECT id FROM users WHERE email = ?', emails2[1]);
+  assert.equal(db.get('SELECT COUNT(*) AS n FROM onboarding WHERE user_id = ?', u.id).n, 0);
+});

@@ -442,9 +442,11 @@ on('GET', '/teacher/progress', { roles: TEACHER, title: 'Class progress' }, ctx 
 on('GET', '/teacher/satisfaction', { roles: TEACHER, title: 'Satisfaction' }, ctx => T.tSatisfaction(ctx));
 // The onboarding questionnaire (decision of 9 December 2026): students answer
 // it once; the teacher sees it read-only, with each student's answers.
-on('GET', '/onboarding', { roles: STU, title: 'Getting to know you' }, ctx => (O.hasAnswered(ctx.user) ? { redirect: '/program', flash: 'You have already answered the questionnaire. Thank you.' } : S.onboardingPage(ctx)));
+// It is open only during the first 15% of the group's classes (decision of
+// 14 December 2026).
+on('GET', '/onboarding', { roles: STU, title: 'Getting to know you' }, ctx => (O.hasAnswered(ctx.user) ? { redirect: '/program', flash: 'You have already answered the questionnaire. Thank you.' } : !O.isOpen(ctx.user) ? { redirect: '/program' } : S.onboardingPage(ctx)));
 on('POST', '/onboarding', { roles: STU }, ctx => {
-  if (O.hasAnswered(ctx.user)) return { redirect: '/program' };
+  if (O.hasAnswered(ctx.user) || !O.isOpen(ctx.user)) return { redirect: '/program' };
   const r = O.save(ctx.user, ctx.form);
   if (r.error) return { title: 'Getting to know you', body: S.onboardingPage(ctx, r.answers, r.error) };
   return { redirect: '/program', flash: 'Thank you. Your answers are recorded.' };
@@ -812,8 +814,9 @@ export async function handle(req, res) {
       headers['content-type'] = 'text/html; charset=utf-8';
       headers['cache-control'] = 'no-store';
       // Until a student answers the onboarding questionnaire, every page starts
-      // with a card that asks for it (decision of 9 December 2026).
-      if ((ctx.role === 'student' || ctx.role === 'demo') && status === 200 && !p.startsWith('/onboarding') && !O.hasAnswered(ctx.user)) out.body = S.onboardingCard() + out.body;
+      // with a card that asks for it (decision of 9 December 2026), while the
+      // questionnaire is open (decision of 14 December 2026).
+      if ((ctx.role === 'student' || ctx.role === 'demo') && status === 200 && !p.startsWith('/onboarding') && !O.hasAnswered(ctx.user) && O.isOpen(ctx.user)) out.body = S.onboardingCard() + out.body;
       send(res, status, layout(ctx, out.title || 'The Agentic Work', out.body, ctx.flash && !out.flash ? ctx.flash : ''), headers);
     }
     if (process.env.SAW_LOG !== '0') console.log(`${req.method} ${p} ${status} ${Date.now() - started}ms`);

@@ -11,6 +11,7 @@ import { config } from './config.js';
 import { programme } from './content.js';
 import { sendMail } from './mail.js';
 import { SPAM_TEXT, SIGNATURE } from './codes.js';
+import { openForGroup } from './onboarding.js';
 
 export const CODE_RE = /^[a-z0-9][a-z0-9-]{2,31}$/;
 export const linkOf = code => get('SELECT j.code, g.* FROM join_links j JOIN groups g ON g.id = j.group_id WHERE j.code = ? AND g.is_demo = 0', code);
@@ -88,7 +89,8 @@ export async function decide(id, confirm) {
     hello(r), '',
     `Good news: your teacher, Mikael Gorsky, has confirmed your registration for ${programTitle(g)} at ${g.institution}.`, '',
     `You can sign in now at ${config.baseUrl}/signin. Type your address, ${r.email}, press "Send me a code", and type the code the website emails you. If your address has a Google account, you can also simply press "Sign in with Google".`, '',
-    'The first time you sign in, the website asks you a short set of questions about your background and what you hope to do. Please take a few minutes to answer them: they help your teacher get to know the group.', '',
+    // Only while the questionnaire is open (decision of 14 December 2026).
+    ...(openForGroup(g.id) ? ['The first time you sign in, the website asks you a short set of questions about your background and what you hope to do. Please take a few minutes to answer them: they help your teacher get to know the group.', ''] : []),
     'After that, you will find everything for the course on the website: the study material for each session, the short tests after the sessions, and the Teaching Assistant, which you can ask about the course at any time.', '',
     'See you on the website,', SIGNATURE].join('\n') });
   return { request: r, group: g, emailed };
