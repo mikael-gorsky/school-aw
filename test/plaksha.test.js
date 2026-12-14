@@ -24,7 +24,10 @@ test('the new group gets its 10 sessions in India time', () => {
 
 test('each session has a test of 3 questions before it and 10 after it', () => {
   for (const l of lessons()) {
-    assert.equal(db.get("SELECT COUNT(*) AS n FROM items WHERE lesson_id = ? AND kind = 'before'", l.id).n, 3);
+    // A test that has already closed is never added (see ensureLessonQuizzes),
+    // so the test before a session that has started has no questions.
+    const started = Date.parse(l.starts_at) <= Date.now();
+    assert.equal(db.get("SELECT COUNT(*) AS n FROM items WHERE lesson_id = ? AND kind = 'before'", l.id).n, started ? 0 : 3);
     assert.equal(db.get("SELECT COUNT(*) AS n FROM items WHERE lesson_id = ? AND kind = 'after'", l.id).n, 10);
   }
 });
