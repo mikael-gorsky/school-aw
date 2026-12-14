@@ -6,7 +6,7 @@
     { "title": "The context window is the agent's entire world", "text": "Everything the agent knows in a session lives in its context window, and there is nothing behind it. From this follow 3 consequences: it has no memory outside the window, it cannot tell what knowledge it lacks, and more context is not always better, because attention weakens as the window fills." },
     { "title": "The agent acts only through its tools", "text": "The tools an agent holds define completely what it can do, and they fix its blast radius, the reach of the damage if it acts wrongly. You learn what an agent can do by examining its tools, not its confidence, and to be certain it cannot do something you withhold the tool rather than tell it to refrain." },
     { "title": "The plan is only as good as the context behind it", "text": "A plan is the LLM's best guess at a good sequence of steps, delivered with the same confidence whether it is right or wrong. You judge it by its content, read against your own understanding of the task, and reading it before the agent acts is the cheapest verification step there is." },
-    { "title": "4 ways the agent fails", "text": "Hallucination produces something plausible and false; misalignment solves the wrong problem correctly; ambiguity collapse silently picks one meaning of an unclear instruction; sycophancy agrees when it should object. The remedies are checking against a source of truth, specification, making the agent raise the ambiguity, and asking it to act as a critic." },
+    { "title": "4 ways the agent fails", "text": "Hallucination produces something plausible and false; misalignment solves the wrong problem correctly; silent guess, guessing instead of asking, picks one meaning of an unclear instruction; sycophancy agrees when it should object. The remedies are checking against a source of truth, specification, making the agent raise the ambiguity, and asking it to act as a critic." },
     { "title": "The jagged frontier and calibrated trust", "text": "The agent does some hard-looking tasks superbly and fails at some simple ones, because its competence follows its training data, not human difficulty, and each LLM has its own frontier. You learn where the frontier lies by watching it in your own work, and you extend calibrated trust: more where it is reliably strong, less where it is weak, and a gate for misjudgments." },
     { "title": "The agent has no stake in the outcome", "text": "The agent never meets the consequences of its work, and its training rewarded answers judged acceptable at the moment they were read. Its work therefore arrives looking finished, and you must supply through framing and verification the care that a human colleague's stake used to provide." }
   ],
@@ -46,7 +46,7 @@
       "kind": "choice",
       "question": "Asked to make the search return better results, an agent sorts them by date and never asks whether better means newer or more relevant. Which failure mode is this?",
       "options": [
-        ["a", "Ambiguity collapse."],
+        ["a", "Silent guess."],
         ["b", "Hallucination."],
         ["c", "Sycophancy."],
         ["d", "A jagged frontier."]
