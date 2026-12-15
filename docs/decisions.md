@@ -259,3 +259,7 @@ The onboarding questionnaire is open only during the first 15% of a group's clas
 ### 14 December 2026: an email to the teacher for each registration request
 
 Each new registration request through a link sends the teacher an email with the student's first name, address and group, the number of requests of the group still waiting, and the link to Groups and access. The address is kept in the setting join_notify_email in the database, not in the code, because the repository is public. Reason: the owner wants to know at once when a student waits for his confirmation.
+
+### 15 December 2026: the test after Plaksha session 1 stays open a day longer
+
+The test after Plaksha session 1 closes on Wednesday 16 December at 13:30 India time, at the start of session 3, instead of at the start of session 2. The teacher's close is kept in the lesson's after_closes and wins over the program's rule. Reason: the owner's decision, to give the students more time. While the test is open, the teacher cannot mark its written tasks.

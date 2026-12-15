@@ -70,6 +70,8 @@ export function windowOf(l, kind) {
     return { opens: s - QUIZ_DAYS * DAY, closes: s };
   }
   const e = lessonEnd(l);
+  // A close set by the teacher wins (decision of 15 December 2026).
+  if (l.after_closes) return { opens: e, closes: Date.parse(l.after_closes) };
   return { opens: e, closes: rules.after === 'next-session-day' ? nextSessionDue(l) : e + QUIZ_DAYS * DAY };
 }
 

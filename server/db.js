@@ -339,7 +339,10 @@ function migrate() {
   // (decision of 1 November 2026).
   // The room comes from the schedule too, so that students find the class on
   // campus (decision of 17 November 2026).
-  for (const col of ['ends_at', 'note', 'room']) {
+  // The teacher may move the close of a lesson's test after it, e.g. to keep
+  // the test after Plaksha session 1 open a day longer (decision of
+  // 15 December 2026).
+  for (const col of ['ends_at', 'note', 'room', 'after_closes']) {
     if (!haveLesson.has(col)) db.exec(`ALTER TABLE lessons ADD COLUMN ${col} TEXT`);
   }
   // Each lesson has a quiz before it and a quiz after it, and "kind" says which

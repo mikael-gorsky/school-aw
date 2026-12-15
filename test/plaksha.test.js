@@ -70,3 +70,12 @@ test('a Plaksha student sees India time, only the Tribunal, its deadlines and th
   assert.match(p, /name="app"/);
   assert.match(p, /12:00/);
 });
+
+// Decision of 15 December 2026: the teacher may keep a test open longer.
+test('a close set by the teacher keeps the test after a session open', () => {
+  const l = { ...lessons()[0] };
+  const later = '2026-12-16T08:00:00.000Z';
+  assert.equal(windowOf({ ...l, after_closes: later }, 'after').closes, Date.parse(later));
+  assert.equal(quizState({ ...l, after_closes: later }, 'after', Date.parse('2026-12-15T10:00:00Z')), 'open');
+  assert.equal(quizState(l, 'after', Date.parse('2026-12-15T10:00:00Z')), 'closed');
+});
