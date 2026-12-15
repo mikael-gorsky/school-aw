@@ -107,7 +107,7 @@ function studentData(ctx) {
 
 function groupInfo(ctx) {
   const g = ctx.group;
-  return { inst: g.institution, instS: M.instShort(g.institution), group: g.code, who: ctx.user.email };
+  return { inst: g.institution, instS: M.instShort(g.institution), group: g.code };
 }
 
 // ---------- My program ----------
@@ -149,7 +149,7 @@ function programmeBody(prog, info, lessons, interactive, ctx) {
   ].join('');
   const docs = prog.documents.map(d => d.url ? `<a href="${esc(d.url)}" rel="noopener" style="display:flex;justify-content:space-between;min-height:44px;align-items:center;color:var(--fg);text-decoration:none;border-bottom:1px solid var(--line2)"><span>${esc(d.title)}</span><span class="chip">open</span></a>` : `<div style="display:flex;justify-content:space-between;min-height:44px;align-items:center;border-bottom:1px solid var(--line2)"><span class="fg2">${esc(d.title)}</span><span class="chip none">not published yet</span></div>`).join('');
   return `<div class="cols" style="align-items:stretch">${nextCard}
-   <div class="card" style="flex:1 1 300px"><p class="ch">your group</p><dl class="kv" style="margin:0">${info.inst ? `<dt>institution</dt><dd>${esc(info.inst)}</dd><dt>group</dt><dd>${esc(info.group)}</dd>` : ''}<dt>teacher</dt><dd>Mikael Gorsky</dd><dt>signed in as</dt><dd class="mono" style="font-size:13.5px">${esc(info.who)}</dd></dl><p class="note">The site placed you in this group from the list your teacher keeps.</p></div></div>
+   <div class="card" style="flex:1 1 300px"><p class="ch">your group</p><dl class="kv" style="margin:0">${info.inst ? `<dt>institution</dt><dd>${esc(info.inst)}</dd><dt>group</dt><dd>${esc(info.group)}</dd>` : ''}<dt>teacher</dt><dd>Mikael Gorsky</dd></dl><p class="note">The site placed you in this group from the list your teacher keeps.</p></div></div>
    <div class="section"><h2 class="h2">About the program</h2>${prog.description.map(p => `<p class="lede" style="margin-bottom:12px">${esc(p)}</p>`).join('')}</div>${extra}
    <div class="cols section" style="--b:260px;gap:14px">${prog.grade.map(a => `<div class="card" style="padding:16px 18px"><p class="ch" style="margin-bottom:6px">${esc(a.title)} <span class="r">${weight(a.key)} of the grade</span></p><p style="margin:0;font-size:15px" class="fg2">${esc(a.text)}</p></div>`).join('')}</div>
    ${interactive ? scheduleCard(prog, lessons, phase) : ''}
@@ -492,7 +492,7 @@ export function progressPage(ctx) {
   const less = d.matrix.lessons.map((l, i) => `<div class="li" style="padding:9px 0"><span class="n">L${l.number}</span><span style="flex:1 1 140px;min-width:0">${squares(d.live.cells[i].answered, l.opened)}</span><span class="mono small">${d.live.cells[i].answered} / ${l.opened} · group ${d.avgs[i].avgAnswered.toFixed(1)}</span></div>`).join('');
   const rated = M.ratingsByLesson(d.g.id);
   const rates = rated.map(r => { const mine = M.myLessonRating(ctx.user.id, r.id); return `<tr><td class="m">${r.number}</td><td>${esc(lessonTitle(d.g.programme, r))}</td><td class="m">${mine ? mine.rating + ' / 5' : '<a href="/class">rate now</a>'}</td><td class="m">${r.n >= M.MIN_GROUP ? r.avg.toFixed(1) + ' / 5' : 'fewer than 5 ratings'}</td></tr>`; }).join('');
-  return `<div class="wrap page">${head('progress --me', 'My progress', `${esc(info.who)} · ${esc(d.prog.title)} · ${esc(info.instS)} · group ${esc(info.group)}`, ag('analyst'))}
+  return `<div class="wrap page">${head('progress --me', 'My progress', `${esc(d.prog.title)} · ${esc(info.instS)} · group ${esc(info.group)}`, ag('analyst'))}
    ${tilesHtml}
    <div class="cols section" style="align-items:flex-start"><div class="card" style="--b:520px;flex:999 1 520px"><p class="ch">quiz score by ${w.one} <span class="r">before and after, you and your group</span></p>
    ${labels.length ? `${scoreLegend}${scoreChart(d.live.scores, d.live.beforeScores, d.avgs.map(a => a.score), labels, w)}<details class="data"><summary>show as a table</summary><div class="scroll"><table class="tbl"><thead><tr><th>${w.one}</th><th>you before</th><th>you after</th><th>group after</th></tr></thead><tbody>${d.matrix.lessons.map((l, i) => `<tr><td class="m">${l.number}</td><td class="m">${d.live.beforeScores[i] == null ? '–' : d.live.beforeScores[i] + '%'}</td><td class="m">${d.live.scores[i] == null ? '–' : d.live.scores[i] + '%'}</td><td class="m">${d.avgs[i].score == null ? '–' : d.avgs[i].score + '%'}</td></tr>`).join('')}</tbody></table></div></details>` : '<p class="fg2" style="margin:0">The chart appears when the first quiz closes.</p>'}</div>

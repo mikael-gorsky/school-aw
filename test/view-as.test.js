@@ -74,3 +74,12 @@ test('someone outside the group gets blank figures, not an error', async () => {
   assert.equal(live.answered, 0);
   assert.equal(live.cells[0].answered, 0);
 });
+
+// My program and My progress show no address (owner, 15 December 2026): in
+// the student view it would be the teacher's own.
+test('My program and My progress show no email address', async () => {
+  const jar = withView(teacher.jar, gid('62121-2'));
+  for (const p of ['/program', '/progress']) assert.doesNotMatch((await req('GET', p, { jar })).text.split('<main')[1], /teacher@example\.com/, p);
+  const s = await signInDev('hit.v@gmail.com');
+  for (const p of ['/program', '/progress']) assert.doesNotMatch((await req('GET', p, { jar: s.jar })).text.split('<main')[1], /hit\.v@gmail\.com/, p);
+});
