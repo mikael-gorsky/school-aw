@@ -308,7 +308,7 @@ on('GET', /^\/photo\/(\d+)$/, { roles: ['student', 'demo', 'teacher'] }, (ctx, i
 });
 on('POST', '/auth/signout', {}, ctx => {
   endSession(ctx.cookies[COOKIE]);
-  return { redirect: '/', cookies: [cookie(COOKIE, '', 0)] };
+  return { redirect: '/', cookies: [cookie(COOKIE, '', 0), cookie(VIEW, '', 0)] };
 });
 
 // ---------- the student side ----------
@@ -372,7 +372,8 @@ on('POST', '/api/tutor', { roles: STU }, async ctx => {
     // Only the question text goes to the AI service: no name and no address.
     const a = await askTutor(q, ctx.group.programme, ctx.user.id);
     if (a.passed) {
-      run('INSERT INTO tutor_passed(programme, question, at) VALUES(?, ?, ?)', ctx.group.programme, q, now());
+      // A question asked while the teacher views as a student is not passed on.
+      if (!ctx.viewing) run('INSERT INTO tutor_passed(programme, question, at) VALUES(?, ?, ?)', ctx.group.programme, q, now());
       log('tutor', 'passed a question outside the rules to the teacher');
       return { json: { passed: true, text: 'The rules do not answer this question, so @tutor has passed it to your teacher without your name. The answer will appear on the Study alone page.', left } };
     }
@@ -710,7 +711,23 @@ on('POST', '/teacher/access/message', { roles: TEACHER }, ctx => {
   return back(ctx, '/teacher/access', 'The message is marked as handled.');
 });
 
+// ---------- viewing as a student ----------
+// The teacher picks a group, or the teacher view again. Only the teacher may
+// switch; the choice lives in a cookie that counts only with a teacher session.
+const VIEW_NOTE = 'You are viewing as a student: nothing is saved.';
+function backPath(req) {
+  try { const u = new URL(String(req.headers.referer || '')); if (sameOrigin(req)) return u.pathname + u.search; } catch {}
+  return '/program';
+}
+on('POST', '/view', {}, ctx => {
+  if (!ctx.teacherUser) return { status: 403, title: 'Not open to you', body: P.forbidden('This page is open only to the teacher.') };
+  const g = M.groupById(Number(one(ctx.form.group)));
+  if (!g) return { redirect: '/teacher/progress', cookies: [cookie(VIEW, '', 0)] };
+  return { redirect: '/program', cookies: [cookie(VIEW, String(g.id), 7 * 86400)] };
+});
+
 // ---------- the request handler ----------
+const VIEW = 'saw_view';
 function contextFor(req, url, form, cookies) {
   let user = sessionUser(cookies[COOKIE]);
   if (user && user.role === 'sample') user = null;
@@ -720,7 +737,7 @@ function contextFor(req, url, form, cookies) {
     if (!perm) { endSession(cookies[COOKIE]); user = null; }
     else if (perm.group_id !== user.group_id) { run('UPDATE users SET group_id = ? WHERE id = ?', perm.group_id, user.id); user.group_id = perm.group_id; }
   }
-  const role = !user ? 'visitor' : user.role === 'teacher' ? 'teacher' : user.role === 'demo' ? 'demo' : 'student';
+  let role = !user ? 'visitor' : user.role === 'teacher' ? 'teacher' : user.role === 'demo' ? 'demo' : 'student';
   const query = Object.fromEntries(url.searchParams);
   let group = null;
   if (role === 'student' || role === 'demo') group = M.groupById(user.group_id);
@@ -728,8 +745,17 @@ function contextFor(req, url, form, cookies) {
     const gid = Number(query.group || one(form.group));
     group = (gid && M.groupById(gid)) || M.groupsAll().find(g => !g.is_demo) || M.groupsAll()[0] || null;
   }
+  // The teacher may view the student side as a new student of any group would
+  // see it (decision of 15 December 2026). The view applies outside /teacher;
+  // the teacher pages and the switch itself always open as the teacher.
+  let viewing = null;
+  const teacherUser = role === 'teacher' ? user : null;
+  if (role === 'teacher' && cookies[VIEW] && !url.pathname.startsWith('/teacher') && url.pathname !== '/view') {
+    viewing = M.groupById(Number(cookies[VIEW])) || null;
+    if (viewing) { role = 'student'; group = viewing; user = { ...user, role: 'student', group_id: viewing.id }; }
+  }
   return {
-    req, method: req.method, path: url.pathname, query, form, cookies, user, role, group,
+    req, method: req.method, path: url.pathname, query, form, cookies, user, role, group, viewing, teacherUser,
     groupQuery: role === 'teacher' && group ? `?group=${group.id}` : '',
     ip: clientIp(req), db: { get, all }, flash: cookies.saw_flash || '',
   };
@@ -778,7 +804,13 @@ export async function handle(req, res) {
     // Dates on the page follow the time zone of the program in view (tz.js).
     useZone(zoneOfProgramme(ctx.group ? ctx.group.programme : null));
     let out;
-    if (!route) out = { status: 404, title: 'Not found', body: P.notFound() };
+    // Viewing as a student saves nothing, except a question to the tutor or the
+    // Teaching Assistant (decision of 15 December 2026).
+    const viewBlocked = ctx.viewing && method === 'POST' && !['/api/tutor', '/api/helper', '/auth/signout'].includes(p);
+    if (viewBlocked) out = route && route.opts.roles && !route.opts.title && String(req.headers['content-type'] || '').includes('json')
+      ? { status: 403, json: { error: VIEW_NOTE } }
+      : { redirect: backPath(req), flash: VIEW_NOTE };
+    else if (!route) out = { status: 404, title: 'Not found', body: P.notFound() };
     else if (route.opts.roles && !route.opts.roles.includes(ctx.role)) {
       if (ctx.role === 'visitor' && method === 'GET' && !route.opts.title) out = { status: 401, json: { error: 'Sign in first.' } };
       else if (ctx.role === 'visitor') out = { redirect: '/signin' };

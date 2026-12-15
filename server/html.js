@@ -5,6 +5,7 @@ import { hasExam } from './content.js';
 import { spendAlerts } from './spend.js';
 import { asset } from './assets.js';
 import { currentZone } from './tz.js';
+import { groupsAll, groupLabel } from './model.js';
 
 export const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const pad = n => String(n).padStart(2, '0');
@@ -131,7 +132,17 @@ function header(ctx) {
   const spend = alerts.length
     ? `<div class="demo-bar"><div class="wrap in"><span class="tag">AI</span><span>${alerts.map(x => esc(x.text)).join(' ')}</span><a href="/teacher/agents">Open Agents</a><form method="post" action="/teacher/ai/seen" class="inline"><button class="linkbtn warnlink">Mark as seen</button></form></div></div>`
     : '';
-  return `<header class="hdr"><div class="wrap bar"><a class="brand" href="/"><span class="p">~/</span><span class="long">the-agentic-work</span><span class="short">agentic-work</span></a><nav class="nav" aria-label="Main">${nav}</nav><div class="acct">${acct}</div><button type="button" class="menu-btn" data-menu aria-expanded="false" aria-label="Open menu">${I.menu}</button></div>${sub}<div class="drawer" id="drawer"><div class="wrap">${drawer}</div></div></header>${demo}${spend}`;
+  // The teacher can view the student side as a new student of any group
+  // (decision of 15 December 2026).
+  let view = '';
+  if (ctx.teacherUser) {
+    const opts = groupsAll().map(g => `<option value="${g.id}"${ctx.viewing && ctx.viewing.id === g.id ? ' selected' : ''}>${esc(groupLabel(g))}${g.is_demo ? ' (demo)' : ''}</option>`).join('');
+    const pick = `<form method="post" action="/view" class="inline viewas"><label class="sr" for="viewas">Group</label><select id="viewas" name="group">${opts}</select><button class="linkbtn warnlink">${ctx.viewing ? 'Switch' : 'View as a student'}</button></form>`;
+    view = ctx.viewing
+      ? `<div class="demo-bar"><div class="wrap in"><span class="tag">student view</span><span>You see the site as a new student of <b style="color:var(--fg)">${esc(groupLabel(ctx.viewing))}</b>. Nothing is saved, except questions to the tutor and the Teaching Assistant.</span>${pick}<form method="post" action="/view" class="inline"><input type="hidden" name="group" value=""><button class="linkbtn warnlink">Back to teacher view</button></form></div></div>`
+      : `<div class="demo-bar"><div class="wrap in"><span class="tag">student view</span><span>See the site as a new student of</span>${pick}</div></div>`;
+  }
+  return `<header class="hdr"><div class="wrap bar"><a class="brand" href="/"><span class="p">~/</span><span class="long">the-agentic-work</span><span class="short">agentic-work</span></a><nav class="nav" aria-label="Main">${nav}</nav><div class="acct">${acct}</div><button type="button" class="menu-btn" data-menu aria-expanded="false" aria-label="Open menu">${I.menu}</button></div>${sub}<div class="drawer" id="drawer"><div class="wrap">${drawer}</div></div></header>${demo}${view}${spend}`;
 }
 
 function footer(ctx) {

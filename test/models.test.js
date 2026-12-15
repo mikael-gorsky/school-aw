@@ -52,7 +52,8 @@ test('there is no model picker: a model changes only by a decision after a bench
   // The run of 9 December was decided in chat, so nothing waits.
   let page = (await req('GET', '/teacher/models', { jar: teacher.jar })).text;
   assert.doesNotMatch(page, /after the benchmark of/);
-  assert.doesNotMatch(page, /<select/);
+  // The page itself has no picker; the menu in the student-view bar is not one.
+  assert.doesNotMatch(page.split('<main')[1], /<select/);
   assert.match(page, /A model changes only after a benchmark\. Run one below\./);
   assert.notEqual((await req('POST', '/teacher/models/use', { jar: teacher.jar, form: { use: 'helper', model: 'acme/tested-1' } })).status, 303);
   assert.equal(modelFor('helper'), 'openai/gpt-6-luna');

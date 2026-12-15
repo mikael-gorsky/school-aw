@@ -120,7 +120,9 @@ export function afterScore(l, cell) {
 }
 
 export function personLive(matrix, userId) {
-  const cells = matrix.per.get(userId) || [];
+  // Someone outside the members, such as the teacher viewing as a new student
+  // (decision of 15 December 2026), has blank figures for every lesson.
+  const cells = matrix.per.get(userId) || matrix.lessons.map(() => ({ answered: 0, correct: 0, before: { answered: 0, correct: 0 }, after: { answered: 0, correct: 0 } }));
   const opened = matrix.lessons.reduce((s, l) => s + l.opened, 0);
   const answered = cells.reduce((s, c) => s + c.answered, 0);
   const kindScores = kind => matrix.lessons.map((l, i) => (kind === 'after' ? afterScore(l, cells[i]) : l.kinds[kind].scored && cells[i] ? pct(cells[i][kind].correct, l.kinds[kind].scored) : null));

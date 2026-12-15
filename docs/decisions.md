@@ -263,3 +263,7 @@ Each new registration request through a link sends the teacher an email with the
 ### 15 December 2026: the test after Plaksha session 1 stays open a day longer
 
 The test after Plaksha session 1 closes on Wednesday 16 December at 13:30 India time, at the start of session 3, instead of at the start of session 2. The teacher's close is kept in the lesson's after_closes and wins over the program's rule. Reason: the owner's decision, to give the students more time. While the test is open, the teacher cannot mark its written tasks.
+
+### 15 December 2026: the teacher can view the site as a student of any group
+
+Every teacher page has a bar with a menu of all groups. The teacher picks a group and sees the student side as a new student of that group sees it: its schedule, tests, study pages, projects, exam and time zone. The teacher pages keep opening as the teacher. In this view nothing is saved, except questions to the tutor and the Teaching Assistant, which cost the usual AI fees; a question the tutor passes to the teacher is not stored. The view shows a new student with no answers, never a real student's, because a student's ratings are shown to the teacher only as totals from 5 or more. Reason: the owner wants to see the site through the eyes of the students of each group.
