@@ -18,6 +18,7 @@ export const I = {
   study: svg('<path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4z"></path><path d="M20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"></path>'),
   projects: svg('<circle cx="6" cy="6" r="2"></circle><circle cx="6" cy="18" r="2"></circle><circle cx="18" cy="8" r="2"></circle><path d="M6 8v8M18 10c0 4-6 3-10 7"></path>'),
   exam: svg('<path d="M5 21V4"></path><path d="M5 4h11l-2 4 2 4H5"></path>'),
+  files: svg('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>'),
   check: svg('<path d="M5 12l5 5 9-10"></path>'),
   x: svg('<path d="M6 6l12 12M18 6L6 18"></path>'),
   warn: svg('<path d="M12 4l9 16H3z"></path><path d="M12 10v4M12 17v.5"></path>'),
@@ -96,15 +97,21 @@ export const HOME = { visitor: '/', student: '/program', demo: '/program', teach
 
 // The menu of the program in view: the student's own, the group the teacher
 // is looking at, or ASE for a visitor, since ASE is the only program on the site.
-const menuOf = ctx => (hasExam(ctx.group ? ctx.group.programme : 'ase') ? MAIN : MAIN.filter(m => m.k !== 'exam'));
+const menuOf = ctx => {
+  const base = hasExam(ctx.group ? ctx.group.programme : 'ase') ? MAIN : MAIN.filter(m => m.k !== 'exam');
+  if (ctx.role === 'visitor') return base;
+  // After sign-in the top line names each service in 1 word and adds Files,
+  // which opens the course files at the end of My program (owner, 16 December 2026).
+  return [...base, { k: 'files', t: 'Files', s: 'Files', ic: 'files', to: ctx.role === 'teacher' ? '/teacher/files' : '/program#files' }];
+};
 
 function header(ctx) {
   const r = ctx.role, p = ctx.path;
   const MAIN = menuOf(ctx);
-  const href = k => (r === 'teacher' ? `/teacher/${k}` : `/${k}`);
+  const href = k => (MAIN.find(m => m.k === k) || {}).to || (r === 'teacher' ? `/teacher/${k}` : `/${k}`);
   const isCur = k => p === `/${k}` || p.startsWith(`/${k}/`) || p === `/teacher/${k}` || p.startsWith(`/teacher/${k}/`);
   const cur = path => (p === path ? ' aria-current="page"' : '');
-  const nav = MAIN.map(m => `<a href="${href(m.k)}"${isCur(m.k) ? ' aria-current="page"' : ''}>${I[m.ic]}<span class="lab-l">${m.t}</span><span class="lab-s">${m.s}</span></a>`).join('');
+  const nav = MAIN.map(m => `<a href="${href(m.k)}"${isCur(m.k) ? ' aria-current="page"' : ''}>${I[m.ic]}${r === 'visitor' ? `<span class="lab-l">${m.t}</span><span class="lab-s">${m.s}</span>` : m.s}</a>`).join('');
   let drawer = `<p class="lbl">${r === 'teacher' ? 'teacher' : 'your course'}</p>` + MAIN.map(m => `<a href="${href(m.k)}"${isCur(m.k) ? ' aria-current="page"' : ''}>${I[m.ic]}${m.t}</a>`).join('');
   let acct = '', sub = '';
   // The last name and the status open My account, which holds Sign out
@@ -153,7 +160,7 @@ function footer(ctx) {
 function tabbar(ctx) {
   const r = ctx.role, p = ctx.path;
   const MAIN = menuOf(ctx);
-  const href = k => (r === 'teacher' ? `/teacher/${k}` : `/${k}`);
+  const href = k => (MAIN.find(m => m.k === k) || {}).to || (r === 'teacher' ? `/teacher/${k}` : `/${k}`);
   const isCur = k => p === `/${k}` || p.startsWith(`/${k}/`) || p === `/teacher/${k}` || p.startsWith(`/teacher/${k}/`);
   return `<nav class="tabbar" aria-label="Main"><div class="in">${MAIN.map(m => `<a href="${href(m.k)}"${isCur(m.k) ? ' aria-current="page"' : ''}>${I[m.ic].replace('width="18" height="18"', 'width="22" height="22"')}${m.s}</a>`).join('')}</div></nav>`;
 }

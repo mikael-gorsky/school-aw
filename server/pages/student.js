@@ -164,7 +164,7 @@ function programmeBody(prog, info, lessons, interactive, ctx) {
 function filesCard(ctx) {
   const fs_ = F.filesOfGroup(ctx.group.id);
   const rows = fs_.map(f => `<div class="li" style="align-items:center;gap:10px 18px"><div class="t" style="flex:1 1 260px;min-width:0"><b style="font-size:15.5px">${esc(f.name)}</b>${f.description ? `<span>${esc(f.description)}</span>` : ''}</div><span class="mono small">${f.kind === 'link' ? 'link' : esc(F.sizeText(f.size))}</span><a class="btn sec" style="min-height:38px;font-size:14px" href="/files/${f.id}"${f.kind === 'link' ? ' rel="noopener" target="_blank"' : ''}>Download</a></div>`).join('');
-  return `<div class="section card"><p class="ch">course files <span class="r">from your teacher</span></p>${rows || '<p class="fg2" style="margin:0">Your teacher has not shared any files with your group yet.</p>'}</div>`;
+  return `<div class="section card" id="files"><p class="ch">course files <span class="r">from your teacher</span></p>${rows || '<p class="fg2" style="margin:0">Your teacher has not shared any files with your group yet.</p>'}</div>`;
 }
 
 // The meetings of the student's own group, from the semester schedule.

@@ -273,3 +273,7 @@ Every teacher page has a bar with a menu of all groups. The teacher picks a grou
 The owner asked that his address not be shown to students. Students never saw it: each page showed the address of whoever was signed in, so only the teacher, in the student view, saw his own. The student view now carries no address at all (My program, My progress, My account, the phone menu, Contact us), and a real student again sees their own address on My program and My progress, which the change of 15 December had removed.
 
 The same day, 63 questions in tests the site had already set up still said "the book", because the bank was cleaned on 10 December but existing tests kept their wording. With the owner's approval their question text was replaced with the bank's wording; the choices and the correct answers did not change.
+
+### 16 December 2026: after sign-in the top line uses short names and has Files
+
+For a signed-in student, the top line and the phone's bottom bar read Test, Study, Projects and Files instead of the longer names, which explain each part and matter only before sign-in. Files opens My program at the course files; for the teacher it opens the Files page. A visitor keeps the longer names. Reason: the owner wants the top line to give quick access to the services, and students should find the presentations easily.
