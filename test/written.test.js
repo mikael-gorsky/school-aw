@@ -75,3 +75,37 @@ test('a student cannot mark, and HIT tests have no written task', async () => {
   const hitGroup = db.get("SELECT id FROM groups WHERE code = 'w-hit'").id;
   assert.match((await req('GET', `/teacher/written?group=${hitGroup}`, { jar: teacher.jar })).text, /The tests of this group have no written task\./);
 });
+
+// Owner, 16 December 2026: the teacher's answer to the exercise a written task
+// comes from stays hidden on Study alone until that test closes; from session 3
+// on, each task has its own wording and a guide for the teacher.
+test('the teacher\'s answer to a written task\'s exercise is hidden until its test closes', async () => {
+  const l3 = db.get('SELECT * FROM lessons WHERE group_id = ? AND number = 3', g.id);
+  const l4 = db.get('SELECT * FROM lessons WHERE group_id = ? AND number = 4', g.id);
+  // Session 3 is ahead: its test (from module 9, exercise e5) has not closed.
+  db.run('UPDATE lessons SET starts_at = ?, ends_at = ? WHERE id = ?', iso(20), iso(21.5), l3.id);
+  db.run('UPDATE lessons SET starts_at = ?, ends_at = ? WHERE id = ?', iso(44), iso(45.5), l4.id);
+  await req('POST', '/study/9/practice', { jar: s.jar, form: { exercise: 'e5', answer: 'Several times the tokens of one agent.' } });
+  let page = (await req('GET', '/study/9', { jar: s.jar })).text;
+  assert.match(page, /The teacher’s answer appears here when the test after session 3 closes\./);
+  const ex = page.split('id="e5"')[1].split('</form>')[0];
+  assert.doesNotMatch(ex, /teacher’s answer<\/p>/);
+  // Once the test has closed, the answer shows.
+  db.run('UPDATE lessons SET starts_at = ?, ends_at = ? WHERE id = ?', iso(-26), iso(-24.5), l3.id);
+  db.run('UPDATE lessons SET starts_at = ?, ends_at = ? WHERE id = ?', iso(-2), iso(-0.5), l4.id);
+  page = (await req('GET', '/study/9', { jar: s.jar })).text;
+  assert.match(page.split('id="e5"')[1].split('</form>')[0], /teacher’s answer<\/p>/);
+  assert.doesNotMatch(page, /appears here when the test after session 3 closes/);
+});
+
+test('from session 3 on, a task asks for a point from the session, with a guide for the teacher', async () => {
+  const { writtenTasks } = await import('../server/content.js');
+  const w = writtenTasks('ase-plaksha');
+  for (let n = 3; n <= 10; n++) {
+    assert.match(w.tasks[n].task, new RegExp(`from session ${n}`), `session ${n}`);
+    assert.ok(w.tasks[n].own && w.tasks[n].model.length > 100, `session ${n}`);
+  }
+  assert.equal(w.tasks[1].own, false);
+  const page = (await req('GET', `/teacher/written?group=${g.id}`, { jar: teacher.jar })).text;
+  assert.match(page, /what a passing answer contains/);
+});

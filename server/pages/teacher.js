@@ -581,7 +581,7 @@ export function tWritten(ctx) {
     }).join('');
     return `<article class="card"><p class="ch">session ${l.number} <span class="r">${closed ? `${marked} of ${answers.size} marked` : 'the test is open; you mark it after it closes'}</span></p>
       <p style="margin:0 0 6px;font-weight:700">${esc(task.task)}</p><p class="fg2" style="margin:0 0 8px;font-size:15px">Pass condition: ${esc(task.pass)}</p>
-      <details style="margin:0 0 10px"><summary class="small">model answer, from the study page of module ${task.module}</summary><p class="fg2" style="font-size:14.5px;margin:8px 0 0">${esc(task.model)}</p></details>
+      <details style="margin:0 0 10px"><summary class="small">${task.own ? 'what a passing answer contains' : `model answer, from the study page of module ${task.module}`}</summary><p class="fg2" style="font-size:14.5px;margin:8px 0 0">${esc(task.model)}</p></details>
       <div class="scroll"><table class="tbl" style="min-width:760px"><thead><tr><th>student</th><th>answer</th><th>mark</th></tr></thead><tbody>${rows || '<tr><td colspan="3">No students have registered in this group yet.</td></tr>'}</tbody></table></div></article>`;
   }).join('');
   const none = Q.writtenTaskFor({ group_id: g.id, number: 1 }) ? 'No test with a written task has opened yet.' : 'The tests of this group have no written task.';

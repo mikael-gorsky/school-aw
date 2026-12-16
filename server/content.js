@@ -118,7 +118,8 @@ export function writtenTasks(id) {
     const tasks = {};
     for (const [n, t] of Object.entries(w.tasks)) {
       const ex = ((moduleContent(id, t.module) || {}).practice || []).find(p => p.id === t.exercise) || {};
-      tasks[n] = { module: t.module, task: t.task || ex.question, pass: t.pass, model: ex.model || '' };
+      // A task written for the test carries its own guide for the teacher (16 December 2026).
+      tasks[n] = { module: t.module, exercise: t.exercise, task: t.task || ex.question, pass: t.pass, model: t.model || ex.model || '', own: Boolean(t.model) };
     }
     cache.set(key, { share: w.share, tasks });
   }

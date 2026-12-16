@@ -281,3 +281,7 @@ For a signed-in student, the top line and the phone's bottom bar read Test, Stud
 ### 16 December 2026: the test after Plaksha session 9 closes at session 10
 
 With session 9 moved to the evening of 23 December, its test would have closed 2 days later, on 25 December. The owner set it to close when session 10 starts, on 24 December at 13:30 India time. It is kept as the teacher's close of that session.
+
+### 16 December 2026: Plaksha written tasks from session 3 ask for the student's own case and a point from the session; the teacher's answer to their exercise stays hidden until the test closes
+
+Reading the answers of sessions 1 and 2, the owner saw that 1 answer copied the model answer, which Study alone shows once a student saves their own answer to the same exercise, and that several others used details found only there or shared wording from outside the course. So that a task has no single answer to copy, the tasks of sessions 3 to 10 were rewritten by the agent at the owner's instruction (he chose not to review them): each asks for a case or judgment of the student's own and for one example or remark from the session itself, which only the teacher can recognize. Each carries a guide for the teacher, "what a passing answer contains", in place of the study page's model answer. On Study alone, the teacher's answer to the exercise a written task comes from is hidden until that test closes; the student can still save their own answer. The owner sets no rule on the use of AI.

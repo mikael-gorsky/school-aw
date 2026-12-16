@@ -1,29 +1,72 @@
 {
-  "_note": "The written task of the test after each Plaksha session (decisions of 10 December 2026, approved by the owner with its texts). Each task comes from a written exercise of a study page (module, exercise), whose model answer the teacher sees when marking; 'task' replaces the exercise's wording where Plaksha, which has no individual project, needs it. 'pass' is the stated pass condition the student sees. Only the teacher marks a task, as passed or not passed. 'share' is the part of the test's score that the task carries; the multiple-choice questions carry the rest.",
-  "share": 0.3,
-  "tasks": {
-    "1": { "module": 1, "exercise": "e5",
-      "pass": "Names at least 2 things the instruction leaves out, and the rewrite says that ease of change must not get worse." },
-    "2": { "module": 3, "exercise": "e5",
-      "pass": "Names all 3 assumptions, and says to give the agent the missing facts and ask for a new plan instead of patching it." },
-    "3": { "module": 9, "exercise": "e5",
-      "task": "Take one arrangement of agents in the Tribunal as a design on paper. Count the agents, the context each one is handed and any independent versions, and estimate how many times the token use of a single agent it will consume. Then say what it buys that one agent could not.",
-      "pass": "Counts the 7 agents and what each is handed, estimates several times one agent's tokens, and names the independent judgments as what it buys." },
-    "4": { "module": 7, "exercise": "e6",
-      "pass": "Argues both sides, and settles that a brief fixes a decision only when it is a real fixed point, with 1 valid example." },
-    "5": { "module": 10, "exercise": "e5",
-      "task": "Pick a single Tribunal judge. Write one line for each of the 5 parts of its specification.",
-      "pass": "5 lines (goal, success criteria, architectural guidance, validation, known pitfalls), each specific to a judge." },
-    "6": { "module": 11, "exercise": "e6",
-      "pass": "Says more context makes the work worse, not only dearer, because attention is weakest in the middle, and advises the least context that serves." },
-    "7": { "module": 13, "exercise": "e5",
-      "pass": "Applied: type checks, linters and the agent's own tests. Not applied: manual review and the acceptance gate. Names a fault each missing check leaves open." },
-    "8": { "module": 15, "exercise": "e5",
-      "pass": "Names at least 3 of the 4 omissions (division, watching progress, containing a failure, the shared interface) and picks 1 with a reason." },
-    "9": { "module": 17, "exercise": "e5",
-      "pass": "Puts the defense in the design around the judges, not in their prompt; treats the sheet's text as data; does not rely on the model to refuse." },
-    "10": { "module": 19, "exercise": "e5",
-      "task": "The course says the market is asking for people who can regard an agent rightly, equip it well and verify its output. For each of the 3, name one thing from your Tribunal work that shows you can do it, and say what it shows.",
-      "pass": "Names 1 concrete piece of their Tribunal work for each of the 3, and says what each shows." }
+ "_note": "The written task of the test after each Plaksha session (decisions of 10 December 2026, approved by the owner with its texts). Each task comes from a written exercise of a study page (module, exercise), whose model answer the teacher sees when marking; 'task' replaces the exercise's wording where Plaksha, which has no individual project, needs it. 'pass' is the stated pass condition the student sees. Only the teacher marks a task, as passed or not passed. 'share' is the part of the test's score that the task carries; the multiple-choice questions carry the rest. From session 3 on (owner, 16 December 2026), each task asks for the student's own case or judgment and for a point from the session itself, so that it has no single answer to copy; 'model' then holds what a passing answer contains, for the teacher. On Study alone, the teacher's answer to the exercise a task comes from stays hidden until that test closes.",
+ "share": 0.3,
+ "tasks": {
+  "1": {
+   "module": 1,
+   "exercise": "e5",
+   "pass": "Names at least 2 things the instruction leaves out, and the rewrite says that ease of change must not get worse."
+  },
+  "2": {
+   "module": 3,
+   "exercise": "e5",
+   "pass": "Names all 3 assumptions, and says to give the agent the missing facts and ask for a new plan instead of patching it."
+  },
+  "3": {
+   "module": 9,
+   "exercise": "e5",
+   "task": "In session 3 we looked at products that have a model inside them and at what their agents cost. Pick one task from your own studies or work that you would hand to several agents working together, and one you would keep with a single agent. For each, say why: estimate what the extra agents would cost in tokens compared with one agent, and what they would buy. Name one example or remark from session 3 that shaped your answer.",
+   "pass": "Names 2 real tasks of their own; for the first, estimates several times one agent's tokens and names what the extra agents buy, such as independent judgments; for the second, gives a reason the extra cost buys nothing; names a point from session 3.",
+   "model": "A passing answer chooses its own tasks. For the multi-agent task it sees that each agent is handed its own context, so the arrangement uses several times the tokens of one agent, and it names a gain one agent cannot give, usually independent judgments that can be compared. For the single-agent task it argues that the work is small, sequential or needs one coherent view, so more agents add cost and coordination without a better result. The point from the session should be one the teacher recognizes."
+  },
+  "4": {
+   "module": 7,
+   "exercise": "e6",
+   "pass": "Gives 1 decision to fix that is a real fixed point (such as an existing system, a rule or a platform the work must fit) and 1 to leave open, each with a reason tied to their own example; names a point from session 4.",
+   "task": "Think of a piece of software you have built, used or studied. Name one architectural decision that a brief to an engineer or an agent should fix in advance, and one it should leave open. For each, explain why, using what session 4 said about when fixing the architecture helps and when it destroys the value of the work. Name one example or remark from session 4 that shaped your answer.",
+   "model": "A passing answer treats a brief as right to fix a decision only when the decision is a real fixed point: an existing system to integrate with, a regulation, a platform the client already runs, a data format others depend on. Decisions that are a matter of design, such as how to structure the code or which pattern to use, are left open, because fixing them throws away the engineer's or agent's judgment, which is what you engaged. Both decisions should come from the student's own example."
+  },
+  "5": {
+   "module": 10,
+   "exercise": "e5",
+   "task": "Choose one feature you would like an agent to build for you, from your own work or studies. Write its specification in 5 lines: goal, success criteria, architectural guidance, validation and known pitfalls. Then say which line you expect to change first once the agent shows you a first version, and why. Name one example or remark from session 5 that shaped your answer.",
+   "pass": "5 lines specific to the student's own feature, with success criteria someone could check; names 1 line likely to change, with a reason that reflects specification and work changing each other; names a point from session 5.",
+   "model": "A passing answer gives 5 short lines about one concrete feature of the student's choosing, not a generic template: a goal, success criteria that can be checked, guidance on structure, how the result will be validated and a known pitfall. The line expected to change is usually the success criteria or the goal, because seeing a first version shows what was really wanted; this is the co-evolution spiral, in which specification and work shape each other."
+  },
+  "6": {
+   "module": 11,
+   "exercise": "e6",
+   "pass": "Gives a concrete case of their own; explains that more context can make the work worse, not only more expensive, for example because attention is weakest in the middle of a long context; says what they would include and leave out; names a point from session 6.",
+   "task": "Describe one time you gave an AI tool a lot of material at once, such as a long document, many files or a long chat history. What happened to the quality of its answers? Using session 6, explain what you would hand it next time, what you would leave out, and how you would keep a long session on course. Name one example or remark from session 6 that shaped your answer.",
+   "model": "A passing answer describes a real experience, even a small one. It explains that loading more material does not make the work better and often makes it worse: the model attends least to the middle of a long context, and irrelevant material competes with what matters. Next time it hands over the least context that serves the task, such as the relevant files, the specification and the constraints, and keeps a long session on course by restating the goal, starting a fresh session or summarizing."
+  },
+  "7": {
+   "module": 13,
+   "exercise": "e5",
+   "pass": "Describes a real case; names the checks used and at least 1 skipped member of the verification family (such as tests written from the specification, manual review or the acceptance gate); names a concrete fault the skipped check would have caught; names a point from session 7.",
+   "task": "Think of the last piece of code or text an AI tool produced for you that you went on to use. Which checks did you apply before relying on it, and which members of the verification family from session 7 did you skip? For one check you skipped, describe a fault that could have slipped through. Name one example or remark from session 7 that shaped your answer.",
+   "model": "A passing answer is honest about a real case. It names what was checked, often only running it or a quick read, and at least one member of the verification family that was skipped: type checks, linters, tests written from the specification rather than after the code, manual review against the specification, or an acceptance gate. It ties the skipped check to a specific fault, for example tests written after the code repeat its mistake, or no review lets a wrong rounding rule through."
+  },
+  "8": {
+   "module": 15,
+   "exercise": "e5",
+   "pass": "Gives a concrete split that covers at least 3 of the 4 (division, watching progress, containing a failure, the shared interface), each specific to their example; names the hardest with a reason; names a point from session 8.",
+   "task": "Pick a piece of work, from the Tribunal or from your own studies, that you would split among several agents. Describe the split: how the work is divided, how progress is watched, how a failure in one part is contained, and the interface the parts share. Then say which of these 4 was hardest to decide, and why. Name one example or remark from session 8 that shaped your answer.",
+   "model": "A passing answer works through one concrete example. It says how the work is divided and by whom, how progress is watched (for example checkpoints or a coordinator that reviews results), how a failure in one part is kept from spreading (for example isolated workspaces, retries or a fallback), and what interface the parts agree on before they start. The hardest choice is usually the shared interface or containing a failure, with a reason from the example."
+  },
+  "9": {
+   "module": 17,
+   "exercise": "e5",
+   "pass": "Names a concrete entry point for outside text; puts the defense in the design around the model (such as treating the text as data, limiting what the agent may do or checking its output), not only in the prompt; explains that the model cannot be relied on to refuse; names a point from session 9.",
+   "task": "Text that an agent reads can carry instructions of its own. Name one place in the Tribunal, or in a system you use, where outside text reaches a model. Say what defense you would put in place, at which layer, and why telling the model to ignore such instructions is not enough. Name one example or remark from session 9 that shaped your answer.",
+   "model": "A passing answer names a real path by which outside text reaches a model, such as a charge sheet, an uploaded file, a web page or an email. The defense sits in the design around the model: the text is passed as data and never as instructions, the agent has only the permissions the task needs, and its output is checked before anything acts on it. A line in the prompt asking the model to ignore instructions helps little, because the model cannot be relied on to refuse."
+  },
+  "10": {
+   "module": 19,
+   "exercise": "e5",
+   "task": "Session 10 asked which skills grow in value when agents write much of the code. Name one skill of your own that this course made stronger, and one you now plan to build. For each, point to a piece of your work in the course that shows where you stand, and say why the skill matters more, not less, when agents do the building. Name one example or remark from session 10 that shaped your answer.",
+   "pass": "Names 2 specific skills of their own, each linked to a concrete piece of their course work, with a reason tied to directing agents (regarding, equipping or verifying) or to deciding what is worth building; names a point from session 10.",
+   "model": "A passing answer is personal and concrete. It names skills such as writing a specification, verifying an agent's output, judging what is worth building, or decomposing work, and links each to something the student actually did in the course, such as a test answer, a part of the Tribunal or an exercise. It argues that cheap code makes judgment, specification and verification scarcer and so more valuable."
   }
+ }
 }

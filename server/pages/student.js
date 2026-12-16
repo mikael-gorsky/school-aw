@@ -3,7 +3,7 @@
 // be used, and a form with the student's own data (decision of 31 October 2026).
 import { esc, pad, I, stat, ag, agS, head, squares, exFrame, steps, signStrip, tiles, hbars, chart, fmtDate } from '../html.js';
 import { programme, moduleContent, moduleTitle, hasExam, lessonTitle, lessonModules, questionnaire, words } from '../content.js';
-import { setting } from '../db.js';
+import { setting, all } from '../db.js';
 import { aiAvailable } from '../ai.js';
 import * as M from '../model.js';
 import * as Q from '../quiz.js';
@@ -339,6 +339,11 @@ export function modulePage(ctx, n) {
   const title = moduleTitle(progId, n);
   if (!mc) return `<div class="wrap page"><p class="eyebrow"><a href="/study" style="color:var(--muted)">study</a> / module ${pad(n)}</p><h1 class="h1">${esc(title)}</h1><div class="card dash" style="max-width:680px"><p class="fg2" style="margin:0">The study page for this module is not ready yet. It appears here before the ${w.one} on this module.</p></div></div>`;
   const prac = M.practiceOf(ctx.user.id, progId)[n];
+  // The teacher's answer to an exercise that a test's written task comes from
+  // stays hidden until that test closes (owner, 16 December 2026).
+  const held = new Map(all('SELECT * FROM lessons WHERE group_id = ? AND starts_at IS NOT NULL', g.id)
+    .map(l => [l, Q.writtenTaskFor(l)]).filter(([l, t]) => t && t.module === n && Q.quizState(l, 'after') !== 'closed')
+    .map(([l, t]) => [t.exercise, l.number]));
   const exHtml = mc.practice.map((e, i) => {
     const mine = prac.answers[e.id];
     if (e.kind === 'choice') {
@@ -352,7 +357,7 @@ export function modulePage(ctx, n) {
       return `<form method="post" action="/study/${n}/practice#${e.id}" class="card" id="${e.id}"><input type="hidden" name="exercise" value="${esc(e.id)}"><p class="mono small" style="margin:0 0 8px">exercise ${i + 1} of ${mc.practice.length} · choose one</p><h3 class="h3" style="font-size:19px;margin-bottom:14px">${esc(e.question)}</h3>${opts}${res}</form>`;
     }
     return `<form method="post" action="/study/${n}/practice#${e.id}" class="card" id="${e.id}"><input type="hidden" name="exercise" value="${esc(e.id)}"><p class="mono small" style="margin:0 0 8px">exercise ${i + 1} of ${mc.practice.length} · short answer</p><h3 class="h3" style="font-size:19px"><label for="a-${e.id}">${esc(e.question)}</label></h3><p class="small" style="margin:0 0 12px">${esc(e.help || '')}</p><textarea class="inp" id="a-${e.id}" name="answer" rows="3" maxlength="4000" placeholder="Your answer" required>${mine ? esc(mine.answer) : ''}</textarea>
-     ${mine ? `<div class="card flat" style="margin-top:12px"><p class="ch">teacher’s answer</p><p class="fg2" style="margin:0">${esc(e.model)}</p></div><button type="submit" class="btn out" style="margin-top:12px">save my answer again</button>` : '<button type="submit" class="btn out" style="margin-top:12px">save and show the teacher’s answer</button>'}</form>`;
+     ${held.has(e.id) ? `<p class="small" style="margin:12px 0 0">The teacher’s answer appears here when the test after ${esc(w.one)} ${held.get(e.id)} closes.</p><button type="submit" class="btn out" style="margin-top:12px">${mine ? 'save my answer again' : 'save my answer'}</button>` : mine ? `<div class="card flat" style="margin-top:12px"><p class="ch">teacher’s answer</p><p class="fg2" style="margin:0">${esc(e.model)}</p></div><button type="submit" class="btn out" style="margin-top:12px">save my answer again</button>` : '<button type="submit" class="btn out" style="margin-top:12px">save and show the teacher’s answer</button>'}</form>`;
   }).join('');
   const myRating = M.myModuleRating(ctx.user, n);
   const media = (url, label) => url ? `<a class="ph" href="${esc(url)}" rel="noopener" style="text-decoration:none">${label === 'recording' ? I.play : ''} open the ${label}</a>` : `<div class="ph" role="img" aria-label="${label} not published yet">${label === 'recording' ? I.play : ''}[${label} not published yet]</div>`;
