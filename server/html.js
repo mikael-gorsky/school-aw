@@ -165,7 +165,7 @@ function helper(ctx) {
   if (ctx.role !== 'student' && ctx.role !== 'demo') return '';
   return `<button type="button" class="helper-fab" data-helper-open aria-label="Ask the Teaching Assistant" aria-expanded="false" aria-controls="helper"><span class="helper-tag">Teaching Assistant</span><img src="${asset('/static/assistant.svg')}" alt=""></button>
 <section class="helper" id="helper" hidden aria-label="Teaching Assistant"><header class="helper-h"><img src="${asset('/static/assistant.svg')}" alt=""><div><b>Teaching Assistant</b><span>Answers about the site and your course</span></div><button type="button" class="helper-x" data-helper-close aria-label="Close">${I.x}</button></header>
-<div class="helper-log" data-helper-log aria-live="polite"><div class="hm a">How can I help? Ask me about the site, your course, the textbook or your projects, in any language.</div></div>
+<div class="helper-log" data-helper-log aria-live="polite"><div class="hm a">How can I help? Ask me about the site, your course or your projects, in any language.</div></div>
 <form class="helper-f" data-helper-form><textarea class="inp" name="q" rows="2" maxlength="3000" placeholder="Write your question" aria-label="Your question" required></textarea><button class="btn pri" type="submit">Send</button></form>
 <p class="helper-n" data-helper-note>Your name and address are not sent with your questions. 20 questions a day.</p></section>`;
 }
