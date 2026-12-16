@@ -16,6 +16,14 @@ const s = await signInDev('w.student@gmail.com');
 const uid = db.get("SELECT id FROM users WHERE email = 'w.student@gmail.com'").id;
 const l1 = db.get('SELECT * FROM lessons WHERE group_id = ? AND number = 1', g.id);
 const iso = h => new Date(Date.now() + h * 36e5).toISOString();
+// The group follows the real Plaksha calendar. Move every session a day apart
+// into the future, so that the tests below do not depend on today's date, and
+// give each session its quizzes, as the server does every 10 minutes.
+const { ensureLessonQuizzes } = await import('../server/quiz.js');
+for (const l of db.all('SELECT * FROM lessons WHERE group_id = ?', g.id)) {
+  db.run('UPDATE lessons SET starts_at = ?, ends_at = ? WHERE id = ?', iso(24 * l.number), iso(24 * l.number + 1.5), l.id);
+  ensureLessonQuizzes(db.get('SELECT * FROM lessons WHERE id = ?', l.id), 'ase-plaksha');
+}
 const ANSWER = 'It does not say which speed matters or what may get worse. Rewrite: make the report run faster on a full month of orders, keep it as easy to change as now, and return a plan first.';
 
 test('the test after session 1 ends with its written task and pass condition', async () => {
