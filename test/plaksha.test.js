@@ -39,7 +39,8 @@ test('the test before a session opens when the previous session ends and closes 
   assert.equal(w(2).opens, Date.parse(ls[0].ends_at));                // 15 Dec: when the session on 14 Dec ends
   assert.equal(w(5).opens, Date.parse(ls[3].ends_at));                // first on 21 Dec: when the session on 17 Dec ends
   assert.equal(w(6).opens, w(5).opens);                               // second on 21 Dec: together with the first
-  assert.equal(w(8).opens, w(7).opens);                               // and so on 22 Dec
+  assert.equal(w(8).opens, Date.parse(ls[6].ends_at));                // first on 23 Dec: when the only session on 22 Dec ends
+  assert.equal(w(9).opens, w(8).opens);                               // evening on 23 Dec: together with the first (owner, 16 December 2026)
   for (let n = 1; n <= 10; n++) assert.equal(w(n).closes, Date.parse(ls[n - 1].starts_at));
 });
 
@@ -49,10 +50,10 @@ test('each test closes at the session the course outline names', () => {
   assert.equal(due(1), ls[1].starts_at);            // 14 Dec, due at the session on 15 Dec
   assert.equal(due(4), ls[4].starts_at);            // 17 Dec, due at the first session on 21 Dec
   assert.equal(due(5), ls[6].starts_at);            // first on 21 Dec, due at the first on 22 Dec
-  assert.equal(due(6), ls[8].starts_at);            // second on 21 Dec, due on 23 Dec
-  assert.equal(due(7), ls[8].starts_at);            // first on 22 Dec, due on 23 Dec
-  assert.equal(due(8), ls[9].starts_at);            // second on 22 Dec, due on 24 Dec
-  assert.equal(due(9), ls[9].starts_at);            // 23 Dec, due on 24 Dec
+  assert.equal(due(6), ls[7].starts_at);            // second on 21 Dec, due on 23 Dec
+  assert.equal(due(7), ls[7].starts_at);            // only one on 22 Dec, due on 23 Dec
+  assert.equal(due(8), ls[9].starts_at);            // first on 23 Dec, due on 24 Dec
+  assert.equal(new Date(windowOf(ls[8], 'after').closes).toISOString(), new Date(Date.parse(ls[8].ends_at) + 2 * 864e5).toISOString()); // evening on 23 Dec: 2 days after
   assert.equal(windowOf(ls[0], 'after').opens, Date.parse(ls[0].ends_at));
   assert.equal(quizState(ls[0], 'after', Date.parse('2026-12-14T10:00:00Z')), 'open');
   assert.equal(quizState(ls[0], 'after', Date.parse('2026-12-15T08:00:00Z')), 'closed');
