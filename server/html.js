@@ -115,7 +115,7 @@ function header(ctx) {
     drawer += `<p class="lbl">you</p><a href="/program"${cur('/program')}>My program</a><a href="/progress"${cur('/progress')}>My progress</a><a href="/signin"${cur('/signin')}>Sign in</a>`;
   } else if (r === 'student' || r === 'demo') {
     acct = `<a class="who" href="/program"${cur('/program')}>My program</a><a class="who" href="/progress"${cur('/progress')}>My progress</a>${me}`;
-    drawer += `<p class="lbl">you · ${esc(ctx.user.email)}</p><a href="/account"${cur('/account')}>My account · ${esc(displayName(ctx.user))}</a><a href="/program"${cur('/program')}>My program</a><a href="/progress"${cur('/progress')}>My progress</a>`;
+    drawer += `<p class="lbl">you${ctx.user.email ? ' · ' + esc(ctx.user.email) : ''}</p><a href="/account"${cur('/account')}>My account · ${esc(displayName(ctx.user))}</a><a href="/program"${cur('/program')}>My program</a><a href="/progress"${cur('/progress')}>My progress</a>`;
   } else {
     acct = me;
     drawer += `<p class="lbl">you · ${esc(ctx.user.email)}</p><a href="/account"${cur('/account')}>My account · ${esc(displayName(ctx.user))}</a>`;

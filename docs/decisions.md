@@ -267,3 +267,9 @@ The test after Plaksha session 1 closes on Wednesday 16 December at 13:30 India 
 ### 15 December 2026: the teacher can view the site as a student of any group
 
 Every teacher page has a bar with a menu of all groups. The teacher picks a group and sees the student side as a new student of that group sees it: its schedule, tests, study pages, projects, exam and time zone. The teacher pages keep opening as the teacher. In this view nothing is saved, except questions to the tutor and the Teaching Assistant, which cost the usual AI fees; a question the tutor passes to the teacher is not stored. The view shows a new student with no answers, never a real student's, because a student's ratings are shown to the teacher only as totals from 5 or more. Reason: the owner wants to see the site through the eyes of the students of each group.
+
+### 16 December 2026: the teacher's address never shows in the student view; students see their own
+
+The owner asked that his address not be shown to students. Students never saw it: each page showed the address of whoever was signed in, so only the teacher, in the student view, saw his own. The student view now carries no address at all (My program, My progress, My account, the phone menu, Contact us), and a real student again sees their own address on My program and My progress, which the change of 15 December had removed.
+
+The same day, 63 questions in tests the site had already set up still said "the book", because the bank was cleaned on 10 December but existing tests kept their wording. With the owner's approval their question text was replaced with the bank's wording; the choices and the correct answers did not change.

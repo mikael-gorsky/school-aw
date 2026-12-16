@@ -50,7 +50,8 @@ export function accountPage(ctx) {
      ${exFrame('the account of a student', form(sample, { programme: 'ase' }, false))}
      ${signStrip('Sign in to see your own account.', ['your first name and the first letter of your last name, which you can correct', 'the institution, group and program from your teacher’s list', 'a comment that only you and the teacher see'])}</div>`;
   }
-  const u = get('SELECT * FROM users WHERE id = ?', ctx.user.id);
+  // The student view shows the teacher's name but no address (owner, 16 December 2026).
+  const u = { ...get('SELECT * FROM users WHERE id = ?', ctx.user.id), ...(ctx.viewing ? { role: 'student', email: '' } : {}) };
   const g = ctx.role === 'teacher' ? null : ctx.group;
   const note = ctx.role === 'demo' ? '<p class="small" style="margin:0 0 16px">This is the account of the sample student. Everything you change here is deleted every night.</p>' : '';
   return `<div class="wrap page" style="max-width:820px">${head('whoami', 'My account', 'Your first name and the first letter of your last name come from your teacher’s list or your Google account. You can correct them here.')}

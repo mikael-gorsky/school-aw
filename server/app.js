@@ -752,7 +752,9 @@ function contextFor(req, url, form, cookies) {
   const teacherUser = role === 'teacher' ? user : null;
   if (role === 'teacher' && cookies[VIEW] && !url.pathname.startsWith('/teacher') && url.pathname !== '/view') {
     viewing = M.groupById(Number(cookies[VIEW])) || null;
-    if (viewing) { role = 'student'; group = viewing; user = { ...user, role: 'student', group_id: viewing.id }; }
+    // The view carries no address: the teacher's own must never show on a
+      // student page (owner, 16 December 2026).
+      if (viewing) { role = 'student'; group = viewing; user = { ...user, role: 'student', group_id: viewing.id, email: '' }; }
   }
   return {
     req, method: req.method, path: url.pathname, query, form, cookies, user, role, group, viewing, teacherUser,
