@@ -277,3 +277,7 @@ The same day, 63 questions in tests the site had already set up still said "the 
 ### 16 December 2026: after sign-in the top line uses short names and has Files
 
 For a signed-in student, the top line and the phone's bottom bar read Test, Study, Projects and Files instead of the longer names, which explain each part and matter only before sign-in. Files opens My program at the course files; for the teacher it opens the Files page. A visitor keeps the longer names. Reason: the owner wants the top line to give quick access to the services, and students should find the presentations easily.
+
+### 16 December 2026: the test after Plaksha session 9 closes at session 10
+
+With session 9 moved to the evening of 23 December, its test would have closed 2 days later, on 25 December. The owner set it to close when session 10 starts, on 24 December at 13:30 India time. It is kept as the teacher's close of that session.
