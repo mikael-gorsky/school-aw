@@ -148,7 +148,6 @@ function programmeBody(prog, info, lessons, interactive, ctx) {
     // Students get the course on the site, never as a book (owner, 10 December 2026).
     prog.reading ? `<div class="section card"><p class="ch">reading</p><ul class="fg2" style="margin:0 0 10px;padding-left:20px;font-size:14.5px">${prog.reading.list.map(r => `<li style="margin-bottom:6px">${esc(r)}</li>`).join('')}</ul><p class="small" style="margin:0">${esc(prog.reading.note || '')}</p></div>` : '',
   ].join('');
-  const docs = prog.documents.map(d => d.url ? `<a href="${esc(d.url)}" rel="noopener" style="display:flex;justify-content:space-between;min-height:44px;align-items:center;color:var(--fg);text-decoration:none;border-bottom:1px solid var(--line2)"><span>${esc(d.title)}</span><span class="chip">open</span></a>` : `<div style="display:flex;justify-content:space-between;min-height:44px;align-items:center;border-bottom:1px solid var(--line2)"><span class="fg2">${esc(d.title)}</span><span class="chip none">not published yet</span></div>`).join('');
   return `<div class="cols" style="align-items:stretch">${nextCard}
    <div class="card" style="flex:1 1 300px"><p class="ch">your group</p><dl class="kv" style="margin:0">${info.inst ? `<dt>institution</dt><dd>${esc(info.inst)}</dd><dt>group</dt><dd>${esc(info.group)}</dd>` : ''}<dt>teacher</dt><dd>Mikael Gorsky</dd>${info.who ? `<dt>signed in as</dt><dd class="mono" style="font-size:13.5px">${esc(info.who)}</dd>` : ''}</dl><p class="note">The site placed you in this group from the list your teacher keeps.</p></div></div>
    <div class="section"><h2 class="h2">About the program</h2>${prog.description.map(p => `<p class="lede" style="margin-bottom:12px">${esc(p)}</p>`).join('')}</div>${extra}
@@ -156,8 +155,7 @@ function programmeBody(prog, info, lessons, interactive, ctx) {
    ${interactive ? scheduleCard(prog, lessons, phase) : ''}
    <h2 class="h2 section">Curriculum</h2>${parts}${after}
    ${interactive && ctx ? filesCard(ctx) : ''}
-   <div class="cols section"><div class="card" style="--b:320px"><p class="ch">documents</p>${docs}</div>
-   <div class="card" style="--b:320px"><p class="ch">teacher</p><p style="margin:0 0 6px;font-weight:800;font-size:18px">Mikael Gorsky</p><p class="fg2" style="margin:0 0 14px;font-size:15px">Questions about the program go to your teacher through the Contact us page. Questions about the rules can also go to ${agS('tutor')}.</p><a class="btn sec" href="/contact">Contact us</a></div></div>`;
+   <div class="cols section"><div class="card" style="--b:320px"><p class="ch">teacher</p><p style="margin:0 0 6px;font-weight:800;font-size:18px">Mikael Gorsky</p><p class="fg2" style="margin:0 0 14px;font-size:15px">Questions about the program go to your teacher through the Contact us page. Questions about the rules can also go to ${agS('tutor')}.</p><a class="btn sec" href="/contact">Contact us</a></div></div>`;
 }
 
 // The files the teacher shares with the group (decision of 9 December 2026).
@@ -187,10 +185,10 @@ export function programmePage(ctx) {
     // The example names no institution or group: a visitor of one group must
     // not learn that others exist (decision of 10 December 2026).
     const ex = `<div class="card" style="margin-bottom:16px"><h2 class="h1" style="font-size:32px;margin:0">${esc(prog.title)}</h2></div>` + programmeBody(prog, { who: 'student@gmail.com' }, sampleLessons, false).split('<h2 class="h2 section">Curriculum</h2>')[0];
-    return `<div class="wrap page">${head('cat program', 'My program', `This page gives you the overview of the program you are enrolled in: its curriculum, your ${w.one} calendar, the parts of your grade, the rules and the documents.`)}
+    return `<div class="wrap page">${head('cat program', 'My program', `This page gives you the overview of the program you are enrolled in: its curriculum, your ${w.one} calendar, the parts of your grade and the rules.`)}
      ${steps([['Register once', 'Register with the email address you gave your course organizer.'], ['The site finds your group', 'The site reads your institution and group from the list your teacher keeps.'], ['Your program opens', `This page shows your program, and the 4 sections show your ${w.many}, modules, projects and exam.`]])}
      <div class="section">${exFrame('the overview of a program', ex)}</div>
-     ${signStrip('Sign in to see your program.', ['the curriculum, part by part and module by module', `your ${w.one} calendar and the Zoom link`, `the parts of your grade and the rules for projects${hasExam('ase') ? ' and the exam' : ''}`, 'the program documents and the files your teacher shares'])}</div>`;
+     ${signStrip('Sign in to see your program.', ['the curriculum, part by part and module by module', `your ${w.one} calendar and the Zoom link`, `the parts of your grade and the rules for projects${hasExam('ase') ? ' and the exam' : ''}`, 'the files your teacher shares'])}</div>`;
   }
   const g = ctx.group, p = programme(g.programme);
   return `<div class="wrap page">${head('cat program', esc(p.title), `${esc(g.institution)} · group ${esc(g.code)} · teacher Mikael Gorsky`, `<span class="chip">${p.modules.length} modules · ${p.parts.length} parts</span>`)}

@@ -30,3 +30,14 @@ test('a visitor keeps the longer names and has no Files', async () => {
   assert.match(nav(page), /Test your understanding/);
   assert.doesNotMatch(nav(page), /Files/);
 });
+
+// Owner, 16 December 2026: My program has no documents card; the files the
+// teacher shares are the only documents students see.
+test('My program shows no documents card, for a student or a visitor', async () => {
+  const s = await signInDev('top.s@gmail.com');
+  const mine = (await req('GET', '/program', { jar: s.jar })).text;
+  assert.match(mine, /<p class="ch">teacher<\/p>/);
+  for (const page of [mine, (await req('GET', '/program')).text]) {
+    assert.doesNotMatch(page, /<p class="ch">documents<\/p>|Program 2-pager|Grading rules|not published yet|the program documents/);
+  }
+});
