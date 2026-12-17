@@ -117,3 +117,25 @@ test('from session 3 on, a task asks for a point from the session, with a guide 
   const page = (await req('GET', `/teacher/written?group=${g.id}`, { jar: teacher.jar })).text;
   assert.match(page, /what a passing answer contains/);
 });
+
+// Owner, 17 December 2026: a question the session did not teach can be taken
+// out of the score by clearing its right answer.
+test('a question taken out of the score is shown as not counted, and the score counts the rest', async () => {
+  const l2 = db.get('SELECT * FROM lessons WHERE group_id = ? AND number = 2', g.id);
+  db.run('UPDATE lessons SET starts_at = ?, ends_at = ? WHERE id = ?', iso(-50), iso(-48.5), l1.id);
+  db.run('UPDATE lessons SET starts_at = ?, ends_at = ? WHERE id = ?', iso(-1), iso(0.5), l2.id);
+  for (const n of [3, 4]) db.run('UPDATE lessons SET starts_at = ?, ends_at = ? WHERE group_id = ? AND number = ?', iso(24 * n), iso(24 * n + 1.5), g.id, n);
+  const items = db.all("SELECT * FROM items WHERE lesson_id = ? AND kind = 'after' ORDER BY seq", l1.id);
+  const { groupMatrix, personLive } = await import('../server/model.js');
+  const before = groupMatrix(g.id).lessons[0].kinds.after.scored;
+  const saved = items[0].correct;
+  db.run('UPDATE items SET correct = NULL WHERE id = ?', items[0].id);
+  try {
+    assert.equal(groupMatrix(g.id).lessons[0].kinds.after.scored, before - 1);
+    const page = (await req('GET', '/class', { jar: s.jar })).text;
+    assert.match(page, /This question is not counted in your score\./);
+    assert.match(page, new RegExp(`of ${items.length - 1} right`));
+  } finally {
+    db.run('UPDATE items SET correct = ? WHERE id = ?', saved, items[0].id);
+  }
+});

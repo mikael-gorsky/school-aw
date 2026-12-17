@@ -232,14 +232,19 @@ function quizReview(d) {
   const rows = d.items.map((it, i) => {
     const opts = Object.fromEntries(JSON.parse(it.options));
     const mine = d.mine[it.id];
+    // A question without a right answer is not counted: the teacher removed
+    // it from the score (owner, 17 December 2026: session 3 asked about the
+    // Tribunal, which it had not taught).
+    if (!it.correct) return `<div class="li" style="align-items:flex-start"><span class="fg2" style="flex:0 0 auto;margin-top:2px">–</span><div class="t"><b style="font-size:15px">${i + 1}. ${esc(it.question)}</b><span>${mine ? `Your answer: [${esc(mine.toUpperCase())}] ${esc(opts[mine] || '')}. ` : ''}This question is not counted in your score.</span></div></div>`;
     const ok = mine && mine === it.correct;
     return `<div class="li" style="align-items:flex-start"><span style="color:${ok ? 'var(--accent)' : 'var(--bad)'};flex:0 0 auto;margin-top:2px">${ok ? I.check : I.x}</span><div class="t"><b style="font-size:15px">${i + 1}. ${esc(it.question)}</b><span>${mine ? `Your answer: [${esc(mine.toUpperCase())}] ${esc(opts[mine] || '')}. ` : 'You did not answer. '}${ok ? '' : `The right answer: [${esc(it.correct.toUpperCase())}] ${esc(opts[it.correct] || '')}.`}</span></div></div>`;
   }).join('');
-  const right = d.items.filter(it => d.mine[it.id] && d.mine[it.id] === it.correct).length;
+  const right = d.items.filter(it => it.correct && d.mine[it.id] === it.correct).length;
+  const counted = d.items.filter(it => it.correct).length;
   const w = d.written;
   const wState = w ? (!w.mine ? 'You did not answer.' : w.mine.mark === 'pass' ? 'Passed' : w.mine.mark === 'fail' ? 'Not passed' : "Waiting for your teacher's mark") : '';
   const wRow = w ? `<div class="li" style="align-items:flex-start"><div class="t"><b style="font-size:15px">Written task · ${esc(wState)}</b><span>${esc(w.task)}</span>${w.mine ? `<span style="white-space:pre-wrap">Your answer: ${esc(w.mine.text)}</span>` : ''}</div></div>` : '';
-  return `<details class="card"><summary style="cursor:pointer;list-style:none"><p class="ch" style="margin:0">${quizHead(d.kind, d.lesson.number, d.words)} <span class="r">${right} of ${d.items.length} right${w ? ` · written task: ${esc(wState.replace(/\.$/, '').toLowerCase())}` : ''} · open to review</span></p></summary><div style="margin-top:12px">${rows}${wRow}</div></details>`;
+  return `<details class="card"><summary style="cursor:pointer;list-style:none"><p class="ch" style="margin:0">${quizHead(d.kind, d.lesson.number, d.words)} <span class="r">${right} of ${counted} right${w ? ` · written task: ${esc(wState.replace(/\.$/, '').toLowerCase())}` : ''} · open to review</span></p></summary><div style="margin-top:12px">${rows}${wRow}</div></details>`;
 }
 
 export function classPage(ctx) {
