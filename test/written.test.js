@@ -139,3 +139,17 @@ test('a question taken out of the score is shown as not counted, and the score c
     db.run('UPDATE items SET correct = ? WHERE id = ?', saved, items[0].id);
   }
 });
+
+// Owner, 17 December 2026: each quiz names the session it is about.
+test('the quiz after a session names it and its date; the quiz before says it has not been held', async () => {
+  const l2 = db.get('SELECT * FROM lessons WHERE group_id = ? AND number = 2', g.id);
+  const l3 = db.get('SELECT * FROM lessons WHERE group_id = ? AND number = 3', g.id);
+  // Session 2 ended an hour ago; session 3 is tomorrow. Both quizzes are open.
+  db.run('UPDATE lessons SET starts_at = ?, ends_at = ? WHERE id = ?', iso(-50), iso(-48.5), l1.id);
+  db.run('UPDATE lessons SET starts_at = ?, ends_at = ? WHERE id = ?', iso(-2.5), iso(-1), l2.id);
+  db.run('UPDATE lessons SET starts_at = ?, ends_at = ? WHERE id = ?', iso(22), iso(23.5), l3.id);
+  const day = new Date(iso(-2.5)).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'Asia/Kolkata' });
+  const page = (await req('GET', '/class', { jar: s.jar })).text;
+  assert.ok(page.includes(`This quiz is about session 2, held on ${day}. What did you learn and remember from it?`));
+  assert.ok(page.includes('This quiz is about session 3, which has not been held yet. Answer from what you know now: it has not been taught, and there is nothing to prepare.'));
+});

@@ -3,13 +3,13 @@
 // be used, and a form with the student's own data (decision of 31 October 2026).
 import { esc, pad, I, stat, ag, agS, head, squares, exFrame, steps, signStrip, tiles, hbars, chart, fmtDate } from '../html.js';
 import { programme, moduleContent, moduleTitle, hasExam, lessonTitle, lessonModules, questionnaire, words } from '../content.js';
-import { setting, all } from '../db.js';
+import { setting, all, get } from '../db.js';
 import { aiAvailable } from '../ai.js';
 import * as M from '../model.js';
 import * as Q from '../quiz.js';
 import * as F from '../files.js';
 import { lessonPhase, dayLabel, timeLabel, israelToIso } from '../schedule.js';
-import { zoneName } from '../tz.js';
+import { zoneName, zoneOfProgramme } from '../tz.js';
 
 const signedIn = ctx => ctx.role === 'student' || ctx.role === 'demo';
 // The word for a meeting of the course in the student's program: "session" at
@@ -200,7 +200,15 @@ export function programmePage(ctx) {
 // gives the student. Since the same day each lesson has a quiz before it and a
 // quiz after it, taken at home, instead of exercises during the lesson, which
 // distracted students from the lecture.
-const quizIntro = (kind, w) => (kind === 'before' ? `What do you already know about the topic of this ${w.one}? Answer from what you know now; there is nothing to prepare.` : `What did you learn and remember from this ${w.one}? These questions are specific to what was taught.`);
+// Each quiz names the session it is about, so that the quiz before the next
+// session is not taken for a quiz on the one just held (owner, 17 December 2026).
+const quizIntro = (kind, w, l) => {
+  if (!l || !l.number || !l.starts_at) return kind === 'before' ? `What do you already know about the topic of this ${w.one}? Answer from what you know now; there is nothing to prepare.` : `What did you learn and remember from this ${w.one}? These questions are specific to what was taught.`;
+  if (kind === 'before') return `This quiz is about ${w.one} ${l.number}, which has not been held yet. Answer from what you know now: it has not been taught, and there is nothing to prepare.`;
+  const tz = zoneOfProgramme((get('SELECT programme FROM groups WHERE id = ?', l.group_id) || {}).programme);
+  const day = new Date(l.starts_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: tz });
+  return `This quiz is about ${w.one} ${l.number}, held on ${day}. What did you learn and remember from it? These questions are specific to what was taught.`;
+};
 const quizHead = (kind, number, w = words()) => `quiz ${kind} ${w.one} ${number}`;
 
 // The form of an open quiz. With "example" set, it is a picture that cannot be sent.
@@ -220,7 +228,7 @@ export function quizMarkup(d) {
    <label class="f" for="w${d.lesson.id}">Your answer</label><textarea class="inp" id="w${d.lesson.id}" name="written" rows="6" maxlength="${Q.WRITTEN_MAX}">${esc((w.mine && w.mine.text) || '')}</textarea>
    <p class="note" style="margin-top:6px">Your teacher marks this task as passed or not passed against the pass condition.</p></div>` : '';
   const body = `<p class="ch">${quizHead(d.kind, d.lesson.number, d.words)} · ${d.items.length} questions <span class="r">closes ${esc(d.closesText)}</span></p>
-   <h2 class="h2" style="font-size:24px">${esc(d.title)}</h2><p class="fg2" style="margin:0 0 18px">${quizIntro(d.kind, d.words || words())}</p>${qs}${written}
+   <h2 class="h2" style="font-size:24px">${esc(d.title)}</h2><p class="fg2" style="margin:0 0 18px">${quizIntro(d.kind, d.words || words(), d.example ? null : d.lesson)}</p>${qs}${written}
    <div class="row" style="justify-content:space-between;margin-top:6px"><span class="mono small">${answered} of ${d.items.length} answered</span><button type="${d.example ? 'button' : 'submit'}" class="btn pri"${d.example ? ' disabled' : ''}>Save my answers</button></div>
    <p class="note">You can change your answers until the quiz closes. Then you see the right answers and your score. ${esc(d.counts || 'Taking the quizzes counts towards class engagement.')}</p>`;
   return d.example ? `<div class="card hl">${body}</div>`

@@ -289,3 +289,7 @@ Reading the answers of sessions 1 and 2, the owner saw that 1 answer copied the 
 ### 16 December 2026: My program has no documents card
 
 My program showed a card of 4 documents (the program 2-pager, the full curriculum, the project rules and the grading rules), each marked "not published yet". The card came from the first specification, no document was ever added, and the owner never wanted it. The owner had it removed. The files the teacher shares, in the Files part of the same page, are the only documents students see. The document entries in `programme.json` are no longer shown anywhere.
+
+### 17 December 2026: a question the session did not teach is taken out of the score, and each quiz names its session
+
+A student wrote that the quiz after Plaksha session 3 asked about the Tribunal, which the plan starts in session 4 (module 9 is written around it). The owner confirmed that session 3 did not cover the Tribunal and took question 1 ("Every run of the Tribunal produces 2 files"; 32% right, all other questions 100%) out of the score by clearing its right answer: scoring skips such a question, and the review shows it as not counted. The other 3 Tribunal questions stay, since every student answered them. Because the quiz before the next session opens when a session ends, its text now names that session and says it has not been held; the quiz after a session names it and its date.
