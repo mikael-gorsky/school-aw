@@ -575,9 +575,11 @@ export function tWritten(ctx) {
     const marked = [...answers.values()].filter(a => a.mark).length;
     const rows = people.map(p => {
       const a = answers.get(p.id);
-      const btn = (mark, label) => `<button class="btn ${a && a.mark === mark ? 'pri' : 'out'}" style="min-height:36px;font-size:14px" name="mark" value="${mark}"${closed ? '' : ' disabled'}>${label}</button>`;
+      // A test reopened for one student is marked after it closes for them.
+      const ext = closed && Q.extendedUntil(p.id, l.id, 'after');
+      const btn = (mark, label) => `<button class="btn ${a && a.mark === mark ? 'pri' : 'out'}" style="min-height:36px;font-size:14px" name="mark" value="${mark}"${closed && !ext ? '' : ' disabled'}>${label}</button>`;
       const form = a ? `<form method="post" action="/teacher/written/mark" class="row" style="gap:8px;flex-wrap:nowrap">${hidden(ctx)}<input type="hidden" name="lesson" value="${l.id}"><input type="hidden" name="user" value="${p.id}">${btn('pass', 'Pass')}${btn('fail', 'Not passed')}</form>` : '';
-      return `<tr><td>${esc(nameOf(p))}</td><td style="white-space:pre-wrap;font-size:14.5px">${a ? esc(a.text) : '<span class="small">No answer</span>'}</td><td>${form}</td></tr>`;
+      return `<tr><td>${esc(nameOf(p))}</td><td style="white-space:pre-wrap;font-size:14.5px">${ext ? `<span class="small">The test is reopened for this student until ${esc(fmtDate(new Date(ext).toISOString()))}.</span>\n` : ''}${a ? esc(a.text) : '<span class="small">No answer</span>'}</td><td>${form}</td></tr>`;
     }).join('');
     return `<article class="card"><p class="ch">session ${l.number} <span class="r">${closed ? `${marked} of ${answers.size} marked` : 'the test is open; you mark it after it closes'}</span></p>
       <p style="margin:0 0 6px;font-weight:700">${esc(task.task)}</p><p class="fg2" style="margin:0 0 8px;font-size:15px">Pass condition: ${esc(task.pass)}</p>

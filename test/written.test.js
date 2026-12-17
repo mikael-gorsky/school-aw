@@ -153,3 +153,37 @@ test('the quiz after a session names it and its date; the quiz before says it ha
   assert.ok(page.includes(`This quiz is about session 2, held on ${day}. What did you learn and remember from it?`));
   assert.ok(page.includes('This quiz is about session 3, which has not been held yet. Answer from what you know now: it has not been taught, and there is nothing to prepare.'));
 });
+
+// Owner, 17 December 2026: a student who joined late gets the closed tests
+// reopened for them alone, without seeing their right answers meanwhile.
+test('a test reopened for one late student opens for them alone, hides its answers and waits to be marked', async () => {
+  await req('POST', '/teacher/access/permit', { jar: teacher.jar, form: { emails: 'w.late@gmail.com', institution: 'Plaksha University', code: 'MSAI-W', programme: 'ase-plaksha' } });
+  const late = await signInDev('w.late@gmail.com');
+  const lateId = db.get("SELECT id FROM users WHERE email = 'w.late@gmail.com'").id;
+  const l2 = db.get('SELECT * FROM lessons WHERE group_id = ? AND number = 2', g.id);
+  db.run('UPDATE lessons SET starts_at = ?, ends_at = ? WHERE id = ?', iso(-50), iso(-48.5), l1.id);
+  db.run('UPDATE lessons SET starts_at = ?, ends_at = ? WHERE id = ?', iso(-2), iso(-0.5), l2.id);
+  for (const n of [3, 4]) db.run('UPDATE lessons SET starts_at = ?, ends_at = ? WHERE group_id = ? AND number = ?', iso(24 * n), iso(24 * n + 1.5), g.id, n);
+  const items = db.all("SELECT * FROM items WHERE lesson_id = ? AND kind = 'after' ORDER BY seq", l1.id);
+  // Closed for everyone: the late student sees the review, with right answers.
+  let page = (await req('GET', '/class', { jar: late.jar })).text;
+  assert.match(page, /quiz after session 1[^]*?open to review/);
+  db.run("INSERT INTO quiz_extensions(user_id, lesson_id, kind, closes_at) VALUES(?, ?, 'after', ?)", lateId, l1.id, iso(48));
+  page = (await req('GET', '/class', { jar: late.jar })).text;
+  assert.match(page, new RegExp(`name="lesson" value="${l1.id}"><input type="hidden" name="kind" value="after">`));
+  assert.doesNotMatch(page, /quiz after session 1[^<]*<span class="r">[^<]*open to review/);
+  // Not for the others.
+  assert.doesNotMatch((await req('GET', '/class', { jar: s.jar })).text, new RegExp(`name="lesson" value="${l1.id}"><input type="hidden" name="kind" value="after">`));
+  // The late student answers; the teacher cannot mark until it closes for them.
+  await req('POST', '/class/quiz', { jar: late.jar, form: { lesson: String(l1.id), kind: 'after', [`q${items[0].id}`]: items[0].correct, written: 'My late answer.' } });
+  assert.equal(db.get('SELECT choice FROM answers WHERE item_id = ? AND user_id = ?', items[0].id, lateId).choice, items[0].correct);
+  assert.match((await req('GET', `/teacher/written?group=${g.id}`, { jar: teacher.jar })).text, /The test is reopened for this student until/);
+  await req('POST', '/teacher/written/mark', { jar: teacher.jar, form: { group: String(g.id), lesson: String(l1.id), user: String(lateId), mark: 'pass' } });
+  assert.equal(db.get('SELECT mark FROM written_answers WHERE lesson_id = ? AND user_id = ?', l1.id, lateId).mark, null);
+  // Once it closes for them, the teacher marks it.
+  db.run('UPDATE quiz_extensions SET closes_at = ? WHERE user_id = ?', iso(-0.1), lateId);
+  await req('POST', '/teacher/written/mark', { jar: teacher.jar, form: { group: String(g.id), lesson: String(l1.id), user: String(lateId), mark: 'pass' } });
+  assert.equal(db.get('SELECT mark FROM written_answers WHERE lesson_id = ? AND user_id = ?', l1.id, lateId).mark, 'pass');
+  await req('POST', '/class/quiz', { jar: late.jar, form: { lesson: String(l1.id), kind: 'after', written: 'Too late.' } });
+  assert.equal(db.get('SELECT text FROM written_answers WHERE lesson_id = ? AND user_id = ?', l1.id, lateId).text, 'My late answer.');
+});

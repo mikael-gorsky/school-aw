@@ -269,7 +269,7 @@ export function classPage(ctx) {
      ${signStrip(`Sign in to take the quizzes of your ${w.many} and see your scores.`, [`the quizzes of your ${w.many} as soon as they open`, 'the right answers when a quiz closes', `your score before and after each ${w.one}, set against your group`, `the rating form for each ${w.one}`])}</div>`;
   }
   const d = studentData(ctx);
-  const open = Q.openQuizzes(d.g.id);
+  const open = Q.openQuizzesFor(ctx.user.id, d.g.id);
   const fmtMs = ms => `${dayLabel(new Date(ms).toISOString())}, ${timeLabel(new Date(ms).toISOString())}`;
   const qr = d.prog.quiz || {};
   const writtenOf = (l, kind) => { const t = kind === 'after' && Q.writtenTaskFor(l); return t ? { ...t, mine: Q.myWritten(ctx.user.id, l.id) } : null; };
@@ -279,7 +279,8 @@ export function classPage(ctx) {
   // The closed quizzes of the last 2 lessons that had any, newest first.
   const closed = [];
   for (const l of [...d.matrix.lessons].reverse()) {
-    for (const kind of ['after', 'before']) if (l.kinds[kind].n) closed.push({ lesson: l, kind, written: writtenOf(l, kind), items: Q.quizItems(l.id, kind), mine: Q.myQuizAnswers(ctx.user.id, l.id, kind) });
+    // A test reopened for this student shows no right answers until it closes for them.
+    for (const kind of ['after', 'before']) if (l.kinds[kind].n && !Q.extendedUntil(ctx.user.id, l.id, kind)) closed.push({ lesson: l, kind, words: w, written: writtenOf(l, kind), items: Q.quizItems(l.id, kind), mine: Q.myQuizAnswers(ctx.user.id, l.id, kind) });
     if (closed.length >= 3) break;
   }
   const next = M.liveLesson(d.g.id) || M.nextLesson(d.g.id);
@@ -353,7 +354,7 @@ export function modulePage(ctx, n) {
   // The teacher's answer to an exercise that a test's written task comes from
   // stays hidden until that test closes (owner, 16 December 2026).
   const held = new Map(all('SELECT * FROM lessons WHERE group_id = ? AND starts_at IS NOT NULL', g.id)
-    .map(l => [l, Q.writtenTaskFor(l)]).filter(([l, t]) => t && t.module === n && Q.quizState(l, 'after') !== 'closed')
+    .map(l => [l, Q.writtenTaskFor(l)]).filter(([l, t]) => t && t.module === n && (Q.quizState(l, 'after') !== 'closed' || Q.extendedUntil(ctx.user.id, l.id, 'after')))
     .map(([l, t]) => [t.exercise, l.number]));
   const exHtml = mc.practice.map((e, i) => {
     const mine = prac.answers[e.id];
@@ -494,7 +495,7 @@ export function progressPage(ctx) {
     if (states[k] === 'none') msgs.push(['reviewer', `You have not submitted your ${PN[k]} yet.`]);
   }
   if (hasExam(d.g.programme)) msgs.push(['examiner', `You meet ${d.ready.met} of ${d.ready.conds.length} exam conditions.`]);
-  for (const o of Q.openQuizzes(d.g.id)) {
+  for (const o of Q.openQuizzesFor(ctx.user.id, d.g.id)) {
     const done = Object.keys(Q.myQuizAnswers(ctx.user.id, o.lesson.id, o.kind)).length;
     if (done < o.items.length) msgs.push(['proctor', `The quiz ${o.kind} ${w.one} ${o.lesson.number} is open until ${dayLabel(new Date(o.closes).toISOString())}, ${timeLabel(new Date(o.closes).toISOString())}. You have answered ${done} of ${o.items.length} questions.`]);
   }

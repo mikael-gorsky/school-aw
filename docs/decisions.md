@@ -293,3 +293,7 @@ My program showed a card of 4 documents (the program 2-pager, the full curriculu
 ### 17 December 2026: a question the session did not teach is taken out of the score, and each quiz names its session
 
 A student wrote that the quiz after Plaksha session 3 asked about the Tribunal, which the plan starts in session 4 (module 9 is written around it). The owner confirmed that session 3 did not cover the Tribunal and took question 1 ("Every run of the Tribunal produces 2 files"; 32% right, all other questions 100%) out of the score by clearing its right answer: scoring skips such a question, and the review shows it as not counted. The other 3 Tribunal questions stay, since every student answered them. Because the quiz before the next session opens when a session ends, its text now names that session and says it has not been held; the quiz after a session names it and its date.
+
+### 17 December 2026: a closed test can be reopened for one student
+
+A Plaksha student who was confirmed on 15 December first signed in on 17 December, after the tests after sessions 1-3 had closed, and asked to take them. The owner had them reopened for him. A reopened test (table `quiz_extensions`) is open for that student alone until a set time; while it is open, the student sees none of its right answers, Study alone holds back the teacher's answer to its written task's exercise, and the teacher marks the written task only after it closes for him. Granted by the teacher's word, not by any agent.

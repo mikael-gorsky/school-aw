@@ -131,6 +131,31 @@ export function syncQuizzes(t = Date.now()) {
 export const quizItems = (lessonId, kind) => all('SELECT * FROM items WHERE lesson_id = ? AND kind = ? ORDER BY seq', lessonId, kind);
 
 // The quizzes of a group that are open now, with the lesson they belong to.
+// A test the teacher reopened for one student (owner, 17 December 2026). It
+// returns when that student's test closes, if it is still open for them.
+export function extendedUntil(userId, lessonId, kind, t = Date.now()) {
+  const x = userId && get('SELECT closes_at FROM quiz_extensions WHERE user_id = ? AND lesson_id = ? AND kind = ?', userId, lessonId, kind);
+  const ms = x ? Date.parse(x.closes_at) : 0;
+  return ms > t ? ms : null;
+}
+
+// Whether a test is open for this student: by the calendar or by an extension.
+export function openFor(userId, l, kind, t = Date.now()) {
+  return quizState(l, kind, t) === 'open' || (quizState(l, kind, t) === 'closed' && Boolean(extendedUntil(userId, l.id, kind, t)));
+}
+
+// The open tests of a group, and those reopened for this student.
+export function openQuizzesFor(userId, groupId, t = Date.now()) {
+  const out = openQuizzes(groupId, t);
+  for (const x of all('SELECT x.*, l.number FROM quiz_extensions x JOIN lessons l ON l.id = x.lesson_id WHERE x.user_id = ? AND l.group_id = ? ORDER BY l.number', userId, groupId)) {
+    const l = get('SELECT * FROM lessons WHERE id = ?', x.lesson_id);
+    if (quizState(l, x.kind, t) !== 'closed' || !extendedUntil(userId, l.id, x.kind, t)) continue;
+    const items = quizItems(l.id, x.kind);
+    if (items.length) out.push({ lesson: l, kind: x.kind, items, closes: Date.parse(x.closes_at), extended: true });
+  }
+  return out.sort((a, b) => a.lesson.number - b.lesson.number);
+}
+
 export function openQuizzes(groupId, t = Date.now()) {
   const out = [];
   for (const l of all('SELECT * FROM lessons WHERE group_id = ? AND starts_at IS NOT NULL ORDER BY number', groupId)) {
@@ -159,7 +184,7 @@ export function nextQuiz(groupId, t = Date.now()) {
 // quiz, or of a quiz that is not open, are ignored.
 export function saveQuizAnswers(user, lessonId, kind, choices, t = Date.now()) {
   const l = get('SELECT * FROM lessons WHERE id = ? AND group_id = ?', lessonId, user.group_id);
-  if (!l || !KINDS.includes(kind) || quizState(l, kind, t) !== 'open') return null;
+  if (!l || !KINDS.includes(kind) || !openFor(user.id, l, kind, t)) return null;
   let saved = 0;
   const at = new Date(t).toISOString();
   for (const it of quizItems(l.id, kind)) {
@@ -196,7 +221,7 @@ export const myWritten = (userId, lessonId) => get('SELECT * FROM written_answer
 // an empty answer, which removes a saved one; true when saved.
 export function saveWritten(user, lessonId, text, t = Date.now()) {
   const l = get('SELECT * FROM lessons WHERE id = ? AND group_id = ?', lessonId, user.group_id);
-  if (!l || !writtenTaskFor(l) || quizState(l, 'after', t) !== 'open') return null;
+  if (!l || !writtenTaskFor(l) || !openFor(user.id, l, 'after', t)) return null;
   const v = String(text || '').trim().slice(0, WRITTEN_MAX);
   if (!v) { run('DELETE FROM written_answers WHERE user_id = ? AND lesson_id = ?', user.id, l.id); return false; }
   run(`INSERT INTO written_answers(lesson_id, user_id, text, at) VALUES(?, ?, ?, ?)
@@ -208,7 +233,7 @@ export function saveWritten(user, lessonId, text, t = Date.now()) {
 // cannot change after it is marked.
 export function markWritten(lessonId, userId, mark, t = Date.now()) {
   const l = get('SELECT * FROM lessons WHERE id = ?', lessonId);
-  if (!l || !['pass', 'fail'].includes(mark) || quizState(l, 'after', t) !== 'closed') return false;
+  if (!l || !['pass', 'fail'].includes(mark) || quizState(l, 'after', t) !== 'closed' || extendedUntil(userId, l.id, 'after', t)) return false;
   return run('UPDATE written_answers SET mark = ?, marked_at = ? WHERE lesson_id = ? AND user_id = ?', mark, new Date(t).toISOString(), lessonId, userId).changes > 0;
 }
 export const writtenAnswersOf = lessonId => all('SELECT * FROM written_answers WHERE lesson_id = ?', lessonId);

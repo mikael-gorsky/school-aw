@@ -184,6 +184,16 @@ CREATE TABLE IF NOT EXISTS downloads(
 );
 -- A student's answer to the written task of the test after a session, and
 -- the teacher's mark: 'pass', 'fail' or none yet (decision of 10 December 2026).
+-- A test reopened for 1 student until a later time, at the teacher's word
+-- (owner, 17 December 2026: a student who joined late takes the tests after
+-- sessions 1-3).
+CREATE TABLE IF NOT EXISTS quiz_extensions(
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  lesson_id INTEGER NOT NULL REFERENCES lessons(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL,
+  closes_at TEXT NOT NULL,
+  PRIMARY KEY(user_id, lesson_id, kind)
+);
 CREATE TABLE IF NOT EXISTS written_answers(
   lesson_id INTEGER NOT NULL REFERENCES lessons(id) ON DELETE CASCADE,
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
