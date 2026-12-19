@@ -87,7 +87,8 @@ export function groupMatrix(groupId, t = Date.now()) {
   const per = new Map(people.map(p => [p.id, L.map(blank)]));
   // A test reopened for one student (decision of 17 December 2026) is still
   // open for that student: like any open test, it shows no score and counts in
-  // no figure until the extension closes, so a live score cannot guide answers.
+  // no score or average until the extension closes, so a live score cannot
+  // guide answers. The number of questions answered still shows.
   const ext = new Set(all(`SELECT x.* FROM quiz_extensions x JOIN lessons l ON l.id = x.lesson_id
                            WHERE l.group_id = ?`, groupId).filter(x => Date.parse(x.closes_at) > t).map(x => `${x.user_id}:${x.lesson_id}:${x.kind}`));
   for (const x of ext) {
@@ -102,11 +103,12 @@ export function groupMatrix(groupId, t = Date.now()) {
   }
   for (const a of answers) {
     const it = itemById.get(a.item_id);
-    if (!it || !per.has(a.user_id) || ext.has(`${a.user_id}:${it.lesson_id}:${it.kind}`)) continue;
+    if (!it || !per.has(a.user_id)) continue;
     const li = L.findIndex(l => l.id === it.lesson_id);
     if (li < 0 || !L[li].kinds[it.kind].ids.has(it.id)) continue;
     const cell = per.get(a.user_id)[li];
-    const ok = it.correct && a.choice === it.correct;
+    // A reopened test counts its answers but not whether they are right.
+    const ok = it.correct && a.choice === it.correct && !ext.has(`${a.user_id}:${it.lesson_id}:${it.kind}`);
     cell[it.kind].answered++;
     if (ok) cell[it.kind].correct++;
     if (it.kind === 'after') { cell.answered++; if (ok) cell.correct++; }
@@ -152,6 +154,7 @@ export function groupLessonAverages(matrix) {
     const kindAvg = kind => {
       const vals = matrix.people.map(p => {
         const cell = matrix.per.get(p.id)[i], c = cell[kind];
+        if (cell[`${kind}Pending`]) return null;
         if (kind === 'after' && l.written) return c.answered || cell.written ? afterScore(l, cell) : null;
         return c.answered && l.kinds[kind].scored ? pct(c.correct, l.kinds[kind].scored) : null;
       });
