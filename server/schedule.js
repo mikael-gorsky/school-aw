@@ -73,6 +73,11 @@ export function importSchedule(progId, sched = scheduleFile(progId)) {
         }
         lessons++;
       });
+      // A test after a session closes when the next session starts, so a session
+      // knows its test's window only once the next one exists. With all sessions
+      // in place, each gets the tests it still lacks, such as one that is open now
+      // when a group is made in the middle of a course.
+      for (const l of all('SELECT * FROM lessons WHERE group_id = ? AND starts_at IS NOT NULL', g.id)) ensureLessonQuizzes(l, progId);
   }
   }
   log('registrar', `imported the ${sched.term || ''} schedule: ${lessons} ${words(progId).many} in ${groups} groups`.replace('  ', ' '));
