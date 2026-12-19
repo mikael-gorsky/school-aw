@@ -85,13 +85,24 @@ export function groupMatrix(groupId, t = Date.now()) {
   const people = members(groupId);
   const blank = () => ({ answered: 0, correct: 0, before: { answered: 0, correct: 0 }, after: { answered: 0, correct: 0 } });
   const per = new Map(people.map(p => [p.id, L.map(blank)]));
+  // A test reopened for one student (decision of 17 December 2026) is still
+  // open for that student: like any open test, it shows no score and counts in
+  // no figure until the extension closes, so a live score cannot guide answers.
+  const ext = new Set(all(`SELECT x.* FROM quiz_extensions x JOIN lessons l ON l.id = x.lesson_id
+                           WHERE l.group_id = ?`, groupId).filter(x => Date.parse(x.closes_at) > t).map(x => `${x.user_id}:${x.lesson_id}:${x.kind}`));
+  for (const x of ext) {
+    const [u, lid, kind] = x.split(':');
+    const li = L.findIndex(l => l.id === Number(lid));
+    if (li >= 0 && per.has(Number(u))) per.get(Number(u))[li][`${kind}Pending`] = true;
+  }
   for (const w of all('SELECT w.* FROM written_answers w JOIN lessons l ON l.id = w.lesson_id WHERE l.group_id = ?', groupId)) {
+    if (ext.has(`${w.user_id}:${w.lesson_id}:after`)) continue;
     const li = L.findIndex(l => l.id === w.lesson_id);
     if (li >= 0 && L[li].written && per.has(w.user_id)) per.get(w.user_id)[li].written = { mark: w.mark };
   }
   for (const a of answers) {
     const it = itemById.get(a.item_id);
-    if (!it || !per.has(a.user_id)) continue;
+    if (!it || !per.has(a.user_id) || ext.has(`${a.user_id}:${it.lesson_id}:${it.kind}`)) continue;
     const li = L.findIndex(l => l.id === it.lesson_id);
     if (li < 0 || !L[li].kinds[it.kind].ids.has(it.id)) continue;
     const cell = per.get(a.user_id)[li];
@@ -125,7 +136,7 @@ export function personLive(matrix, userId) {
   const cells = matrix.per.get(userId) || matrix.lessons.map(() => ({ answered: 0, correct: 0, before: { answered: 0, correct: 0 }, after: { answered: 0, correct: 0 } }));
   const opened = matrix.lessons.reduce((s, l) => s + l.opened, 0);
   const answered = cells.reduce((s, c) => s + c.answered, 0);
-  const kindScores = kind => matrix.lessons.map((l, i) => (kind === 'after' ? afterScore(l, cells[i]) : l.kinds[kind].scored && cells[i] ? pct(cells[i][kind].correct, l.kinds[kind].scored) : null));
+  const kindScores = kind => matrix.lessons.map((l, i) => (cells[i] && cells[i][`${kind}Pending`] ? null : kind === 'after' ? afterScore(l, cells[i]) : l.kinds[kind].scored && cells[i] ? pct(cells[i][kind].correct, l.kinds[kind].scored) : null));
   const kindTotal = kind => pct(cells.reduce((s, c) => s + c[kind].correct, 0), matrix.lessons.reduce((s, l) => s + l.kinds[kind].scored, 0));
   // With written tasks, the score over all tests is the average of the tests.
   const afterTotal = () => {

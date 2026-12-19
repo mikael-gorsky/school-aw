@@ -177,11 +177,16 @@ test('a test reopened for one late student opens for them alone, hides its answe
   // The late student answers; the teacher cannot mark until it closes for them.
   await req('POST', '/class/quiz', { jar: late.jar, form: { lesson: String(l1.id), kind: 'after', [`q${items[0].id}`]: items[0].correct, written: 'My late answer.' } });
   assert.equal(db.get('SELECT choice FROM answers WHERE item_id = ? AND user_id = ?', items[0].id, lateId).choice, items[0].correct);
+  // While the test is open for the student, no figure shows its score.
+  const M = await import('../server/model.js');
+  const scoreOf = () => M.personLive(M.groupMatrix(g.id), lateId).scores[M.groupMatrix(g.id).lessons.findIndex(x => x.id === l1.id)];
+  assert.equal(scoreOf(), null);
   assert.match((await req('GET', `/teacher/written?group=${g.id}`, { jar: teacher.jar })).text, /The test is reopened for this student until/);
   await req('POST', '/teacher/written/mark', { jar: teacher.jar, form: { group: String(g.id), lesson: String(l1.id), user: String(lateId), mark: 'pass' } });
   assert.equal(db.get('SELECT mark FROM written_answers WHERE lesson_id = ? AND user_id = ?', l1.id, lateId).mark, null);
   // Once it closes for them, the teacher marks it.
   db.run('UPDATE quiz_extensions SET closes_at = ? WHERE user_id = ?', iso(-0.1), lateId);
+  assert.ok(scoreOf() > 0);
   await req('POST', '/teacher/written/mark', { jar: teacher.jar, form: { group: String(g.id), lesson: String(l1.id), user: String(lateId), mark: 'pass' } });
   assert.equal(db.get('SELECT mark FROM written_answers WHERE lesson_id = ? AND user_id = ?', l1.id, lateId).mark, 'pass');
   await req('POST', '/class/quiz', { jar: late.jar, form: { lesson: String(l1.id), kind: 'after', written: 'Too late.' } });
