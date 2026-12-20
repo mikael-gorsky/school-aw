@@ -387,18 +387,22 @@ export function modulePage(ctx, n) {
 function rulesMarkup(prog) {
   return `<div class="card"><p class="ch">project rules of your program</p><div class="stack" style="gap:10px;font-size:15px">${prog.projectRules.map(r => `<p class="fg2" style="margin:0">${esc(r)}</p>`).join('')}</div></div>`;
 }
-const SAMPLE_CHECK = { passed: 5, warnings: 1, failed: 1, results: [
+// The check passes the spread of the work when the commits span at least 14
+// days on at least 5 different days (server/reviewer.js). A student once took
+// the example's numbers for a required count (owner, 20 December 2026).
+const SPREAD_RULE = 'The work is spread over time when your commits fall on at least 5 different days over at least 2 weeks. There is no required number of commits, and more commits never count against you.';
+const SAMPLE_CHECK = { passed: 4, warnings: 1, failed: 1, results: [
   { state: 'ok', title: 'The repository is public.' }, { state: 'ok', title: 'A context file, CLAUDE.md, is in the root folder.' },
   { state: 'ok', title: 'The work is spread over time.', detail: '23 commits on 14 days over 5 weeks.' },
   { state: 'warn', title: 'Commit messages say what changed.', detail: '6 of 23 messages are a single word, such as "fix" or "update".' },
   { state: 'bad', title: 'Tests exist.', detail: 'No test files or test folder were found.' },
-  { state: 'ok', title: 'A record of the work with the agent is kept in the repository.' }, { state: 'ok', title: 'The README explains how to run the project.' }] };
+  { state: 'ok', title: 'The README explains how to run the project.' }] };
 
 export function projectsPage(ctx) {
   if (!signedIn(ctx)) {
     return `<div class="wrap page">${head('check projects', 'Submit projects', `Your program may ask you to build projects. You link the public repository of each project, ${agS('reviewer')} checks its structure and history and explains every failed check, and your teacher grades the work itself.`, ag('reviewer'))}
      ${steps([['Link the repository', 'Paste the link to the public repository of your project.'], ['@reviewer checks it', 'The check looks at access, the context file, the history of commits, tests and the README.'], ['Fix and check again', 'Every failed check comes with an explanation. You can run the check again at any time.'], ['Your teacher grades', 'The check never grades. Your teacher grades the work itself.']])}
-     <div class="cols section" style="align-items:flex-start"><div style="--b:460px;flex:999 1 460px">${exFrame('the result of a check', checkLogMarkup(SAMPLE_CHECK))}</div><div class="card" style="--b:300px"><p class="ch">what @reviewer checks</p>${SAMPLE_CHECK.results.map(c => `<p class="status fg2" style="margin:0 0 10px;align-items:flex-start;font-size:15px"><span style="color:var(--accent);margin-top:2px">${I.check}</span>${esc(c.title)}</p>`).join('')}</div></div>
+     <div class="cols section" style="align-items:flex-start"><div style="--b:460px;flex:999 1 460px">${exFrame('the check of a made-up project', checkLogMarkup(SAMPLE_CHECK))}</div><div class="card" style="--b:300px"><p class="ch">what @reviewer checks</p>${SAMPLE_CHECK.results.map(c => `<p class="status fg2" style="margin:0 0 10px;align-items:flex-start;font-size:15px"><span style="color:var(--accent);margin-top:2px">${I.check}</span>${esc(c.title)}</p>`).join('')}<p class="fg2" style="margin:4px 0 0;font-size:15px">${esc(SPREAD_RULE)}</p></div></div>
      ${signStrip('Sign in to submit your repositories and see your checks.', ['the project rules of your program', 'a check of each repository whenever you ask', 'feedback from @reviewer on every failed check', 'the history of your checks'])}</div>`;
   }
   const d = studentData(ctx);

@@ -297,3 +297,7 @@ A student wrote that the quiz after Plaksha session 3 asked about the Tribunal, 
 ### 17 December 2026: a closed test can be reopened for one student
 
 A Plaksha student who was confirmed on 15 December first signed in on 17 December, after the tests after sessions 1-3 had closed, and asked to take them. The owner had them reopened for him. A reopened test (table `quiz_extensions`) is open for that student alone until a set time; while it is open, the student sees none of its right answers, Study alone holds back the teacher's answer to its written task's exercise, and the teacher marks the written task only after it closes for him. Granted by the teacher's word, not by any agent.
+
+## 20 December 2026: projects need no record of the work with the agent
+
+The owner decided that a project needs no record of the work with the agent: students do not have to save their prompts or chats. The reviewer's check drops that point and now covers 6 points; the rules of both programs, the site guide and the specification no longer mention it. A student took the example check's "23 commits on 14 days over 5 weeks" for a required number of commits, so the Submit projects page now states the real rule beside the example: commits on at least 5 different days over at least 2 weeks, with no required number of commits.

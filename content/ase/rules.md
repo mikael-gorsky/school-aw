@@ -30,7 +30,7 @@ Only code in a public GitHub repository is graded. You may open a separate GitHu
 
 Both projects are graded on the same trail: keeping to the module schedule and its checkpoints, documenting the work as it happens, maintained context files, a commit history with commits before agent runs and honest atomic messages, verification gates that catch real failures, and a final state that is ready to merge. A build that arrives late, or whose trail was written afterwards, loses marks even when the final product is sound.
 
-The reviewer agent checks the structure and history of a repository: public access, the context file, the spread of commits over time, commit messages, tests, the record of the work with the agent, and the README. The check never grades. The teacher grades the work itself.
+The reviewer agent checks the structure and history of a repository: public access, the context file, the spread of commits over time, commit messages, tests and the README. The check never grades. The teacher grades the work itself.
 
 ## Grade
 

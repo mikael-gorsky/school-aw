@@ -192,15 +192,15 @@ function build() {
   const CHECKS = [
     ['public', 'The repository is public.'], ['context', 'A context file, CLAUDE.md, is in the root folder.'],
     ['spread', 'The work is spread over time.'], ['messages', 'Commit messages say what changed.'],
-    ['tests', 'Tests exist.'], ['record', 'A record of the work with the agent is kept in the repository.'],
+    ['tests', 'Tests exist.'],
     ['readme', 'The README explains how to run the project.'],
   ];
-  const fails = { tests: 0.4, messages: 0.28, readme: 0.15, context: 0.12, record: 0.2, public: 0.05, spread: 0.1 };
+  const fails = { tests: 0.4, messages: 0.28, readme: 0.15, context: 0.12, public: 0.05, spread: 0.1 };
   const addProject = (uid, kind, name, forced) => {
     run('INSERT INTO projects(user_id, kind, repo, submitted_at) VALUES(?, ?, ?, ?)', uid, kind, `https://github.com/saw-demo/${name}`, t0);
     const pr = get('SELECT id FROM projects WHERE user_id = ? AND kind = ?', uid, kind);
     const results = CHECKS.map(([key, title]) => {
-      let state = forced ? forced[key] || 'ok' : r() < fails[key] ? (key === 'messages' || key === 'record' ? 'warn' : 'bad') : 'ok';
+      let state = forced ? forced[key] || 'ok' : r() < fails[key] ? (key === 'messages' ? 'warn' : 'bad') : 'ok';
       return { key, title, state, detail: state === 'ok' ? '' : key === 'tests' ? 'No test files or test folder were found.' : key === 'messages' ? '6 of 23 messages are a single word, such as "fix" or "update".' : key === 'readme' ? 'The README does not say how to install or run the project.' : '' };
     });
     const passed = results.filter(x => x.state === 'ok').length, warnings = results.filter(x => x.state === 'warn').length, failed = results.filter(x => x.state === 'bad').length;

@@ -45,8 +45,8 @@ export function judgeTree(paths) {
   const lower = paths.map(p => p.toLowerCase());
   const context = lower.some(p => ['claude.md', 'agents.md', '.claude/claude.md'].includes(p));
   const tests = lower.some(p => /(^|\/)(tests?|__tests__|spec)\//.test(p) || /\.(test|spec)\.[a-z0-9]+$/.test(p) || /(^|\/)test_[^/]+\.py$/.test(p) || /_test\.(go|py)$/.test(p));
-  const record = lower.some(p => /(^|\/)(sessions?|agent[-_]?logs?|conversations?|transcripts?|history)(\/|\.md$)/.test(p) || /(^|\/)[^/]*session[^/]*\.md$/.test(p));
-  return { context, tests, record };
+  // No record of the work with the agent is asked for (owner, 20 December 2026).
+  return { context, tests };
 }
 
 export function feedbackFrom(results) {
@@ -56,7 +56,6 @@ export function feedbackFrom(results) {
     spread: 'Commit as you work along the course schedule, so that the history shows the work over several weeks.',
     messages: 'Write each commit message as a short sentence about the change, so that a reader of the history can follow your decisions.',
     tests: 'Add tests and ask the agent to run them before each commit.',
-    record: 'Keep a record of your sessions with the agent in the repository, for example in docs/sessions/.',
     readme: 'Explain in the README how to install and run the project.',
   };
   const good = results.filter(r => r.state === 'ok').map(r => r.key);
@@ -80,7 +79,7 @@ export async function checkRepository(url) {
   if (!meta.ok && meta.status !== 404) return { error: `GitHub did not answer as expected (status ${meta.status}). Try the check again later.` };
   if (!meta.ok || meta.body.private) {
     add('public', 'The repository is public.', 'bad', 'GitHub does not show this repository to the public. Check the address, and make the repository public.');
-    for (const [k, t] of [['context', 'A context file, CLAUDE.md, is in the root folder.'], ['spread', 'The work is spread over time.'], ['messages', 'Commit messages say what changed.'], ['tests', 'Tests exist.'], ['record', 'A record of the work with the agent is kept in the repository.'], ['readme', 'The README explains how to run the project.']]) {
+    for (const [k, t] of [['context', 'A context file, CLAUDE.md, is in the root folder.'], ['spread', 'The work is spread over time.'], ['messages', 'Commit messages say what changed.'], ['tests', 'Tests exist.'], ['readme', 'The README explains how to run the project.']]) {
       add(k, t, 'skip', 'Not checked, because the repository is not public.');
     }
     return { ref, results, feedback: feedbackFrom(results) };
@@ -102,7 +101,6 @@ export async function checkRepository(url) {
   add('spread', 'The work is spread over time.', c.spread.state, c.spread.detail);
   add('messages', 'Commit messages say what changed.', c.messages.state, c.messages.detail);
   add('tests', 'Tests exist.', t.tests ? 'ok' : 'bad', t.tests ? '' : 'No test files or test folder were found.');
-  add('record', 'A record of the work with the agent is kept in the repository.', t.record ? 'ok' : 'warn', t.record ? '' : 'No file that records the work with the agent was found, such as docs/sessions/ or AGENT_LOG.md.');
   let readmeText = '';
   if (readme.ok && readme.body && readme.body.content) readmeText = Buffer.from(readme.body.content, 'base64').toString('utf8');
   if (!readme.ok) add('readme', 'The README explains how to run the project.', 'bad', 'The repository has no README.');

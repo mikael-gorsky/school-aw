@@ -40,7 +40,7 @@ You build 1 project, the Tribunal, entirely by directing the open-source coding 
 - Checkpoint, by 12:00 on 22 December: the specification, the context file and the repository with its first build turns.
 - Final Tribunal, by 23:59 on 24 December: the finished Tribunal as a public GitHub repository, and the deployed web application. The repository contains the audit trail, which links the specification, the context, the agent's work and its verification.
 
-Only code in a public GitHub repository is graded. You may open a separate GitHub account for the course. Submit the repository, and the address of the deployed application, on the Submit projects page. The reviewer agent checks the structure and history of the repository: public access, the context file, the spread of commits over time, commit messages, tests, the record of the work with the agent, and the README. The check never grades. The teacher grades the work itself.
+Only code in a public GitHub repository is graded. You may open a separate GitHub account for the course. Submit the repository, and the address of the deployed application, on the Submit projects page. The reviewer agent checks the structure and history of the repository: public access, the context file, the spread of commits over time, commit messages, tests and the README. The check never grades. The teacher grades the work itself.
 
 ## Grade
 

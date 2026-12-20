@@ -25,10 +25,10 @@ test('one-word commit messages are reported', () => {
   assert.match(r.detail, /2 of 4/);
 });
 
-test('the context file, tests and a record of the work are found', () => {
+test('the context file and tests are found, and no record of the work with the agent is asked for', () => {
   const t = judgeTree(['CLAUDE.md', 'src/app.js', 'test/app.test.js', 'docs/sessions/2026-09-01.md']);
-  assert.deepEqual(t, { context: true, tests: true, record: true });
-  assert.deepEqual(judgeTree(['src/app.js', 'README.md']), { context: false, tests: false, record: false });
+  assert.deepEqual(t, { context: true, tests: true });
+  assert.deepEqual(judgeTree(['src/app.js', 'README.md']), { context: false, tests: false });
 });
 
 test('the feedback explains each failed check and gives no grade', () => {
