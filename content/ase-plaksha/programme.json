@@ -25,7 +25,7 @@
   "description": [
     "The course teaches you to build software by directing AI coding agents and checking what they produce, instead of writing all of the code yourself.",
     "In this way of working you frame the problem, write the specification and judge the result, and the agent carries out the work. You learn to equip an agent with the right specification, context, tools and permissions, and to verify everything it produces before anyone relies on it.",
-    "From session 4 onwards you build one system, the Tribunal, entirely by directing a coding agent. The Tribunal is a web application in which several language models work through a defined workflow to examine a historical decision, while the final judgment stays with the user. It is a cognified system: a product in which language-model agents are part of the product itself.",
+    "From session 4 onwards you build one system, the Tribunal, entirely by directing a coding agent. The Tribunal is a web application in which several language models work through a defined workflow to examine a hard decision from a well-known story: whether Jon Snow was justified in killing Daenerys Targaryen, in the TV series Game of Thrones. The final judgment stays with the user. It is a cognified system: a product in which language-model agents are part of the product itself.",
     "Each session combines a presentation with a discussion of the results of the test on the previous session. You build the Tribunal outside class time between sessions 4 and 9."
   ],
   "prerequisites": "You need a basic understanding of code, of code repositories and of how an application is deployed, and basic experience of working with AI.",
@@ -48,7 +48,7 @@
     {
       "kind": "tribunal",
       "title": "Tribunal",
-      "text": "You build the Tribunal by directing the open-source coding agent OpenCode, outside class time between sessions 4 and 9. The Tribunal takes a real historical decision, puts it before a panel of language-model agents that work through a defined workflow, and returns their reasoned verdicts, while the final judgment stays with the user.",
+      "text": "You build the Tribunal by directing the open-source coding agent OpenCode, outside class time between sessions 4 and 9. The Tribunal takes a hard decision from a well-known story, the Jon Snow case (TRB-JS-001), puts it before a panel of language-model agents that work through a defined workflow, and returns their reasoned verdicts, while the final judgment stays with the user.",
       "deployed": true,
       "deadlines": [
         { "title": "Checkpoint", "at": "2026-12-22T12:00", "text": "The specification, the context file and the repository with its first build turns." },

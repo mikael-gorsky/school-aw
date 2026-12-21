@@ -20,7 +20,7 @@
       "options": [
         ["a", "Build a system that shows 3 judge verdicts side by side."],
         ["b", "A person facing a hard judgment wants to see it weighed from several sides, and to see where careful judges disagree."],
-        ["c", "Build a system where 7 AI agents debate a historical case and produce a report."],
+        ["c", "Build a system where 7 AI agents debate a hard case and produce a report."],
         ["d", "Add a page that lists each judge's reasons."]
       ],
       "correct": "b",
@@ -74,7 +74,7 @@
       "kind": "short",
       "question": "Frame your own project, or the Tribunal, in the 4 deliverables of a first-draft framing. Keep each to 1 or 2 sentences, and say how someone who did not write it could check your definition of done.",
       "help": "Write your own answer first, then compare it with the teacher's answer.",
-      "model": "For the Tribunal: the problem statement says that a person facing a hard judgment, on which reasonable people disagree, cannot see the strongest arguments on each side or where the disagreement lies. The stakeholders are the user who reads the protocol, the engineer who builds and maintains it, the model providers, and the historical figures who are written about. The definition of done is that, given a charge sheet, the system produces 4 advocate speeches and 3 judge verdicts, shows the verdicts separately with their reasons, combines nothing, and records the cost of the run. The out-of-scope list excludes combining or ranking verdicts, recommendations, real and living people, and cases whose facts are disputed. Each part of the definition of done can be checked by reading the output."
+      "model": "For the Tribunal: the problem statement says that a person facing a hard judgment, on which reasonable people disagree, cannot see the strongest arguments on each side or where the disagreement lies. The stakeholders are the user who reads the protocol, the engineer who builds and maintains it, the model providers, and the people in the story who are written about. The definition of done is that, given a charge sheet, the system produces 4 advocate speeches and 3 judge verdicts, shows the verdicts separately with their reasons, combines nothing, and records the cost of the run. The out-of-scope list excludes combining or ranking verdicts, recommendations, real and living people, and cases whose facts are disputed. Each part of the definition of done can be checked by reading the output."
     },
     {
       "id": "e6",

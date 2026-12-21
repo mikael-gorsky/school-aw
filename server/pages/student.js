@@ -183,11 +183,14 @@ export function programmePage(ctx) {
   if (!signedIn(ctx)) {
     const sampleLessons = Array.from({ length: 8 }, (_, i) => ({ number: i + 1, module: i + 1, state: 'ended' })).concat([{ number: 9, module: 9, state: 'planned', starts_at: null }]);
     // The example names no institution or group: a visitor of one group must
-    // not learn that others exist (decision of 10 December 2026).
-    const ex = `<div class="card" style="margin-bottom:16px"><h2 class="h1" style="font-size:32px;margin:0">${esc(prog.title)}</h2></div>` + programmeBody(prog, { who: 'student@gmail.com' }, sampleLessons, false).split('<h2 class="h2 section">Curriculum</h2>')[0];
+    // not learn that others exist (decision of 10 December 2026). It also stops
+    // before the course content, so no visitor reads another course's grade as
+    // theirs (owner, 21 December 2026).
+    const ex = `<div class="card" style="margin-bottom:16px"><h2 class="h1" style="font-size:32px;margin:0">${esc(prog.title)}</h2></div>` + programmeBody(prog, { who: 'student@gmail.com' }, sampleLessons, false).split('<h2 class="h2 section">Curriculum</h2>')[0].split('<div class="section"><h2 class="h2">About the program</h2>')[0];
     return `<div class="wrap page">${head('cat program', 'My program', `This page gives you the overview of the program you are enrolled in: its curriculum, your ${w.one} calendar, the parts of your grade and the rules.`)}
-     ${steps([['Register once', 'Register with the email address you gave your course organizer.'], ['The site finds your group', 'The site reads your institution and group from the list your teacher keeps.'], ['Your program opens', `This page shows your program, and the 4 sections show your ${w.many}, modules, projects and exam.`]])}
+     ${steps([['Register once', 'Register with the email address you gave your course organizer.'], ['The site finds your group', 'The site reads your institution and group from the list your teacher keeps.'], ['Your program opens', `This page shows your program, and the other sections show your ${w.many}, modules and projects.`]])}
      <div class="section">${exFrame('the overview of a program', ex)}</div>
+     <p class="fg2" style="font-size:15px">After you sign in, this page shows your own program: its curriculum, schedule, grade and rules.</p>
      ${signStrip('Sign in to see your program.', ['the curriculum, part by part and module by module', `your ${w.one} calendar and the Zoom link`, `the parts of your grade and the rules for projects${hasExam('ase') ? ' and the exam' : ''}`, 'the files your teacher shares'])}</div>`;
   }
   const g = ctx.group, p = programme(g.programme);
