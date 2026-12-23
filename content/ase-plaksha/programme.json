@@ -54,7 +54,7 @@
       "deployed": true,
       "deadlines": [
         { "title": "Checkpoint", "at": "2026-12-22T12:00", "text": "The specification, the context file and the repository with its first build turns." },
-        { "title": "Final Tribunal", "at": "2026-12-24T23:59", "text": "The finished Tribunal as a public GitHub repository with its audit trail, and the deployed web application." }
+        { "title": "Final Tribunal", "at": "2026-12-29T23:55", "text": "The finished Tribunal as a public GitHub repository with its audit trail, and the deployed web application." }
       ]
     }
   ],

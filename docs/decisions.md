@@ -316,6 +316,10 @@ Later the same day the owner had the days counted in the program's own time zone
 
 The class of 22 December did not take place, and session 7 was taught on 23 December. The owner kept the test after it open for the whole group until 09:00 on 24 December, and reopened the test before it until 13:30 on 24 December for the students who had not taken it. The question about the discount applied before the tax keeps its answer, manual review: the module text and the notes of the slides agree with it.
 
+### 23 December 2026: the Tribunal deadline and reopened tests at Plaksha
+
+The owner moved the deadline of the final Tribunal from 24 December, 23:59, to Tuesday 29 December, 23:55 India time, after students asked for more time. He also reopened tests after sessions for 3 students who had missed them, until 23:59 on 25 December.
+
 ## 23 December 2026: personal OpenRouter keys for students
 
 This is only for the Plaksha program (`studentKeys` in its `programme.json`); other programs give no keys. The teacher can give students a personal OpenRouter key with a limit of $5 in total, on the new page API keys. Only students who asked for one get it, and the page lists only them and those who already have a key, not the whole group. The teacher confirms the number of keys and the total before they are created, and sees the email and the addresses before it is sent. Keys for a group open only after a test key of $1 has reached the teacher.
