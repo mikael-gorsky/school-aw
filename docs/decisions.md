@@ -313,3 +313,12 @@ The check of the spread of the work used the semester's thresholds, 5 days over 
 ### 23 December 2026: the tests of Plaksha session 7
 
 The class of 22 December did not take place, and session 7 was taught on 23 December. The owner kept the test after it open for the whole group until 09:00 on 24 December, and reopened the test before it until 13:30 on 24 December for the students who had not taken it. The question about the discount applied before the tax keeps its answer, manual review: the module text and the notes of the slides agree with it.
+
+## 23 December 2026: personal OpenRouter keys for students
+
+The teacher can give students of a group a personal OpenRouter key with a limit of $5 in total, on the new page API keys. Only students who asked for one get it. The teacher confirms the number of keys and the total before they are created, and sees the email and the addresses before it is sent. Keys for a group open only after a test key of $1 has reached the teacher.
+
+- A student is recorded before OpenRouter is asked, and has at most 1 record, so a repeated or interrupted request cannot make a second key. When an answer is lost, the key is "unclear" until the teacher has it looked up and disabled.
+- The key is stored encrypted, with a secret that is not in the database, and is bound to the student's address. It leaves the site only in the email to that student, and no page or log shows it. A failed email sends the same key again.
+- On OpenRouter a key has a neutral name, such as plaksha-567, so OpenRouter gets no name or address.
+- The management key is the secret `OPENROUTER_MANAGEMENT_KEY` in the pod, entered by the owner.

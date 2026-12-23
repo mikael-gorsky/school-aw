@@ -194,6 +194,33 @@ CREATE TABLE IF NOT EXISTS quiz_extensions(
   closes_at TEXT NOT NULL,
   PRIMARY KEY(user_id, lesson_id, kind)
 );
+-- Personal OpenRouter keys of students (owner, 23 December 2026). user_id is
+-- unique, so a student can never have 2 keys; the teacher's test keys have none.
+-- state: creating, created, failed (surely no key) or unclear (maybe a key).
+-- mail: sending, sent or failed. key_enc is encrypted (server/studentkeys.js).
+CREATE TABLE IF NOT EXISTS student_keys(
+  id INTEGER PRIMARY KEY,
+  user_id INTEGER UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  email TEXT NOT NULL,
+  limit_usd REAL NOT NULL,
+  state TEXT NOT NULL,
+  note TEXT,
+  hash TEXT,
+  key_enc TEXT,
+  created_at TEXT,
+  mail TEXT,
+  mailed_at TEXT,
+  disabled_at TEXT,
+  usage REAL,
+  usage_at TEXT
+);
+-- Students who asked the teacher for a key by email. The API keys page has them
+-- chosen already; the teacher still confirms.
+CREATE TABLE IF NOT EXISTS key_requests(
+  user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS written_answers(
   lesson_id INTEGER NOT NULL REFERENCES lessons(id) ON DELETE CASCADE,
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,

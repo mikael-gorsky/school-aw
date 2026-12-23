@@ -9,7 +9,7 @@ import { voterKey } from '../server/db.js';
 
 after(stop);
 
-const TEACHER_PAGES = ['/teacher/progress', '/teacher/class', '/teacher/study', '/teacher/projects', '/teacher/exam', '/teacher/satisfaction', '/teacher/access', '/teacher/agents', '/teacher/export.csv'];
+const TEACHER_PAGES = ['/teacher/progress', '/teacher/class', '/teacher/study', '/teacher/projects', '/teacher/exam', '/teacher/satisfaction', '/teacher/access', '/teacher/keys', '/teacher/agents', '/teacher/export.csv'];
 
 test('a wrong demo password is refused', async () => {
   const { r, jar } = await signInDemo('wrong');
@@ -35,6 +35,7 @@ test('the demo login cannot use any teacher action', async () => {
   const actions = [
     ['/teacher/access/permit', { emails: 'friend@gmail.com', institution: 'X', code: '1' }],
     ['/teacher/access/demo-reset', {}],
+    ['/teacher/keys/confirm', {}], ['/teacher/keys/create', {}], ['/teacher/keys/send', {}], ['/teacher/keys/test', {}], ['/teacher/keys/usage', {}], ['/teacher/keys/disable', { all: '1' }], ['/teacher/keys/clear', { id: '1' }],
     ['/teacher/class/act', { action: 'end' }],
     ['/teacher/satisfaction/survey', { action: 'open' }],
     ['/teacher/exam/settings', { exam_date: 'tomorrow' }],

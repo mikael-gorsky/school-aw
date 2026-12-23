@@ -27,6 +27,10 @@ export const config = {
   // Every AI call goes through OpenRouter, and every use runs on
   // openai/gpt-6-luna, chosen after the benchmark (decisions of 10 December 2026).
   openrouterKey: env.OPENROUTER_API_KEY || '',
+  // Creates and disables the students' keys (server/studentkeys.js). It is only
+  // read on the server and never shown or logged. The address changes in tests.
+  openrouterManagementKey: env.OPENROUTER_MANAGEMENT_KEY || '',
+  openrouterKeysApi: env.OPENROUTER_KEYS_API || 'https://openrouter.ai/api/v1/keys',
   tutorModel: env.TUTOR_MODEL || 'openai/gpt-6-luna',
   helperModel: env.HELPER_MODEL || 'openai/gpt-6-luna',
   // Turns a question in another language into English search words for the
