@@ -189,3 +189,17 @@ test('no key is readable in the database, on the page or in the logs', async () 
   const stored = JSON.stringify([db.all('SELECT * FROM student_keys'), db.all('SELECT * FROM agent_log')]);
   for (const t of [stored, await page(), logged.join('\n')]) assert.doesNotMatch(t, /sk-or-v1|management-secret/);
 });
+
+test('only a program that gives keys has them: a HIT group is not offered and gets none', async () => {
+  const e = 'hit.one@gmail.com';
+  await req('POST', '/teacher/access/permit', { jar: teacher.jar, form: { emails: e, institution: 'HIT', code: 'h-1', programme: 'ase' } });
+  await signInDev(e);
+  const hit = db.get("SELECT id FROM groups WHERE code = 'h-1'").id;
+  db.run('INSERT INTO key_requests(user_id, at) VALUES(?, ?)', uid(e), db.now());
+  const n = router.posts.length;
+  await req('POST', '/teacher/keys/create', { jar: teacher.jar, form: { group: hit, student: uid(e) } });
+  await K.createFor(db.get('SELECT * FROM groups WHERE id = ?', hit), [uid(e)]);
+  assert.equal(router.posts.length, n);
+  const p = (await req('GET', `/teacher/keys?group=${hit}`, { jar: teacher.jar })).text;
+  assert.ok(!p.includes(e) && p.includes(names[0]), 'the page opens on the group that gets keys');
+});

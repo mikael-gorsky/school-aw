@@ -12,6 +12,7 @@ import crypto from 'node:crypto';
 import { config } from './config.js';
 import { all, get, run, now, log } from './db.js';
 import { sendMail } from './mail.js';
+import { programme } from './content.js';
 
 export const LIMIT = 5, TEST_LIMIT = 1; // dollars in total; the limit never renews
 export const SUBJECT = 'Your OpenRouter API key for the Tribunal';
@@ -25,6 +26,10 @@ Your key: ${key}
 
 Best regards,
 Mikael Gorsky`;
+
+// Only for a program that says so in its programme.json: Plaksha's (owner,
+// 23 December 2026). Students of other programs get no keys.
+export const givesKeys = g => Boolean(g && !g.is_demo && (programme(g.programme) || {}).studentKeys);
 
 export const keysReady = () => Boolean(config.openrouterManagementKey && config.sessionSecretIsSet);
 
@@ -142,6 +147,7 @@ async function createOne(row, taken) {
 
 export function createFor(group, ids) {
   return only('creating keys', async () => {
+    if (!givesKeys(group)) return { error: 'This group gets no keys.' };
     if (!keysReady()) return { error: 'The management key is not set.' };
     if (!tested()) return { error: 'Send yourself a test key first.' };
     const taken = new Set((await listKeys()).map(k => k.name));

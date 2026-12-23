@@ -316,7 +316,7 @@ The class of 22 December did not take place, and session 7 was taught on 23 Dece
 
 ## 23 December 2026: personal OpenRouter keys for students
 
-The teacher can give students of a group a personal OpenRouter key with a limit of $5 in total, on the new page API keys. Only students who asked for one get it, and the page lists only them and those who already have a key, not the whole group. The teacher confirms the number of keys and the total before they are created, and sees the email and the addresses before it is sent. Keys for a group open only after a test key of $1 has reached the teacher.
+This is only for the Plaksha program (`studentKeys` in its `programme.json`); other programs give no keys. The teacher can give students a personal OpenRouter key with a limit of $5 in total, on the new page API keys. Only students who asked for one get it, and the page lists only them and those who already have a key, not the whole group. The teacher confirms the number of keys and the total before they are created, and sees the email and the addresses before it is sent. Keys for a group open only after a test key of $1 has reached the teacher.
 
 - A student is recorded before OpenRouter is asked, and has at most 1 record, so a repeated or interrupted request cannot make a second key. When an answer is lost, the key is "unclear" until the teacher has it looked up and disabled.
 - The key is stored encrypted, with a secret that is not in the database, and is bound to the student's address. It leaves the site only in the email to that student, and no page or log shows it. A failed email sends the same key again.

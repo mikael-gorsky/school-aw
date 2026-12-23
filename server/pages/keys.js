@@ -25,10 +25,11 @@ function action(ctx, r) {
 
 export function keysPage(ctx) {
   const top = head('keys --students', 'API keys', 'Each student gets 1 personal OpenRouter key with a limit of $5 in total, in an email of their own. The keys are stored encrypted and are never shown here.');
-  const groups = M.groupsAll().filter(g => !g.is_demo);
+  const groups = M.groupsAll().filter(K.givesKeys);
+  if (!K.givesKeys(ctx.group)) ctx.group = groups[0] || null;
   const g = ctx.group;
-  const pick = `<div class="row" style="margin-bottom:20px">${groups.map(x => `<a class="btn ${g && x.id === g.id ? 'pri' : 'sec'}" ${small} href="/teacher/keys?group=${x.id}">${esc(M.groupLabel(x))}</a>`).join('')}</div>`;
-  if (!g || g.is_demo) return `<div class="wrap page">${top}${pick}</div>`;
+  const pick = groups.length < 2 ? '' : `<div class="row" style="margin-bottom:20px">${groups.map(x => `<a class="btn ${g && x.id === g.id ? 'pri' : 'sec'}" ${small} href="/teacher/keys?group=${x.id}">${esc(M.groupLabel(x))}</a>`).join('')}</div>`;
+  if (!g) return `<div class="wrap page">${top}<p>No group gets keys.</p></div>`;
   const warn = [
     K.keysReady() ? '' : 'OPENROUTER_MANAGEMENT_KEY is not set in the Secrets panel, so no key can be created.',
     mailConfigured() ? '' : 'The site cannot send email.',

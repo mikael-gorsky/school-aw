@@ -9,6 +9,7 @@
   "timeZone": "Asia/Kolkata",
   "lessonTitle": "note",
   "projectCheck": { "spreadDays": 3 },
+  "studentKeys": true,
   "quiz": {
     "before": "previous-session",
     "after": "next-session-day",

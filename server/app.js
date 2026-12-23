@@ -467,7 +467,6 @@ on('GET', '/teacher/access', { roles: TEACHER, title: 'Groups and access' }, ctx
 // sending each have a page of their own that shows the exact list first; the form
 // carries that list, so nothing is done for a student the teacher did not see.
 const ids = ctx => arr(ctx.form.student).map(Number).filter(Number.isInteger).slice(0, 500);
-const realGroup = ctx => ctx.group && !ctx.group.is_demo;
 // A long job goes on after the page has answered; a short one shows its result.
 async function keyJob(ctx, p, tell) {
   const r = await Promise.race([p, new Promise(done => { setTimeout(() => done(null), 8000).unref(); })]);
@@ -476,18 +475,18 @@ async function keyJob(ctx, p, tell) {
 const addresses = l => (l.length ? ` Failed: ${l.join(', ')}.` : '');
 on('GET', '/teacher/keys', { roles: TEACHER, title: 'API keys' }, ctx => keysPage(ctx));
 on('POST', '/teacher/keys/confirm', { roles: TEACHER, title: 'API keys' }, ctx => {
-  if (!realGroup(ctx)) return back(ctx, '/teacher/keys');
+  if (!K.givesKeys(ctx.group)) return back(ctx, '/teacher/keys');
   const what = str(ctx.form.what, 10) === 'send' ? 'send' : 'create';
   const rows = what === 'send' ? K.mailable(ctx.group) : K.eligible(ctx.group, ids(ctx));
   return rows.length ? confirmPage(ctx, what, rows) : back(ctx, '/teacher/keys', what === 'send' ? 'No email is waiting.' : 'Choose at least 1 student without a key.');
 });
-on('POST', '/teacher/keys/create', { roles: TEACHER }, ctx => (realGroup(ctx) ? keyJob(ctx, K.createFor(ctx.group, ids(ctx)), r => (r.created == null ? '' : `Keys created: ${r.created}.${r.unclear ? ` Unclear: ${r.unclear}.` : ''}`)) : back(ctx, '/teacher/keys')));
-on('POST', '/teacher/keys/send', { roles: TEACHER }, ctx => (realGroup(ctx) ? keyJob(ctx, K.sendTo(ctx.group, ids(ctx)), r => (r.sent == null ? '' : `Emails sent: ${r.sent}.${addresses(r.failed)}`)) : back(ctx, '/teacher/keys')));
+on('POST', '/teacher/keys/create', { roles: TEACHER }, ctx => (K.givesKeys(ctx.group) ? keyJob(ctx, K.createFor(ctx.group, ids(ctx)), r => (r.created == null ? '' : `Keys created: ${r.created}.${r.unclear ? ` Unclear: ${r.unclear}.` : ''}`)) : back(ctx, '/teacher/keys')));
+on('POST', '/teacher/keys/send', { roles: TEACHER }, ctx => (K.givesKeys(ctx.group) ? keyJob(ctx, K.sendTo(ctx.group, ids(ctx)), r => (r.sent == null ? '' : `Emails sent: ${r.sent}.${addresses(r.failed)}`)) : back(ctx, '/teacher/keys')));
 on('POST', '/teacher/keys/test', { roles: TEACHER }, ctx => keyJob(ctx, K.createTest(ctx.user.email), r => (r.sent == null ? '' : r.sent ? `The test key is on its way to ${ctx.user.email}.` : 'The test key was created, but its email failed.')));
 on('POST', '/teacher/keys/usage', { roles: TEACHER }, ctx => keyJob(ctx, K.refreshUsage(), r => (r.error ? '' : 'The spending is up to date.')));
 on('POST', '/teacher/keys/disable', { roles: TEACHER }, ctx => {
   const id = Number(one(ctx.form.id)) || null;
-  if (!id && (str(ctx.form.all) !== '1' || !realGroup(ctx))) return back(ctx, '/teacher/keys');
+  if (!id && (str(ctx.form.all) !== '1' || !K.givesKeys(ctx.group))) return back(ctx, '/teacher/keys');
   return keyJob(ctx, K.disable(ctx.group, id), r => (r.done == null ? '' : `Keys disabled: ${r.done}.${addresses(r.failed)}`));
 });
 on('POST', '/teacher/keys/clear', { roles: TEACHER }, ctx => keyJob(ctx, K.clearUnclear(Number(one(ctx.form.id))), r => (r.error ? '' : r.lost ? 'The lost key is disabled. The student can get a new one.' : 'No key had been created. The student can get one.')));
