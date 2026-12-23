@@ -301,3 +301,15 @@ A Plaksha student who was confirmed on 15 December first signed in on 17 Decembe
 ## 20 December 2026: projects need no record of the work with the agent
 
 The owner decided that a project needs no record of the work with the agent: students do not have to save their prompts or chats. The reviewer's check drops that point and now covers 6 points; the rules of both programs, the site guide and the specification no longer mention it. A student took the example check's "23 commits on 14 days over 5 weeks" for a required number of commits, so the Submit projects page now states the real rule beside the example: commits on at least 5 different days over at least 2 weeks, with no required number of commits.
+
+## 21 December 2026: the Tribunal case is named, and visitors see no course's grade
+
+The Plaksha texts now name the case, whether Jon Snow was justified (TRB-JS-001), instead of "a historical decision", and point to the asset pack on My program. The program page shown to visitors no longer shows the grade of one course, because the courses are graded differently. The owner also decided against notices when a quiz opens: he finds such services too proactive.
+
+## 23 December 2026: the spread of the work in a course of a few days
+
+The check of the spread of the work used the semester's thresholds, 5 days over 2 weeks, which nobody can reach in the 10 days of the Plaksha course. A student pointed this out. A program can now set `projectCheck.spreadDays`: at Plaksha, commits on 3 days pass, 2 days give a warning and 1 day fails. The HIT course keeps its thresholds.
+
+### 23 December 2026: the tests of Plaksha session 7
+
+The class of 22 December did not take place, and session 7 was taught on 23 December. The owner kept the test after it open for the whole group until 09:00 on 24 December, and reopened the test before it until 13:30 on 24 December for the students who had not taken it. The question about the discount applied before the tax keeps its answer, manual review: the module text and the notes of the slides agree with it.

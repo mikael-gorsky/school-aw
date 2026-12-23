@@ -113,7 +113,7 @@ The teacher sees practice accuracy by module, the number of practice sessions an
 
 ### 4.5 Submit projects
 
-In ASE a student builds 2 projects, an own project and the Tribunal. For each project the student submits the link to a public repository, and the reviewer agent checks it. The check covers 6 points: the repository is public; a context file (CLAUDE.md) is in the root folder; the work is spread over time; commit messages say what changed; tests exist; the README explains how to run the project. No record of the work with the agent is asked for (decision of 20 December 2026). Each point passes, gives a warning or fails, and each failed point comes with an explanation and written feedback. The student can run the check again at any time and sees the history of checks.
+In ASE a student builds 2 projects, an own project and the Tribunal. For each project the student submits the link to a public repository, and the reviewer agent checks it. The check covers 6 points: the repository is public; a context file (CLAUDE.md) is in the root folder; the work is spread over time; commit messages say what changed; tests exist; the README explains how to run the project. No record of the work with the agent is asked for (decision of 20 December 2026). A course of a few days counts the days with commits: at Plaksha, 3 days pass, 2 give a warning and 1 fails (decision of 23 December 2026). Each point passes, gives a warning or fails, and each failed point comes with an explanation and written feedback. The student can run the check again at any time and sees the history of checks.
 
 The check never grades. The teacher grades the work itself.
 

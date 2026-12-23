@@ -8,6 +8,7 @@
   "exam": false,
   "timeZone": "Asia/Kolkata",
   "lessonTitle": "note",
+  "projectCheck": { "spreadDays": 3 },
   "quiz": {
     "before": "previous-session",
     "after": "next-session-day",

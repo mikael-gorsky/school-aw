@@ -20,14 +20,21 @@ async function gh(path) {
 
 const SHORT_MSG = /^(fix(es|ed)?|update[sd]?|wip|changes?|commit|test|tmp|temp|misc|stuff|asdf|\.+|-+|ok|done|save)$/i;
 
-export function judgeCommits(commits) {
+// A course of a few days, such as Plaksha's, sets spreadDays in its program: the
+// work then passes on that many different days, because the semester's 14 days
+// can never be reached there (decision of 23 December 2026).
+export function judgeCommits(commits, { spreadDays } = {}) {
   const dates = commits.map(c => Date.parse(c.commit.author ? c.commit.author.date : c.commit.committer.date)).filter(Boolean);
   const days = new Set(dates.map(d => new Date(d).toISOString().slice(0, 10)));
   const span = dates.length ? (Math.max(...dates) - Math.min(...dates)) / 864e5 : 0;
   const weeks = Math.max(1, Math.round(span / 7));
   const n = commits.length >= 100 ? '100 or more' : String(commits.length);
   let spread;
-  if (span >= 14 && days.size >= 5) spread = { state: 'ok', detail: `${n} commits on ${days.size} days over ${weeks} weeks.` };
+  if (spreadDays) {
+    const detail = `${n} commits on ${days.size} day${days.size === 1 ? '' : 's'}.`;
+    spread = days.size >= spreadDays ? { state: 'ok', detail }
+      : { state: days.size >= 2 ? 'warn' : 'bad', detail: `${detail} Work along the course schedule spreads over the days of the course.` };
+  } else if (span >= 14 && days.size >= 5) spread = { state: 'ok', detail: `${n} commits on ${days.size} days over ${weeks} weeks.` };
   else if (span >= 3 || days.size >= 3) spread = { state: 'warn', detail: `${n} commits on ${days.size} days. Work along the course schedule spreads over several weeks.` };
   else spread = { state: 'bad', detail: `${n} commits on ${days.size} day${days.size === 1 ? '' : 's'}. A project built in 1 or 2 days does not follow the course schedule.` };
 
@@ -49,11 +56,12 @@ export function judgeTree(paths) {
   return { context, tests };
 }
 
-export function feedbackFrom(results) {
+export function feedbackFrom(results, { spreadDays } = {}) {
   const fix = {
     public: 'Make the repository public. Only code in a public repository is graded.',
     context: 'Add a context file, such as CLAUDE.md, in the root folder and keep it up to date.',
-    spread: 'Commit as you work along the course schedule, so that the history shows the work over several weeks.',
+    spread: spreadDays ? 'Commit as you work, so that the history shows the work over several days.'
+      : 'Commit as you work along the course schedule, so that the history shows the work over several weeks.',
     messages: 'Write each commit message as a short sentence about the change, so that a reader of the history can follow your decisions.',
     tests: 'Add tests and ask the agent to run them before each commit.',
     readme: 'Explain in the README how to install and run the project.',
@@ -67,7 +75,7 @@ export function feedbackFrom(results) {
   return parts.join(' ');
 }
 
-export async function checkRepository(url) {
+export async function checkRepository(url, rules = {}) {
   const ref = parseRepo(url);
   if (!ref) return { error: 'Use the address of a GitHub repository, such as https://github.com/name/project.' };
   const results = [];
@@ -82,7 +90,7 @@ export async function checkRepository(url) {
     for (const [k, t] of [['context', 'A context file, CLAUDE.md, is in the root folder.'], ['spread', 'The work is spread over time.'], ['messages', 'Commit messages say what changed.'], ['tests', 'Tests exist.'], ['readme', 'The README explains how to run the project.']]) {
       add(k, t, 'skip', 'Not checked, because the repository is not public.');
     }
-    return { ref, results, feedback: feedbackFrom(results) };
+    return { ref, results, feedback: feedbackFrom(results, rules) };
   }
   add('public', 'The repository is public.', 'ok');
   const branch = meta.body.default_branch;
@@ -97,7 +105,7 @@ export async function checkRepository(url) {
   const paths = tree.ok && tree.body.tree ? tree.body.tree.filter(t => t.type === 'blob').map(t => t.path) : [];
   const t = judgeTree(paths);
   add('context', 'A context file, CLAUDE.md, is in the root folder.', t.context ? 'ok' : 'bad', t.context ? '' : 'No CLAUDE.md or AGENTS.md was found in the root folder.');
-  const c = judgeCommits(commits.ok && Array.isArray(commits.body) ? commits.body : []);
+  const c = judgeCommits(commits.ok && Array.isArray(commits.body) ? commits.body : [], rules);
   add('spread', 'The work is spread over time.', c.spread.state, c.spread.detail);
   add('messages', 'Commit messages say what changed.', c.messages.state, c.messages.detail);
   add('tests', 'Tests exist.', t.tests ? 'ok' : 'bad', t.tests ? '' : 'No test files or test folder were found.');
@@ -106,5 +114,5 @@ export async function checkRepository(url) {
   if (!readme.ok) add('readme', 'The README explains how to run the project.', 'bad', 'The repository has no README.');
   else if (/\b(install|run|start|setup|set up|usage|getting started)\b/i.test(readmeText)) add('readme', 'The README explains how to run the project.', 'ok');
   else add('readme', 'The README explains how to run the project.', 'warn', 'The README does not say how to install or run the project.');
-  return { ref, results, feedback: feedbackFrom(results) };
+  return { ref, results, feedback: feedbackFrom(results, rules) };
 }

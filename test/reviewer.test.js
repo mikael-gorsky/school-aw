@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseRepo, judgeCommits, judgeTree, feedbackFrom } from '../server/reviewer.js';
+import { programme } from '../server/content.js';
 
 const commit = (date, message) => ({ commit: { author: { date }, message } });
 
@@ -16,6 +17,19 @@ test('work spread over weeks passes, and work done in a day fails', () => {
   assert.equal(judgeCommits(spread).spread.state, 'ok');
   const rushed = Array.from({ length: 12 }, (_, i) => commit(new Date(Date.UTC(2026, 8, 1, i)).toISOString(), 'Add a part of the site'));
   assert.equal(judgeCommits(rushed).spread.state, 'bad');
+});
+
+test('a course of a few days passes on 3 days, warns on 2 and fails on 1', () => {
+  const rules = programme('ase-plaksha').projectCheck;
+  const on = days => Array.from({ length: days }, (_, i) => commit(new Date(Date.UTC(2026, 11, 21 + i, 8)).toISOString(), 'Add the panel of judges'));
+  assert.equal(judgeCommits(on(3), rules).spread.state, 'ok');
+  assert.equal(judgeCommits(on(2), rules).spread.state, 'warn');
+  const one = judgeCommits(on(1), rules).spread;
+  assert.equal(one.state, 'bad');
+  assert.doesNotMatch(one.detail + feedbackFrom([{ key: 'spread', state: 'bad' }], rules), /weeks/);
+  // The semester course keeps its own thresholds.
+  assert.equal(programme('ase').projectCheck, undefined);
+  assert.equal(judgeCommits(on(3)).spread.state, 'warn');
 });
 
 test('one-word commit messages are reported', () => {

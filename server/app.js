@@ -423,7 +423,7 @@ on('POST', '/projects/submit', { roles: STU }, async ctx => {
   const pr = get('SELECT * FROM projects WHERE user_id = ? AND kind = ?', ctx.user.id, kind);
   const last = get('SELECT at FROM checks WHERE project_id = ? ORDER BY at DESC LIMIT 1', pr.id);
   if (last && Date.now() - Date.parse(last.at) < 60e3) return { redirect: back, flash: 'The last check ran less than a minute ago. Wait a minute and run it again.' };
-  const c = await checkRepository(ref.url);
+  const c = await checkRepository(ref.url, programme(ctx.group.programme).projectCheck);
   if (c.error) return { redirect: `${back}&e=${encodeURIComponent(c.error)}` };
   const n = st => c.results.filter(r => r.state === st).length;
   run('INSERT INTO checks(project_id, at, results, passed, warnings, failed, feedback) VALUES(?, ?, ?, ?, ?, ?, ?)', pr.id, now(), JSON.stringify(c.results), n('ok'), n('warn'), n('bad'), c.feedback);
