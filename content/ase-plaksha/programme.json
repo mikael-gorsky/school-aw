@@ -50,7 +50,7 @@
     {
       "kind": "tribunal",
       "title": "Tribunal",
-      "text": "You build the Tribunal by directing the open-source coding agent OpenCode, outside class time between sessions 4 and 9. The Tribunal takes a hard decision from a well-known story, the Jon Snow case (TRB-JS-001), puts it before a panel of language-model agents that work through a defined workflow, and returns their reasoned verdicts, while the final judgment stays with the user.",
+      "text": "You build the Tribunal by directing the open-source coding agent OpenCode, outside class time between sessions 4 and 9. The Tribunal takes a hard decision from a well-known story, the Jon Snow case (TRB-JS-001), puts it before a panel of language-model agents that work through a defined workflow, and returns their reasoned verdicts, while the final judgment stays with the user. You build the Tribunal in 2 versions: version 1 uses the same LLM for all 7 participants, and version 2 uses 7 LLMs, a different one for each participant. Both versions are in the same repository and the same deployed application.",
       "deployed": true,
       "deadlines": [
         { "title": "Checkpoint", "at": "2026-12-22T12:00", "text": "The specification, the context file and the repository with its first build turns." },

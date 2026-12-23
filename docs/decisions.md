@@ -320,6 +320,10 @@ The class of 22 December did not take place, and session 7 was taught on 23 Dece
 
 The owner moved the deadline of the final Tribunal from 24 December, 23:59, to Tuesday 29 December, 23:55 India time, after students asked for more time. He also reopened tests after sessions for 3 students who had missed them, until 23:59 on 25 December.
 
+### 23 December 2026: the Plaksha Tribunal is built in 2 versions
+
+The owner requires 2 versions of the Tribunal at Plaksha: one with the same LLM for all 7 participants, and one with 7 LLMs, a different one for each participant. Both are in one repository and one deployed application, because the site takes 1 of each from a student. Neither the asset pack nor the rules said this before; both now do. The HIT groups are not affected.
+
 ## 23 December 2026: personal OpenRouter keys for students
 
 This is only for the Plaksha program (`studentKeys` in its `programme.json`); other programs give no keys. The teacher can give students a personal OpenRouter key with a limit of $5 in total, on the new page API keys. Only students who asked for one get it, and the page lists only them and those who already have a key, not the whole group. The teacher confirms the number of keys and the total before they are created, and sees the email and the addresses before it is sent. Keys for a group open only after a test key of $1 has reached the teacher.
