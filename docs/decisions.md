@@ -310,6 +310,8 @@ The Plaksha texts now name the case, whether Jon Snow was justified (TRB-JS-001)
 
 The check of the spread of the work used the semester's thresholds, 5 days over 2 weeks, which nobody can reach in the 10 days of the Plaksha course. A student pointed this out. A program can now set `projectCheck.spreadDays`: at Plaksha, commits on 3 days pass, 2 days give a warning and 1 day fails. The HIT course keeps its thresholds.
 
+Later the same day the owner had the days counted in the program's own time zone: they were counted in UTC, so an evening's and a night's work in India could count as 1 day.
+
 ### 23 December 2026: the tests of Plaksha session 7
 
 The class of 22 December did not take place, and session 7 was taught on 23 December. The owner kept the test after it open for the whole group until 09:00 on 24 December, and reopened the test before it until 13:30 on 24 December for the students who had not taken it. The question about the discount applied before the tax keeps its answer, manual review: the module text and the notes of the slides agree with it.

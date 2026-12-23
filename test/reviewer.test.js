@@ -32,6 +32,13 @@ test('a course of a few days passes on 3 days, warns on 2 and fails on 1', () =>
   assert.equal(judgeCommits(on(3)).spread.state, 'warn');
 });
 
+test('the days of commits are counted in the time zone of the program', () => {
+  // 15:12 on 22 December and 01:39 on 23 December in India are 1 day in UTC.
+  const list = ['2026-12-22T09:42:11Z', '2026-12-22T20:09:04Z'].map(d => commit(d, 'Add the panel of judges'));
+  assert.equal(judgeCommits(list, { spreadDays: 3, timeZone: 'Asia/Kolkata' }).spread.state, 'warn');
+  assert.equal(judgeCommits(list, { spreadDays: 3 }).spread.state, 'bad');
+});
+
 test('one-word commit messages are reported', () => {
   const list = ['fix', 'update', 'Add the login page', 'Write tests for the list of addresses'].map((m, i) => commit(new Date(Date.UTC(2026, 8, 1 + i * 5)).toISOString(), m));
   const r = judgeCommits(list).messages;

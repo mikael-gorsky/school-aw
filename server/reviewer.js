@@ -22,10 +22,11 @@ const SHORT_MSG = /^(fix(es|ed)?|update[sd]?|wip|changes?|commit|test|tmp|temp|m
 
 // A course of a few days, such as Plaksha's, sets spreadDays in its program: the
 // work then passes on that many different days, because the semester's 14 days
-// can never be reached there (decision of 23 December 2026).
-export function judgeCommits(commits, { spreadDays } = {}) {
+// can never be reached there (decision of 23 December 2026). Days are counted in
+// the program's own time zone, so work after midnight in India is a new day.
+export function judgeCommits(commits, { spreadDays, timeZone = 'UTC' } = {}) {
   const dates = commits.map(c => Date.parse(c.commit.author ? c.commit.author.date : c.commit.committer.date)).filter(Boolean);
-  const days = new Set(dates.map(d => new Date(d).toISOString().slice(0, 10)));
+  const days = new Set(dates.map(d => new Date(d).toLocaleDateString('en-CA', { timeZone })));
   const span = dates.length ? (Math.max(...dates) - Math.min(...dates)) / 864e5 : 0;
   const weeks = Math.max(1, Math.round(span / 7));
   const n = commits.length >= 100 ? '100 or more' : String(commits.length);
