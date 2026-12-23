@@ -68,11 +68,15 @@ test('no key for a student before a test key has reached the teacher', async () 
   assert.equal(router.posts.length, 1, 'a second click makes no second test key');
 });
 
-test('the page has those who asked chosen, and shows the number and total before anything is created', async () => {
-  db.run('INSERT INTO key_requests(user_id, at) VALUES(?, ?)', uid(names[0]), db.now());
+test('the page lists only those who asked, already chosen, and shows the number and total before anything is created', async () => {
+  const ask = e => db.run('INSERT INTO key_requests(user_id, at) VALUES(?, ?)', uid(e), db.now());
+  ask(names[0]);
   const p = await page();
   assert.match(p, new RegExp(`value="${uid(names[0])}" form="mk" checked`));
-  assert.match(p, new RegExp(`value="${uid(names[1])}" form="mk" aria`));
+  assert.ok(!p.includes(names[1]), 'a student who did not ask is not on the page');
+  await post('create', { student: uid(names[1]) });
+  assert.equal(router.posts.length, 1, 'and gets no key');
+  names.slice(1).forEach(ask);
   const r = await post('confirm', { what: 'create', student: [uid(names[0]), uid(names[1])] });
   assert.match(r.text, /2 keys with a limit of \$5 each, \$10 in total/);
   assert.equal(router.posts.length, 1);

@@ -92,11 +92,13 @@ function settle() {
 }
 
 // ---------- what the page shows ----------
+// Only students who asked for a key or have one: the page is about keys, not
+// about the whole group (owner, 23 December 2026).
 export function overview(group) {
   settle();
   return all(`SELECT u.id AS user_id, u.email AS address, u.first_name, u.last_name, k.id, k.name, k.email, k.state, k.note, k.limit_usd, k.mail, k.mailed_at, k.disabled_at, k.usage, k.usage_at, q.at AS asked_at
     FROM users u LEFT JOIN student_keys k ON k.user_id = u.id LEFT JOIN key_requests q ON q.user_id = u.id
-    WHERE u.group_id = ? AND u.role = 'student' ORDER BY q.at IS NULL, u.first_name COLLATE NOCASE, u.email`, group.id);
+    WHERE u.group_id = ? AND u.role = 'student' AND (q.at IS NOT NULL OR k.id IS NOT NULL) ORDER BY u.first_name COLLATE NOCASE, u.email`, group.id);
 }
 export const testKey = () => { settle(); return get('SELECT id, name, email, state, note, limit_usd, mail, mailed_at, disabled_at, usage FROM student_keys WHERE user_id IS NULL ORDER BY id DESC LIMIT 1'); };
 // Keys for a group wait until a test key has reached the teacher by email.
@@ -160,7 +162,7 @@ export function createFor(group, ids) {
     return { ...n, error };
   });
 }
-const mayGetKey = (group, id) => get(`SELECT u.id, u.email FROM users u LEFT JOIN student_keys k ON k.user_id = u.id
+const mayGetKey = (group, id) => get(`SELECT u.id, u.email FROM users u JOIN key_requests q ON q.user_id = u.id LEFT JOIN student_keys k ON k.user_id = u.id
   WHERE u.id = ? AND u.group_id = ? AND u.role = 'student' AND (k.id IS NULL OR k.state = 'failed')`, Number(id), group.id);
 
 export function createTest(email) {
