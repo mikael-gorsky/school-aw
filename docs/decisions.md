@@ -332,3 +332,7 @@ This is only for the Plaksha program (`studentKeys` in its `programme.json`); ot
 - The key is stored encrypted, with a secret that is not in the database, and is bound to the student's address. It leaves the site only in the email to that student, and no page or log shows it. A failed email sends the same key again.
 - On OpenRouter a key has a neutral name, such as plaksha-567, so OpenRouter gets no name or address.
 - The management key is the secret `OPENROUTER_MANAGEMENT_KEY` in the pod, entered by the owner.
+
+## 27 December 2026: the HIT Tribunal is a hosted application
+
+The owner requires the Tribunal of the HIT groups to be a publicly hosted, working application that can run a full live trial. Students submit its address on the Submit projects page together with the public GitHub repository, as at Plaksha (`"deployed": true` in the Tribunal of `content/ase/programme.json`). The individual project, the deadlines and the parts of the grade stay as they are. A Tribunal submitted earlier stays, and the student adds the address to it.
