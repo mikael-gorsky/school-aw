@@ -59,7 +59,7 @@ export function judgeTree(paths) {
 
 export function feedbackFrom(results, { spreadDays } = {}) {
   const fix = {
-    public: 'Make the repository public. Only code in a public repository is graded.',
+    public: 'Make the repository public. Only the content of a public repository is graded.',
     context: 'Add a context file, such as CLAUDE.md, in the root folder and keep it up to date.',
     spread: spreadDays ? 'Commit as you work, so that the history shows the work over several days.'
       : 'Commit as you work along the course schedule, so that the history shows the work over several weeks.',

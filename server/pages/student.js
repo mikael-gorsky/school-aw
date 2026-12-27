@@ -45,7 +45,7 @@ function surveyMarkup(s) {
 
 export function tutorMarkup(d) {
   const w = d.w || words();
-  const sample = d.sample ? `<div class="bubble-me">Does my repository have to be public?</div><div class="bubble-ag"><p class="agent" style="margin:0 0 6px">@tutor</p><div class="b">Yes. Only code in a public GitHub repository is graded, and until the code is public the grade is a fail. You may open a separate GitHub account for the course. <span class="chip" style="margin-top:8px">source: Projects</span></div></div>` : '';
+  const sample = d.sample ? `<div class="bubble-me">Does my repository have to be public?</div><div class="bubble-ag"><p class="agent" style="margin:0 0 6px">@tutor</p><div class="b">Yes. Only the content of a public GitHub repository is graded, and until the repository is public the grade is a fail. You may open a separate GitHub account for the course. <span class="chip" style="margin-top:8px">source: Projects</span></div></div>` : '';
   const off = !d.sample && !aiAvailable() ? '<p class="note" style="margin:0">The tutor is not connected yet. Questions about the rules can go to your teacher through the Contact us page.</p>' : '';
   return `<div class="card" style="display:flex;flex-direction:column;gap:14px"><p class="ch" style="margin:0">ask the tutor <span class="r" data-tutor-left>questions left today: ${d.left} of 20</span></p>
    <div style="display:flex;flex-direction:column;gap:14px" data-tutor-log>${sample}</div>${off}
