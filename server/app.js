@@ -419,7 +419,9 @@ on('POST', '/projects/submit', { roles: STU }, async ctx => {
   if (!ref) return { redirect: `${back}&e=${encodeURIComponent('Use the address of a GitHub repository, such as https://github.com/name/project.')}` };
   // The address of the deployed application, where the program asks for one.
   const app = str(ctx.form.app, 300);
-  if (app && !/^https:\/\/[^\s"<>]+$/.test(app)) return { redirect: `${back}&e=${encodeURIComponent('The address of the application must start with https://.')}` };
+  // The Tribunal at HIT is not accepted without it (owner, 27 December 2026).
+  const spec = programme(ctx.group.programme).projects.find(p => p.kind === kind);
+  if ((app || spec.addressRequired) && !/^https:\/\/[^\s"<>]+$/.test(app)) return { redirect: `${back}&e=${encodeURIComponent('The address of the application must start with https://.')}` };
   run(`INSERT INTO projects(user_id, kind, repo, submitted_at, app_url) VALUES(?, ?, ?, ?, ?)
        ON CONFLICT(user_id, kind) DO UPDATE SET repo = excluded.repo, app_url = COALESCE(excluded.app_url, projects.app_url)`, ctx.user.id, kind, ref.url, now(), app || null);
   const pr = get('SELECT * FROM projects WHERE user_id = ? AND kind = ?', ctx.user.id, kind);

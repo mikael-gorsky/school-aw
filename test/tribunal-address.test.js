@@ -4,7 +4,7 @@
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { req, signInDev, db, stop, realFetch } from './helpers.js';
-import { rulesText } from '../server/content.js';
+import { programme, rulesText } from '../server/content.js';
 
 // The check of the repository must not reach GitHub from a test.
 globalThis.fetch = async () => new Response('{}', { status: 404 });
@@ -41,7 +41,23 @@ test('a Tribunal submitted before the field existed stays, and takes the address
   assert.equal(db.get("SELECT COUNT(*) AS n FROM checks WHERE project_id = ? AND at = '2026-12-01T10:00:05.000Z'", before.id).n, 1);
   assert.ok((await page('tribunal')).includes(`value="${APP}"`));
 
-  // Running the check again with the field left empty keeps the address.
-  await req('POST', '/projects/submit', { jar: s.jar, form: { kind: 'tribunal', repo: REPO, app: '' } });
-  assert.equal(row().app_url, APP);
+});
+
+// Decision of 27 December 2026: the address is required at HIT.
+test('a Tribunal without the address is refused and changes nothing; the individual project needs none', async () => {
+  const before = row();
+  assert.match(await page('tribunal'), /name="app" type="url" required/);
+  for (const app of ['', 'http://dana-tribunal.example.com']) {
+    const r = await req('POST', '/projects/submit', { jar: s.jar, form: { kind: 'tribunal', repo: `${REPO}-2`, app } });
+    assert.match(decodeURIComponent(r.location), /must start with https/);
+    assert.deepEqual(row(), before);
+  }
+  await req('POST', '/projects/submit', { jar: s.jar, form: { kind: 'own', repo: 'https://github.com/dana/own' } });
+  assert.equal(db.get("SELECT repo FROM projects WHERE user_id = ? AND kind = 'own'", user.id).repo, 'https://github.com/dana/own');
+});
+
+test('at Plaksha the address stays optional', () => {
+  const spec = programme('ase-plaksha').projects.find(p => p.kind === 'tribunal');
+  assert.ok(spec.deployed);
+  assert.ok(!spec.addressRequired);
 });
