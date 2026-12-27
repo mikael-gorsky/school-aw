@@ -28,7 +28,7 @@ The individual (own) project is an independent application on a subject of your 
 
 Submit both projects on the Submit projects page of the theagentic.work website by the end of the semester, 18 January 2027. There are no other fixed deadlines, but the work should follow the class schedule.
 
-Only code in a public GitHub repository is graded. You may open a separate GitHub account for the course, and its short history does not count against you. Only what is in the repository at the deadline is graded. Videos of a running app, verbal accounts, files kept outside the repository and repositories re-created after the fact are not graded.
+Only the content of your public GitHub repository is graded: the code, and also the documents, such as the definitions, the design and the context files. You may open a separate GitHub account for the course, and its short history does not count against you. Only what is in the repository at the deadline is graded. Videos of a running app, verbal accounts, files kept outside the repository and repositories re-created after the fact are not graded. The Tribunal application itself is not graded, but it must work correctly and be publicly accessible, as proof that your Tribunal works.
 
 Both projects are graded on the same trail: keeping to the class schedule, documenting the work as it happens, maintained context files, a commit history with commits before agent runs and honest atomic messages, verification gates that catch real failures, and a final state that is ready to merge. A build that arrives late, or whose trail was written afterwards, loses marks even when the final product is sound.
 

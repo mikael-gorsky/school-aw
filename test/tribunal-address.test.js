@@ -29,6 +29,20 @@ test('the rules ask for a hosted Tribunal, on the page and for the tutor', async
   assert.match(rulesText('ase'), /must be a publicly hosted, working application that can run a full live trial/);
 });
 
+test('the rules say what is graded, and that the HIT application is proof only', async () => {
+  const graded = /Only the content of your public GitHub repository is graded: the code, and also the documents/;
+  const proof = /application itself is not graded, but it must work correctly and be publicly accessible/;
+  const p = await page('tribunal');
+  assert.match(p, graded);
+  assert.match(p, proof);
+  for (const id of ['ase', 'ase-plaksha']) {
+    assert.match(rulesText(id), graded);
+    assert.match(programme(id).projectRules.join(' '), graded);
+  }
+  assert.match(rulesText('ase'), proof);
+  assert.doesNotMatch(rulesText('ase-plaksha'), proof);
+});
+
 test('a Tribunal submitted before the field existed stays, and takes the address', async () => {
   db.run("INSERT INTO projects(user_id, kind, repo, submitted_at) VALUES(?, 'tribunal', ?, '2026-12-01T10:00:00.000Z')", user.id, REPO);
   const before = row();
