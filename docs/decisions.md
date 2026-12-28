@@ -338,3 +338,7 @@ This is only for the Plaksha program (`studentKeys` in its `programme.json`); ot
 The owner requires the Tribunal of the HIT groups to be a publicly hosted, working application that can run a full live trial. Students submit its address on the Submit projects page together with the public GitHub repository, as at Plaksha (`"deployed": true` in the Tribunal of `content/ase/programme.json`). The individual project, the deadlines and the parts of the grade stay as they are. A Tribunal submitted earlier stays, and the student adds the address to it.
 
 Later the same day the owner made the address required at HIT (`"addressRequired": true`): a Tribunal cannot be submitted, or checked again, without it. The application itself is not graded, but it must work correctly and be publicly accessible, as proof that it works. Only the content of the repository is graded: the code and also the documents, such as definitions, design and context files. The rules of both programs now say this about the repository; the rule about the application is for HIT only.
+
+## 28 December 2026: any model router is allowed for the HIT Tribunal
+
+A HIT student asked whether OpenRouter is required for the Tribunal. The owner decided that any model router is OK, so the Tribunal text and the tutor's rules at HIT now say "through OpenRouter or any other model router". The Plaksha texts did not have the sentence and stay as they are.
