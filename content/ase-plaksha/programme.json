@@ -52,6 +52,7 @@
       "title": "Tribunal",
       "text": "You build the Tribunal by directing the open-source coding agent OpenCode, outside class time between sessions 4 and 9. The Tribunal takes a hard decision from a well-known story, the Jon Snow case (TRB-JS-001), puts it before a panel of language-model agents that work through a defined workflow, and returns their reasoned verdicts, while the final judgment stays with the user. You build the Tribunal in 2 versions: version 1 uses the same LLM for all 7 participants, and version 2 uses 7 LLMs, a different one for each participant. Both versions are in the same repository and the same deployed application.",
       "deployed": true,
+      "addressRequired": true,
       "deadlines": [
         { "title": "Checkpoint", "at": "2026-12-22T12:00", "text": "The specification, the context file and the repository with its first build turns." },
         { "title": "Final Tribunal", "at": "2026-12-29T23:55", "text": "The finished Tribunal as a public GitHub repository with its audit trail, and the deployed web application." }
@@ -64,7 +65,7 @@
     "Keep a context file from the first day of the project, and maintain it.",
     "Commit before every agent run, with messages that say what changed and why.",
     "The repository holds the audit trail, which links the specification, the context, the agent's work and its verification.",
-    "Submit the address of the deployed web application with the final Tribunal."
+    "Submit the address of the deployed web application together with your repository. The application must work correctly and be publicly accessible, as proof that your Tribunal works. The application itself is not graded."
   ],
   "policies": [
     { "title": "Attendance", "text": "Regular attendance is expected. If you must miss or be late to a class, tell the instructor's teaching fellow before the class starts. At least 80% attendance is needed for the full participation grade (20% of the course grade), and at least 75% for half of it. Below 75% there is no participation grade." },

@@ -342,3 +342,9 @@ Later the same day the owner made the address required at HIT (`"addressRequired
 ## 28 December 2026: any model router is allowed for the HIT Tribunal
 
 A HIT student asked whether OpenRouter is required for the Tribunal. The owner decided that any model router is OK, so the Tribunal text and the tutor's rules at HIT now say "through OpenRouter or any other model router". The Plaksha texts did not have the sentence and stay as they are.
+
+## 29 December 2026: the application address is required at Plaksha too
+
+The owner made the address of the deployed Tribunal required at Plaksha, as at HIT, because the site's check reads only the repository and a working application is the practical proof that the code runs. The application itself is not graded. A repository submitted earlier without an address stays, and the student must add the address at the next save or check. This replaces the optional address at Plaksha of 27 December 2026.
+
+The page stays open after the deadline: the owner confirmed that submissions are not closed.

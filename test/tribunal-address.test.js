@@ -40,7 +40,9 @@ test('the rules say what is graded, and that the HIT application is proof only',
     assert.match(programme(id).projectRules.join(' '), graded);
   }
   assert.match(rulesText('ase'), proof);
-  assert.doesNotMatch(rulesText('ase-plaksha'), proof);
+  const plaksha = /application must work correctly and be publicly accessible, as proof that your Tribunal works\. The application itself is not graded/;
+  assert.match(rulesText('ase-plaksha'), plaksha);
+  assert.match(programme('ase-plaksha').projectRules.join(' '), plaksha);
 });
 
 test('a Tribunal submitted before the field existed stays, and takes the address', async () => {
@@ -70,8 +72,18 @@ test('a Tribunal without the address is refused and changes nothing; the individ
   assert.equal(db.get("SELECT repo FROM projects WHERE user_id = ? AND kind = 'own'", user.id).repo, 'https://github.com/dana/own');
 });
 
-test('at Plaksha the address stays optional', () => {
-  const spec = programme('ase-plaksha').projects.find(p => p.kind === 'tribunal');
-  assert.ok(spec.deployed);
-  assert.ok(!spec.addressRequired);
+// Decision of 29 December 2026: the address is required at Plaksha too.
+test('at Plaksha the address is required too, and an earlier submission stays', async () => {
+  await req('POST', '/teacher/access/permit', { jar: teacher.jar, form: { emails: 'ravi.k@gmail.com', institution: 'Plaksha University', code: 'MSAI-9', programme: 'ase-plaksha' } });
+  const p = await signInDev('ravi.k@gmail.com');
+  const id = db.get("SELECT id FROM users WHERE email = 'ravi.k@gmail.com'").id;
+  const mine = () => ({ ...db.get('SELECT * FROM projects WHERE user_id = ?', id) });
+  db.run("INSERT INTO projects(user_id, kind, repo, submitted_at) VALUES(?, 'tribunal', 'https://github.com/ravi/tribunal', '2026-12-22T10:00:00.000Z')", id);
+  const before = mine();
+  assert.match((await req('GET', '/projects', { jar: p.jar })).text, /name="app" type="url" required/);
+  const r = await req('POST', '/projects/submit', { jar: p.jar, form: { kind: 'tribunal', repo: 'https://github.com/ravi/tribunal', app: '' } });
+  assert.match(decodeURIComponent(r.location), /must start with https/);
+  assert.deepEqual(mine(), before);
+  await req('POST', '/projects/submit', { jar: p.jar, form: { kind: 'tribunal', repo: 'https://github.com/ravi/tribunal', app: APP } });
+  assert.deepEqual(mine(), { ...before, app_url: APP });
 });
