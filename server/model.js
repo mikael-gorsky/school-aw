@@ -218,6 +218,15 @@ export function partAccuracy(prac, progId) {
   return Object.fromEntries(Object.entries(parts).map(([k, v]) => [k, Math.round(avg(v))]));
 }
 
+// Whether a student can no longer submit a project: the teacher closed it for
+// the group, and the student has no more time (decision of 30 December 2026).
+export function submissionsClosed(userId, groupId, kind, t = Date.now()) {
+  const c = get('SELECT closes_at FROM project_closings WHERE group_id = ? AND kind = ?', groupId, kind);
+  if (!c || t < Date.parse(c.closes_at)) return false;
+  const x = get('SELECT closes_at FROM project_extensions WHERE user_id = ? AND kind = ?', userId, kind);
+  return !(x && t < Date.parse(x.closes_at));
+}
+
 // ---------- projects ----------
 // The projects of a program, in the order of programme.json: ASE at HIT has
 // 2, the Plaksha course only the Tribunal (decision of 9 December 2026).

@@ -423,6 +423,12 @@ export function projectsPage(ctx) {
   // Deadlines are written in the program's time zone (tz.js).
   const deadlines = (spec.deadlines || []).map(x => { const [dd, tt] = x.at.split('T'); return { ...x, iso: israelToIso(dd, tt) }; });
   const dueCard = deadlines.length ? `<div class="card hl"><p class="ch">deadlines</p>${deadlines.map(x => `<div class="li" style="align-items:flex-start"><div class="t"><b style="font-size:15px">${esc(x.title)} · ${esc(dayLabel(x.iso))}, ${esc(timeLabel(x.iso))}</b><span>${esc(x.text)}</span></div>${Date.parse(x.iso) < Date.now() ? '<span class="chip">passed</span>' : ''}</div>`).join('')}<p class="note">Times are ${esc(zoneName())}.</p></div>` : '';
+  // Closed submissions show what the student handed in, and no form (decision of
+  // 30 December 2026).
+  const closed = M.submissionsClosed(ctx.user.id, d.g.id, kind);
+  const due = deadlines.at(-1);
+  const sent = pr.project ? [pr.project.repo, pr.project.app_url].filter(Boolean).map(u => `<p style="margin:8px 0 0"><a href="${esc(u)}" rel="noopener" class="mono" style="font-size:14px;overflow-wrap:anywhere">${esc(u)}</a></p>`).join('') : '';
+  const closedCard = `<div class="card hl" style="margin-bottom:20px"><p style="margin:0">Submissions for the ${kind === 'own' ? 'individual project' : 'Tribunal'} are closed.${due ? ` The deadline was ${esc(new Date(due.iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: zoneOfProgramme(d.g.programme) }))} at ${esc(timeLabel(due.iso))} ${esc(zoneName())}.` : ''}</p>${sent}</div>`;
   const body = pr.last
     ? checkLogMarkup(pr.last) + `<div class="card flat" style="margin-top:20px"><p class="ch">feedback from @reviewer</p><p class="fg2" style="margin:0">${esc(pr.last.feedback || '')}</p></div><p class="small" style="margin-top:12px">The check looks at the structure and history of the repository only. Mikael Gorsky grades the work itself.</p>`
     : `<div class="card dash"><p class="ch">no check yet</p><p class="fg2" style="margin:0">Submit the link when the repository is ready. @reviewer runs the checks at once.</p></div>`;
@@ -430,7 +436,7 @@ export function projectsPage(ctx) {
   const tab = k => `<a role="tab" aria-selected="${kind === k}" href="/projects?kind=${k}" style="text-decoration:none;display:inline-flex;align-items:center;min-height:46px;padding:0 16px;font-family:var(--mono);font-size:14px;color:${kind === k ? 'var(--fg)' : 'var(--muted)'};border-bottom:2px solid ${kind === k ? 'var(--accent)' : 'transparent'};margin-bottom:-1px">${NAMES[k]} · ${label(k)}</a>`;
   return `<div class="wrap page">${head(`check ${kind === 'own' ? 'individual-project' : 'tribunal'}`, 'Submit projects', `Link the public repository of ${kinds.length > 1 ? 'each project' : 'your project'}. ${agS('reviewer')} checks its structure and history and explains every failed check. The teacher grades the work itself.`)}
    ${kinds.length > 1 ? `<div class="tabs" role="tablist" aria-label="Projects">${kinds.map(tab).join('')}</div>` : ''}
-   <div class="cols" style="align-items:flex-start;gap:28px"><div style="--b:560px;flex:999 1 560px">${err}${form}${body}</div><div class="stack" style="flex:1 1 280px">${dueCard}${rulesMarkup(d.prog)}${hist}</div></div></div>`;
+   <div class="cols" style="align-items:flex-start;gap:28px"><div style="--b:560px;flex:999 1 560px">${closed ? closedCard : err + form}${closed && !pr.last ? '' : body}</div><div class="stack" style="flex:1 1 280px">${dueCard}${rulesMarkup(d.prog)}${hist}</div></div></div>`;
 }
 
 // ---------- Exam finale ----------

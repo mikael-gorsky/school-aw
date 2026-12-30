@@ -194,6 +194,20 @@ CREATE TABLE IF NOT EXISTS quiz_extensions(
   closes_at TEXT NOT NULL,
   PRIMARY KEY(user_id, lesson_id, kind)
 );
+-- A project whose submissions the teacher closed for a group, and the students
+-- who got more time (owner, 30 December 2026).
+CREATE TABLE IF NOT EXISTS project_closings(
+  group_id INTEGER NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL,
+  closes_at TEXT NOT NULL,
+  PRIMARY KEY(group_id, kind)
+);
+CREATE TABLE IF NOT EXISTS project_extensions(
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL,
+  closes_at TEXT NOT NULL,
+  PRIMARY KEY(user_id, kind)
+);
 -- Personal OpenRouter keys of students (owner, 23 December 2026). user_id is
 -- unique, so a student can never have 2 keys; the teacher's test keys have none.
 -- state: creating, created, failed (surely no key) or unclear (maybe a key).

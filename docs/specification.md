@@ -119,6 +119,8 @@ The check never grades. The teacher grades the work itself.
 
 The teacher sees how many projects are submitted and passing, the most common failed checks, a note from the reviewer and a table of all students with the state of both projects.
 
+The teacher can close the submissions of a project for a group, and give a student more time. The page then shows what the student submitted, without the form (decision of 30 December 2026).
+
 ### 4.6 Exam finale
 
 A program without a final exam sets `"exam": false` in its `programme.json`. Its students, the teacher's view of its groups and the visitor's view of the site then show no Exam finale, no exam readiness and no @examiner. ASE has no final exam, so the section below applies only to a program that has one.

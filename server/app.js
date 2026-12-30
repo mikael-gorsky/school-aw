@@ -415,6 +415,9 @@ on('POST', '/projects/submit', { roles: STU }, async ctx => {
   const kind = kinds.includes(str(ctx.form.kind)) ? str(ctx.form.kind) : kinds[0];
   if (!kind) return { redirect: '/projects' };
   const back = `/projects?kind=${kind}`;
+  // Nothing is saved or checked once the teacher has closed the submissions
+  // (decision of 30 December 2026). The page itself says that they are closed.
+  if (M.submissionsClosed(ctx.user.id, ctx.group.id, kind)) return { redirect: back };
   const ref = parseRepo(str(ctx.form.repo, 300));
   if (!ref) return { redirect: `${back}&e=${encodeURIComponent('Use the address of a GitHub repository, such as https://github.com/name/project.')}` };
   // The address of the deployed application, where the program asks for one.

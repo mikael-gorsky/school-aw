@@ -348,3 +348,7 @@ A HIT student asked whether OpenRouter is required for the Tribunal. The owner d
 The owner made the address of the deployed Tribunal required at Plaksha, as at HIT, because the site's check reads only the repository and a working application is the practical proof that the code runs. The application itself is not graded. A repository submitted earlier without an address stays, and the student must add the address at the next save or check. This replaces the optional address at Plaksha of 27 December 2026.
 
 The page stays open after the deadline: the owner confirmed that submissions are not closed.
+
+## 30 December 2026: submissions can be closed after the deadline
+
+The owner decided that the Tribunal at Plaksha is not accepted after its deadline of 29 December at 23:55 India time, except from a student to whom he gives more time for a serious reason. This replaces the last paragraph of 29 December 2026. The closing is a row in `project_closings` for a group and a project, and more time for a student is a row in `project_extensions`; the owner decides on each. While submissions are closed, the page shows the student's repository, application address and last check, without the form, and nothing can be saved or checked. A group without a row is not affected, so submissions at HIT stay as they are.
