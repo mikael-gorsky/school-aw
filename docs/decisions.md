@@ -352,3 +352,7 @@ The page stays open after the deadline: the owner confirmed that submissions are
 ## 30 December 2026: submissions can be closed after the deadline
 
 The owner decided that the Tribunal at Plaksha is not accepted after its deadline of 29 December at 23:55 India time, except from a student to whom he gives more time for a serious reason. This replaces the last paragraph of 29 December 2026. The closing is a row in `project_closings` for a group and a project, and more time for a student is a row in `project_extensions`; the owner decides on each. While submissions are closed, the page shows the student's repository, application address and last check, without the form, and nothing can be saved or checked. A group without a row is not affected, so submissions at HIT stay as they are.
+
+## 31 December 2026: the test after class 10 asks only about what students can read
+
+A student wrote that 6 questions of the test after class 10 (modules 16 and 17) rest on details that are in neither the study pages nor the slides. The student was right: the questions were written from the textbook, which students do not receive (10 December 2026). The 6 questions were replaced, in the bank and in the test of the Tuesday group, which nobody there had started, with questions that the study pages of modules 16 and 17 answer. Tests that are already closed keep their questions, because students have answered them. In all tests "the chapter" and "the Preface" now read "the course"; the choices and the right answers of those questions did not change.

@@ -34,7 +34,7 @@
   ],
   "after": [
     {
-      "question": "The chapter names 4 effects that several well-arranged agents have. Which set is it?",
+      "question": "The course names 4 effects that several well-arranged agents have. Which set is it?",
       "options": [
         ["a", "Security, privacy, auditability and compliance"],
         ["b", "Creativity, style, readability and documentation"],
@@ -56,7 +56,7 @@
       "source": "10.2"
     },
     {
-      "question": "Why does the chapter call a missed dependency worse than an imagined one?",
+      "question": "Why does the course call a missed dependency worse than an imagined one?",
       "options": [
         ["a", "It makes the whole setup run one step at a time"],
         ["b", "It doubles the tokens that each agent has to carry"],
@@ -67,7 +67,7 @@
       "source": "10.3"
     },
     {
-      "question": "One agent's conclusion leaks into a second agent's context. What does the chapter say happens?",
+      "question": "One agent's conclusion leaks into a second agent's context. What does the course say happens?",
       "options": [
         ["a", "The second agent rejects the conclusion to show its independence"],
         ["b", "The second agent tends to agree, because a model continues the text it is shown"],
@@ -111,7 +111,7 @@
       "source": "10.5"
     },
     {
-      "question": "According to the chapter, when can the token cost of an arrangement be estimated?",
+      "question": "According to the course, when can the token cost of an arrangement be estimated?",
       "options": [
         ["a", "Only after the run, from the billing report of the provider"],
         ["b", "Before it is built, by counting agents, context sizes and versions in the design"],

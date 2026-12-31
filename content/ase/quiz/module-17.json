@@ -45,29 +45,29 @@
       "source": "13.2"
     },
     {
-      "question": "According to studies cited in the chapter, how often does agent-written code carry a cataloged vulnerability?",
+      "question": "Why does agent-written code often lack security defenses that nobody asked for?",
       "options": [
-        ["a", "In fewer than 1 in 50 cases"],
-        ["b", "In about 1 in 10 cases"],
-        ["c", "In something approaching half of the code"],
-        ["d", "In almost every line it writes"]
+        ["a", "Agents are not allowed to write security code"],
+        ["b", "Security checks make the tests fail"],
+        ["c", "An agent writes toward code that works, not code that withstands an attacker"],
+        ["d", "Defenses can only be added after the system is released"]
       ],
       "correct": "c",
       "source": "13.2"
     },
     {
-      "question": "Which target does cross-site scripting subvert?",
+      "question": "An attacker types a script into a comment on a website, and it runs in the browser of everyone who reads the comment. What kind of attack is this?",
       "options": [
-        ["a", "Another user's browser, where the attacker's script runs"],
-        ["b", "The database, by changing a query's condition"],
-        ["c", "The operating system, by running a command with the program's powers"],
-        ["d", "The model, by hiding an instruction in its context"]
+        ["a", "Injection, because data is read as a command"],
+        ["b", "A leaked secret, because the script was public"],
+        ["c", "A supply chain attack, because a package was replaced"],
+        ["d", "A failure of the audit trail, because nobody recorded it"]
       ],
       "correct": "a",
       "source": "13.3"
     },
     {
-      "question": "What does the chapter give as the reliable defense against injection?",
+      "question": "What does the course give as the reliable defense against injection?",
       "options": [
         ["a", "Clean every input by removing quotes and special characters"],
         ["b", "Limit the length of every field a user can type into"],
@@ -111,7 +111,7 @@
       "source": "13.5"
     },
     {
-      "question": "Of the 4 moves that bound prompt injection, which does the chapter call the most reliable?",
+      "question": "Of the 4 moves that bound prompt injection, which does the course call the most reliable?",
       "options": [
         ["a", "Marking the untrusted input clearly as data"],
         ["b", "Placing a reader where an error would be serious"],

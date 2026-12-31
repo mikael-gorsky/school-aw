@@ -34,7 +34,7 @@
   ],
   "after": [
     {
-      "question": "The chapter names 3 levels of control over an arrangement of agents. Which are they?",
+      "question": "The course names 3 levels of control over an arrangement of agents. Which are they?",
       "options": [
         ["a", "The model, the prompt and the context window"],
         ["b", "The tool, code, and an agent's instructions"],
@@ -45,7 +45,7 @@
       "source": "11.1"
     },
     {
-      "question": "What does the chapter call the chief value of a coordination design?",
+      "question": "What does the course call the chief value of a coordination design?",
       "options": [
         ["a", "It lets the agents divide the work among themselves"],
         ["b", "It replaces the need to test the finished build"],
@@ -56,7 +56,7 @@
       "source": "11.2"
     },
     {
-      "question": "How does the chapter describe the relation between the coordination design and the agents?",
+      "question": "How does the course describe the relation between the coordination design and the agents?",
       "options": [
         ["a", "It is the engineer's plan, with each part enforced by the tool, code or instructions"],
         ["b", "It is a script that every agent is told to obey word for word"],
@@ -67,7 +67,7 @@
       "source": "11.2"
     },
     {
-      "question": "Which 4 choices does the chapter give for handling an agent that fails?",
+      "question": "Which 4 choices does the course give for handling an agent that fails?",
       "options": [
         ["a", "Ignore, log, notify the team, or restart the whole build"],
         ["b", "Merge anyway, revert, rewrite by hand, or delete the branch"],
@@ -78,7 +78,7 @@
       "source": "11.3"
     },
     {
-      "question": "A change is needed at every call site of a function. Why does the chapter prefer dividing this in code?",
+      "question": "A change is needed at every call site of a function. Why does the course prefer dividing this in code?",
       "options": [
         ["a", "Code uses fewer tokens than any agent on the same task"],
         ["b", "Code finds every site, while an agent may quietly miss one"],
@@ -89,7 +89,7 @@
       "source": "11.3"
     },
     {
-      "question": "What arrangement does the chapter suggest for a task of middling complexity?",
+      "question": "What arrangement does the course suggest for a task of middling complexity?",
       "options": [
         ["a", "An orchestrator with watching and escalation around many workers"],
         ["b", "N-version programming with 3 independent designs"],

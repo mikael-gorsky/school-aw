@@ -34,23 +34,23 @@
   ],
   "after": [
     {
-      "question": "In some studies, what share of agent changes that pass checks still carry a fault or regression?",
+      "question": "Every change in a month passed its own review, yet the codebase has become harder to work with. Which review would have caught this?",
       "options": [
-        ["a", "About 1 in 100"],
-        ["b", "About 1 in 20"],
-        ["c", "More than 9 in 10"],
-        ["d", "Near a third"]
+        ["a", "A stricter linter run on every single change"],
+        ["b", "A second agent that repeats the review of each change"],
+        ["c", "A review of the commit messages alone"],
+        ["d", "A review that looks past the single change to the shape of the whole codebase"]
       ],
       "correct": "d",
       "source": "12.2"
     },
     {
-      "question": "In the chapter's example, why did the feature that attaches comments pass its tests yet lose comments?",
+      "question": "You inherit old code with a test suite that passes. What does the passing suite tell you?",
       "options": [
-        ["a", "No run or test touched a post edited after it was loaded"],
-        ["b", "The tests ran against an old copy of the database"],
-        ["c", "The feature crashed, but the crash was hidden in the log"],
-        ["d", "The linter removed the code that saved the comment"]
+        ["a", "What the code does now, but not whether that is what it should do"],
+        ["b", "That the code still meets its original specification"],
+        ["c", "That the documentation matches the code"],
+        ["d", "That the dependencies have not changed"]
       ],
       "correct": "a",
       "source": "12.2"
@@ -67,23 +67,23 @@
       "source": "12.2"
     },
     {
-      "question": "In the request limit example, why did sound verification fail despite green tests?",
+      "question": "An agent adds a limit on requests and draws its tests from its own code. All tests pass, but the limit runs after the costly query instead of before it. Which criterion of the Merge-Readiness Pack do these tests fail to meet?",
       "options": [
-        ["a", "The linter found a style fault in the new code"],
-        ["b", "Tests came from the code, which applied the limit after the costly query, not before"],
-        ["c", "The commit message did not explain why the limit was added"],
-        ["d", "The limit was set to a number the specification did not name"]
+        ["a", "Engineering hygiene"],
+        ["b", "Sound verification"],
+        ["c", "Rationale and communication"],
+        ["d", "Full auditability"]
       ],
       "correct": "b",
       "source": "12.3"
     },
     {
-      "question": "What evidence does the criterion of rationale and communication rest on?",
+      "question": "Rationale and communication is 1 of the 5 criteria of the Merge-Readiness Pack. Which evidence shows that a change meets it?",
       "options": [
-        ["a", "The output of the linters and of static analysis"],
+        ["a", "The output of the linters"],
         ["b", "The tests, shown to be written from the specification"],
         ["c", "The specification set beside the working change"],
-        ["d", "The commit messages, the change description and updated documentation"]
+        ["d", "A written reason for each design decision in the change"]
       ],
       "correct": "d",
       "source": "12.3"
@@ -122,7 +122,7 @@
       "source": "12.6"
     },
     {
-      "question": "The payroll rounding sends a half unit down, marked \"per finance dept, 1998.\" What does the chapter conclude?",
+      "question": "The payroll rounding sends a half unit down, marked \"per finance dept, 1998.\" What does the course conclude?",
       "options": [
         ["a", "It is a fault that the migration should finally correct"],
         ["b", "It shows that the module must be rewritten from scratch"],
