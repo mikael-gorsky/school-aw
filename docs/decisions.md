@@ -362,3 +362,5 @@ A student wrote that 6 questions of the test after class 10 (modules 16 and 17) 
 Class 11 of both HIT groups, on Sunday 3 January and Tuesday 5 January, is on Zoom only, so these 2 classes have no room on the site. All students of both groups were told by email on 1 January. Reason: the owner's decision. Running `npm run import-schedule` again puts the room back on those classes.
 
 All OpenRouter keys of the Plaksha students are disabled, because the deadline of the Tribunal has passed. They are disabled and not deleted, so a key can be turned on again for a student who gets more time.
+
+Submissions of the Tribunal at Plaksha are closed for the whole group since 1 January 2027, 13:28 UTC. No student has more time at this point. Reason: the owner's decision, after the deadline of 29 December.
