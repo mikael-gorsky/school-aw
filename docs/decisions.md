@@ -356,3 +356,9 @@ The owner decided that the Tribunal at Plaksha is not accepted after its deadlin
 ## 31 December 2026: the test after class 10 asks only about what students can read
 
 A student wrote that 6 questions of the test after class 10 (modules 16 and 17) rest on details that are in neither the study pages nor the slides. The student was right: the questions were written from the textbook, which students do not receive (10 December 2026). The 6 questions were replaced, in the bank and in the test of the Tuesday group, which nobody there had started, with questions that the study pages of modules 16 and 17 answer. Tests that are already closed keep their questions, because students have answered them. In all tests "the chapter" and "the Preface" now read "the course"; the choices and the right answers of those questions did not change.
+
+## 1 January 2027: class 11 on Zoom, and the Plaksha API keys disabled
+
+Class 11 of both HIT groups, on Sunday 3 January and Tuesday 5 January, is on Zoom only, so these 2 classes have no room on the site. All students of both groups were told by email on 1 January. Reason: the owner's decision. Running `npm run import-schedule` again puts the room back on those classes.
+
+All OpenRouter keys of the Plaksha students are disabled, because the deadline of the Tribunal has passed. They are disabled and not deleted, so a key can be turned on again for a student who gets more time.
